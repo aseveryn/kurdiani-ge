@@ -1,8 +1,6 @@
-// kurdiani.ge — lightbox, mobile nav, back-to-top, page fade
+// kurdiani.ge — lightbox, mobile nav, back-to-top
 (function () {
   'use strict';
-
-  document.body.classList.add('loaded');
 
   var T = window.__i18n || {
     lightbox: 'Image viewer', prev: 'Previous image',

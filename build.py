@@ -10,7 +10,7 @@ site still builds and reads sensibly.
 Content model, per project (content/projects/<slug>/):
   project.md   frontmatter: title, title_ka, title_ru, year, order, layout
                body: description text (optional, English)
-  cover.jpg    cover image for the work grid (displayed 202:158)
+  cover.jpg    cover image for the project tiles (displayed 10:7)
   images/NN.*  project images, shown in filename order
   videos/NN.mp4  optional videos
 
@@ -29,6 +29,7 @@ import argparse
 import hashlib
 import html
 import json
+import math
 import os
 import re
 import shutil
@@ -291,12 +292,6 @@ MESSENGER_ICON = icon(
 WA_ICON = icon(
     '<path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm0 18.15h-.01a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.19 8.19 0 0 1-1.26-4.38c0-4.54 3.7-8.23 8.25-8.23 2.2 0 4.27.86 5.83 2.42a8.18 8.18 0 0 1 2.41 5.82c0 4.54-3.7 8.23-8.24 8.23zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.24-.64.8-.78.97-.14.16-.29.18-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.24-1.47-1.38-1.72-.15-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.13-.15.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.4-.42-.56-.43h-.47c-.17 0-.43.06-.66.31-.23.25-.86.85-.86 2.06s.89 2.39 1.01 2.56c.12.16 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.07.15-1.18-.06-.1-.23-.16-.48-.28z"/>'
 )
-FAVICON = (
-    "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQAQMAAAAlPW0iAAAABGdBTUEAALGP"
-    "C/xhBQAAAAFzUkdCAK7OHOkAAAADUExURUxpcU3H2DoAAAABdFJOUwBA5thmAAAADElEQVQI12NgIA0"
-    "AAAAwAAHHqoWOAAAAAElFTkSuQmCC"
-)
-
 GRID_BASE = 260  # justified grid: item width = aspect * GRID_BASE px
 
 # Content fingerprints appended to /css and /js URLs. GitHub Pages serves
@@ -401,11 +396,26 @@ def read_lang_file(directory, stem, lang):
 _processed = 0
 _skipped = 0
 
+# AVIF at 60 matches the JPEGs' q85 by PSNR (36.8 vs 36.7 dB, measured on 30
+# project photos) at about half the bytes. Every JPEG derivative gets an AVIF
+# twin beside it; <picture> offers the twin and keeps the JPEG as the fallback.
+AVIF_QUALITY = 60
+
+
+def avif_twin(path):
+    return os.path.splitext(path)[0] + ".avif"
+
 
 def derivative(src, dest, max_width, quality=85):
-    """Write a resized JPEG derivative of src (skips when up to date)."""
+    """Write a resized JPEG derivative of src and its AVIF twin, skipping
+    whichever is already up to date. Returns the JPEG's size."""
     global _processed, _skipped
-    if os.path.exists(dest) and os.path.getmtime(dest) >= os.path.getmtime(src):
+    twin = avif_twin(dest)
+
+    def fresh(path):
+        return os.path.exists(path) and os.path.getmtime(path) >= os.path.getmtime(src)
+
+    if fresh(dest) and fresh(twin):
         _skipped += 1
         with Image.open(dest) as im:
             return im.size
@@ -423,7 +433,12 @@ def derivative(src, dest, max_width, quality=85):
             im = im.resize(
                 (max_width, round(im.height * max_width / im.width)), Image.LANCZOS
             )
-        im.save(dest, "JPEG", quality=quality, optimize=True, progressive=True)
+        # an existing JPEG is left byte-for-byte alone when only its twin is
+        # missing, so adding AVIF did not rewrite every JPEG in git
+        if not fresh(dest):
+            im.save(dest, "JPEG", quality=quality, optimize=True, progressive=True)
+        if not fresh(twin):
+            im.save(twin, "AVIF", quality=AVIF_QUALITY, speed=6)
         _processed += 1
         return im.size
 
@@ -435,7 +450,8 @@ def image_size(path):
 
 
 def build_image(slug, imgdir, fname):
-    """Generate derivatives; return (stem, srcset, full_url, aspect)."""
+    """Generate derivatives; return (entries, aspect), where entries is
+    [(width, jpeg_url)] smallest first and the last one is the full size."""
     stem = os.path.splitext(fname)[0]
     src = os.path.join(imgdir, fname)
     w, h = image_size(src)
@@ -445,8 +461,54 @@ def build_image(slug, imgdir, fname):
     for width in widths:
         eff_w, _ = derivative(src, os.path.join(outdir, f"{stem}-{width}.jpg"), width)
         entries.append((eff_w, f"/img/{slug}/{stem}-{width}.jpg"))
-    srcset = ", ".join(f"{u} {ew}w" for ew, u in entries)
-    return stem, srcset, entries[-1][1], w / h
+    return entries, w / h
+
+
+def picture(entries, src, sizes, attrs):
+    """An <img> wrapped in <picture> so browsers that read AVIF take the
+    smaller twins; the rest get the JPEGs. attrs is the img's other markup."""
+    jpeg = ", ".join(f"{u} {w}w" for w, u in entries)
+    avif = ", ".join(f"{avif_twin(u)} {w}w" for w, u in entries)
+    return (f'<picture><source type="image/avif" srcset="{avif}" sizes="{sizes}">'
+            f'<img src="{src}" srcset="{jpeg}" sizes="{sizes}" {attrs}></picture>')
+
+
+def grid_basis(aspect):
+    """An item's base width in the justified grid, as a % of the row."""
+    return aspect * GRID_BASE / 15.76
+
+
+def grid_shares(aspects):
+    """Fraction of the row each grid item ends up filling. Bases are
+    percentages and flex-grow is proportional to aspect, so rows break and
+    fill the same way at every viewport — which means the build can work out
+    each image's display width for its sizes attribute. Mirrors flex-wrap:
+    an item that would overflow the row starts the next one."""
+    shares, row, used = [], [], 0.0
+
+    def close_row():
+        free = 100 - sum(grid_basis(a) for a in row)
+        shares.extend((grid_basis(a) + free * a / sum(row)) / 100 for a in row)
+
+    for a in aspects:
+        if row and used + grid_basis(a) > 100:
+            close_row()
+            row, used = [], 0.0
+        row.append(a)
+        used += grid_basis(a)
+    if row:
+        close_row()
+    return shares
+
+
+# The project grid is 1096px wide once the 1120px column is reached (16px
+# gutters, -4px margins); below that it is the viewport less 24px.
+GRID_WIDTH = 1096
+
+
+def grid_sizes(share):
+    px = round(share * GRID_WIDTH - 8)  # less the item's 4px padding each side
+    return f"(min-width: 1120px) {px}px, {math.ceil(share * 100)}vw"
 
 
 # ---------------------------------------------------------------- html
@@ -521,7 +583,7 @@ def head(lang, title, path, og_image=None, description=None, og_type="website",
   <link rel="preload" as="font" type="font/woff2" href="{preload_font}" crossorigin>
   <link rel="stylesheet" href="/css/main.css?v={ASSET_TAGS['css']}">{structured}{ga}
 </head>
-<body class="fade">"""
+<body>"""
 
 
 def organization_ld(lang):
@@ -729,31 +791,35 @@ def render_project_page(p, lang, prev=None, nxt=None):
     for kind, payload in parse_layout(p["layout"], len(p["images"])):
         if kind == "grid":
             items = []
-            for i in payload:
-                stem, srcset, full, ar = built[i]
+            shares = grid_shares([built[i][1] for i in payload])
+            for i, share in zip(payload, shares):
+                entries, ar = built[i]
+                full = entries[-1][1]
                 # percentage base width keeps row grouping identical at every
                 # viewport (matches the original's proportional mobile grid)
-                items.append(
-                    f'<div class="it" style="width:{ar * GRID_BASE / 15.76:.3f}%;'
-                    f'flex-grow:{ar * GRID_BASE:.1f}">'
-                    f'<span class="fill" style="padding-bottom:{100 / ar:.4f}%"></span>'
-                    f'<img src="{full}" srcset="{srcset}" sizes="100vw" '
+                img = picture(
+                    entries, full, grid_sizes(share),
                     f'data-lightbox="{full}" role="button" tabindex="0" '
                     f'aria-label="{html.escape(title)} — {html.escape(t(lang, "view_image"))} ({i})" '
-                    f'alt="{html.escape(title)} ({i})" loading="lazy" decoding="async">'
-                    f"</div>"
+                    f'alt="{html.escape(title)} ({i})" loading="lazy" decoding="async"',
+                )
+                items.append(
+                    f'<div class="it" style="width:{grid_basis(ar):.3f}%;'
+                    f'flex-grow:{ar * GRID_BASE:.1f}">'
+                    f'<span class="fill" style="padding-bottom:{100 / ar:.4f}%"></span>'
+                    f"{img}</div>"
                 )
             parts.append('<div class="pgrid">' + "".join(items) + "</div>")
         elif kind == "full":
-            stem, srcset, full, ar = built[payload]
-            parts.append(
-                f'<div class="module-full">'
-                f'<img src="{full}" srcset="{srcset}" sizes="100vw" '
+            entries, ar = built[payload]
+            full = entries[-1][1]
+            img = picture(
+                entries, full, f"(min-width: 1120px) {GRID_WIDTH - 16}px, 100vw",
                 f'data-lightbox="{full}" role="button" tabindex="0" '
                 f'aria-label="{html.escape(title)} — {html.escape(t(lang, "view_image"))}" '
-                f'alt="{html.escape(title)} ({payload})" loading="lazy" decoding="async">'
-                f"</div>"
+                f'alt="{html.escape(title)} ({payload})" loading="lazy" decoding="async"',
             )
+            parts.append(f'<div class="module-full">{img}</div>')
         elif kind == "video":
             fname = p["videos"][payload - 1]
             vsrc = os.path.join(p["dir"], "videos", fname)
@@ -762,8 +828,12 @@ def render_project_page(p, lang, prev=None, nxt=None):
             if not os.path.exists(vdest) or os.path.getmtime(vdest) < os.path.getmtime(vsrc):
                 shutil.copy2(vsrc, vdest)
             # a poster keeps the player from showing a black rectangle while
-            # the file loads, and gives something to look at if it never does
-            poster = f' poster="{built[1][2]}"' if built else ""
+            # the file loads, and gives something to look at if it never does.
+            # The player is at most 512px wide, so it needs no more than 1200.
+            poster = ""
+            if built:
+                # the smallest entry is always 600 or below, so this never empties
+                poster = f' poster="{[u for w, u in built[1][0] if w <= 1200][-1]}"'
             parts.append(
                 f'<div class="module-video">'
                 f'<video src="/video/{slug}/{fname}" controls preload="metadata" '
@@ -809,10 +879,13 @@ def render_project_page(p, lang, prev=None, nxt=None):
         "description": description,
         "inLanguage": lang,
         "creator": {"@id": f"{DOMAIN}/#organization"},
-        "image": [f"{DOMAIN}{full}" for _, _, full, _ in built.values()][:8],
+        "image": [f"{DOMAIN}{entries[-1][1]}" for entries, _ in built.values()][:8],
     }
-    if p["year"]:
-        work_ld["dateCreated"] = p["year"]
+    # dateCreated must be a date, so a range like "2015–2018" gives its
+    # completion year — the same year the grid sorts it by
+    years = re.findall(r"\d{4}", str(p["year"]))
+    if years:
+        work_ld["dateCreated"] = years[-1]
     jsonld = graph(lang, organization_ld(lang), work_ld,
                    breadcrumb_ld(lang, [(t(lang, "projects"), "projects/"), (title, path)]))
 
@@ -870,24 +943,18 @@ def studio_shots(lang, dirname):
             w, _ = derivative(os.path.join(sdir, fname),
                               os.path.join(outdir, f"{stem}-{width}.jpg"), width)
             entries.append((w, f"/img/studio/{stem}-{width}.jpg"))
-        srcset = ", ".join(f"{u} {w}w" for w, u in entries)
-        shots.append(
-            f'<figure class="about-shot">'
-            f'<img src="{entries[1][1]}" srcset="{srcset}" '
-            f'sizes="(max-width: 932px) 100vw, 440px" '
-            f'alt="{html.escape(t(lang, "studio_alt"))}" '
-            f'loading="lazy" decoding="async">'
-            f"</figure>"
-        )
+        img = picture(entries, entries[1][1], "(max-width: 932px) 100vw, 440px",
+                      f'alt="{html.escape(t(lang, "studio_alt"))}" '
+                      f'loading="lazy" decoding="async"')
+        shots.append(f'<figure class="about-shot">{img}</figure>')
     return "".join(shots)
 
 
 def home_hero(lang):
-    """Portrait, short bio, services and the numbers — the landing block."""
+    """Portrait, short bio and the numbers — the landing block."""
     hdir = os.path.join(CONTENT, "home")
     intro = read_lang_file(hdir, "intro", lang)
     stats = read_lang_file(hdir, "stats", lang)
-    services = read_lang_file(os.path.join(CONTENT, "about"), "services", lang)
 
     portrait = ""
     src = os.path.join(CONTENT, "about", "portrait.jpg")
@@ -897,14 +964,13 @@ def home_hero(lang):
         for width in (600, 1200):
             w, _ = derivative(src, os.path.join(outdir, f"portrait-{width}.jpg"), width)
             entries.append((w, f"/img/about/portrait-{width}.jpg"))
-        srcset = ", ".join(f"{u} {w}w" for w, u in entries)
         # this is the largest thing above the fold, so it loads eagerly
+        img = picture(entries, entries[0][1], "(max-width: 932px) 100vw, 440px",
+                      f'alt="{html.escape(t(lang, "about_title"))}" '
+                      f'loading="eager" fetchpriority="high" decoding="async"')
         portrait = f"""
           <figure class="hero-portrait">
-            <img src="{entries[0][1]}" srcset="{srcset}"
-                 sizes="(max-width: 932px) 100vw, 440px"
-                 alt="{html.escape(t(lang, 'about_title'))}"
-                 loading="eager" fetchpriority="high" decoding="async">
+            {img}
           </figure>"""
 
     stats_block = f'<div class="stats-band">{stats}</div>' if stats else ""
@@ -940,13 +1006,14 @@ def project_tile(p, lang, eager=False, first=False):
     meta = " · ".join(x for x in (cat, p["year"]) if x)
     loading = ('loading="eager" fetchpriority="high"' if first
                else 'loading="eager"' if eager else 'loading="lazy"')
+    entries = [(w640, f"/img/{slug}/cover-640.jpg"), (w1280, f"/img/{slug}/cover-1280.jpg")]
+    img = picture(entries, entries[0][1],
+                  "(max-width: 540px) 100vw, (max-width: 932px) 50vw, 360px",
+                  f'alt="{html.escape(title)}" {loading} decoding="async"')
     return f"""
         <a class="tile" href="{url_for(lang, slug + '/')}">
           <div class="tile-img">
-            <img src="/img/{slug}/cover-640.jpg"
-                 srcset="/img/{slug}/cover-640.jpg {w640}w, /img/{slug}/cover-1280.jpg {w1280}w"
-                 sizes="(max-width: 540px) 100vw, (max-width: 932px) 50vw, 360px"
-                 alt="{html.escape(title)}" {loading} decoding="async">
+            {img}
           </div>
           <div class="tile-name">{html.escape(title)}</div>
           <div class="tile-meta">{html.escape(meta)}</div>
@@ -1051,14 +1118,9 @@ def render_about(lang):
         for width in (600, 1200):
             w, _ = derivative(src, os.path.join(outdir, f"portrait-{width}.jpg"), width)
             entries.append((w, f"/img/about/portrait-{width}.jpg"))
-        srcset = ", ".join(f"{u} {w}w" for w, u in entries)
-        shots.append(
-            f'<figure class="about-shot">'
-            f'<img src="{entries[0][1]}" srcset="{srcset}" '
-            f'sizes="(max-width: 932px) 100vw, 440px" '
-            f'alt="{html.escape(t(lang, "about_title"))}" decoding="async">'
-            f"</figure>"
-        )
+        img = picture(entries, entries[0][1], "(max-width: 932px) 100vw, 440px",
+                      f'alt="{html.escape(t(lang, "about_title"))}" decoding="async"')
+        shots.append(f'<figure class="about-shot">{img}</figure>')
     shots.append(studio_shots(lang, "about"))
     portrait = f'<div class="about-images">{"".join(shots)}</div>'
 

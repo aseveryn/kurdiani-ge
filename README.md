@@ -1,8 +1,8 @@
 # kurdiani.ge
 
 Portfolio of **Kurdiani Architects** — the practice of architect Paata
-Kurdiani in Tbilisi, Georgia. Thirty-two projects spanning residential,
-hotel, restaurant, public and interior work.
+Kurdiani in Tbilisi, Georgia. Residential, hotel, restaurant, public and
+interior work, from a 1989 competition entry to the present.
 
 Live at **[kurdiani.ge](https://kurdiani.ge)**.
 
@@ -21,7 +21,7 @@ content/projects/<slug>/
 ```
 
 Each project gets its own page with a justified image grid and a lightbox;
-the home page is the grid of covers.
+the home page shows the newest nine, and the Projects page all of them.
 
 ## Working on the site
 

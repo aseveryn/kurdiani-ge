@@ -1,5 +1,5 @@
 ---
-title: Hotel "Wave" Project
+title: Hotel “Wave” Project
 title_ka: სასტუმრო „ტალღის“ პროექტი
 title_ru: Проект гостиницы «Волна»
 category: hotel

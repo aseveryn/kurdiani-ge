@@ -1,9 +1,11 @@
 # kurdiani.ge — static portfolio site
 
 Portfolio site for **Kurdiani Architects** (architect Paata Kurdiani),
-hosted on GitHub Pages at `kurdiani.ge`. Dark-theme portfolio: a Work grid
-of project covers, one page per project, and an About page. Contact details
-sit in a site-wide footer; Call / WhatsApp / Messenger buttons in the header.
+hosted on GitHub Pages at `kurdiani.ge`. Dark-theme portfolio: a landing
+page (portrait, intro, figures, the nine newest projects, services), a
+Projects page with every cover, one page per project, and an About page.
+Contact details sit in a site-wide footer; Call / WhatsApp / Messenger
+buttons in the header, the hero and the footer.
 
 ## Repo layout
 
@@ -11,7 +13,7 @@ sit in a site-wide footer; Call / WhatsApp / Messenger buttons in the header.
 content/
   projects/<slug>/
     project.md      # frontmatter: title, title_ka, title_ru, year, order, layout
-    cover.jpg       # cover image for the Work grid (shown cropped to 202:158)
+    cover.jpg       # cover image for the project tiles (shown cropped to 10:7)
     images/NN.jpg   # project photos, displayed in filename order
     videos/NN.mp4   # optional videos
   about/
@@ -46,8 +48,8 @@ The Georgian and Russian text was drafted during the build and has not yet
 been reviewed by a native speaker — if the user reports awkward wording,
 edit the content files rather than assuming the build is wrong.
 
-Fonts: Montserrat and Roboto Slab cover Latin and Cyrillic as separate
-subsets loaded per `unicode-range`. Neither covers Georgian, so Noto Sans
+Fonts: Jost (text) and Cormorant Garamond (display) cover Latin and
+Cyrillic as separate subsets loaded per `unicode-range`. Neither covers Georgian, so Noto Sans
 Georgian and Noto Serif Georgian sit next in the `:root` stacks and the
 browser picks them per glyph. Preserve that ordering.
 
@@ -60,7 +62,7 @@ browser picks them per glyph. Preserve that ordering.
 
    ```
    ---
-   title: Villa in Example, Tbilisi, Georgia.
+   title: Villa in Example, Tbilisi, Georgia
    year: 2026
    order: 0
    ---
@@ -73,7 +75,7 @@ browser picks them per glyph. Preserve that ordering.
    docs/img dir and add its slug to `SLUG_REDIRECTS` in build.py so the
    old URL keeps working.
 3. Cover: copy the best image to `content/projects/<new-slug>/cover.jpg`
-   (it is displayed center-cropped to 202:158; pre-crop with Pillow if the
+   (it is displayed center-cropped to 10:7; pre-crop with Pillow if the
    user wants specific framing).
 4. `layout:` is only needed when mixing module types, tokens in display
    order: `grid:1-8` (justified grid of images 1..8), `full:9` (image 9
@@ -87,30 +89,50 @@ browser picks them per glyph. Preserve that ordering.
 
 ## Design fidelity notes (do not "improve" without being asked)
 
-- Measurements are deliberate and exact, matching the site's established
-  design: 1600px container, #222 bg, #eee/#888 text,
-  4-column flush cover grid (breakpoints 932/540px → 2/1 columns),
-  hover overlay black@0.5 with slab-serif title 30px + year 13px,
-  project H1 60/70 with 20px bottom padding, justified image grid with
-  8px gutters (item padding 4px, container margin -4px, modules padding
-  0 16px).
+The current design is a "printed monograph" redesign (commit 1c88c5c);
+its reasoning is in the comments of `assets/css/main.css`.
+
+- Palette, all AA on the background: warm ink `#171613`, bone text
+  `#f2eee4`, muted `#a9a296`, dim `#8d877b`. Brass `#c08f4f` is the only
+  colour and is kept to small marks — section rules, the 01–04 numerals,
+  the figures, the nav tick, the Kutaisi pill and the one filled Call
+  button.
+- One content column, `--col: 1120px`, shared by header, footer, titles
+  and every section (inside a 1600px container). The hamburger takes over
+  at ≤1220px because the Georgian nav needs ~1120px.
+- Type: Jost (variable) for text, Cormorant Garamond 600 for display;
+  Georgian falls through to Noto Sans / Noto Serif Georgian. All six
+  files are self-hosted woff2 in `assets/fonts/`.
+- Project tiles (home selection and Projects page): 3 columns, 2 at
+  ≤932px, 1 at ≤540px; covers cropped 10:7. On pointer devices they rest
+  near-greyscale and return to colour on hover; touch screens get colour.
+- Project page: H1 in Cormorant at clamp(40px, 5vw, 62px) under a brass
+  rule; justified image grid with 8px gutters (item padding 4px,
+  container margin -4px, modules padding 0 16px).
 - Project grid items use **percentage base widths + flex-grow ∝ aspect
   ratio** so row grouping stays identical at every viewport width —
-  do not switch to px bases.
-- Fonts: Montserrat (sans 400/600/700) and Roboto Slab 700 (titles),
-  self-hosted woff2 in `assets/fonts/`.
+  do not switch to px bases. `grid_shares()` in build.py relies on this to
+  work out each image's display width for its `sizes` attribute; if the
+  grid CSS changes, change it too.
+- A fixed grain overlay, a warm glow behind the hero and a staggered hero
+  entrance are part of the look. Their fades start at opacity 0.01, not
+  0, on purpose: Chrome counts nothing at 0 as painted, which pushed the
+  measured first paint from 0.12s to 0.9s.
 - Copy fixes applied and approved: brand spelled "kurdiani architects"
   (previously "architechts"), phone (+995) 599 50 59 71 (previously
   (+599) 995…). Keep these.
-- The Contact page title is offset left-margin 49% with no top padding —
-  intentional, keep it.
 
 ## Images
 
 `build.py` generates 600/1200/native(≤1920) JPEG derivatives per image and
-640/1280 cover crops into `docs/img/<slug>/`. Masters in `content/` are
-kept ≤1920px. Derivatives regenerate only when the master is newer — safe
-to run the build repeatedly.
+640/1280 cover crops into `docs/img/<slug>/`, each with an AVIF twin
+(`.avif`, quality 60 — the same PSNR as the JPEGs at about half the size).
+Pages wrap every image in `<picture>`: browsers that read AVIF take the
+twin, the rest the JPEG. Social previews, structured data, the lightbox
+and video posters use the JPEGs. Masters in `content/` are kept ≤1920px.
+Derivatives regenerate only when the master is newer — safe to run the
+build repeatedly. The first build after adding many images takes minutes,
+because AVIF encoding is slow.
 
 ## Hosting / DNS
 

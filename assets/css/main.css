@@ -118,14 +118,23 @@ body {
   font-family: var(--sans);
   font-size: 16px;
 }
-body.fade { opacity: 0; }
-body.loaded { opacity: 1; transition: opacity 0.25s ease; }
+/* Pages fade in. This used to wait for site.js to add a class, which left the
+   whole page invisible whenever the script failed to load; an animation
+   needs no script and looks the same.
+   Fades here start at 1% rather than 0: Chrome does not count anything at
+   opacity 0 as painted, and measured the page's first paint only once the
+   fade had ended — 0.9s in, against 0.12s from 1%, which looks identical. */
+@keyframes page-in { from { opacity: 0.01; } }
+body { animation: page-in 0.25s ease; }
 @media (prefers-reduced-motion: reduce) {
-  body.fade, body.loaded { opacity: 1; transition: none; }
+  body { animation: none; }
 }
 
 a { color: inherit; text-decoration: none; }
 img { border: 0; }
+/* <picture> only picks the AVIF or JPEG file; taking its box out of the
+   layout leaves every img sized and positioned exactly as before it existed */
+picture { display: contents; }
 
 /* Keyboard focus must be obvious against the dark background — the browser
    default outline is easy to lose here. */
@@ -511,7 +520,7 @@ body.nav-open { overflow: hidden; }
   align-items: start;
   max-width: var(--col);
   margin: 0 auto;
-  padding: 0 0 30px;
+  padding: 0 var(--gut) 30px;
 }
 /* every photograph stacks in the left column beside the text */
 .about-images {
@@ -565,7 +574,6 @@ body.nav-open { overflow: hidden; }
 .more-link:hover { border-color: var(--fg); }
 .more-link span { display: inline-block; margin-left: 6px; }
 
-/* visible to screen readers and crawlers, not on screen */
 
 /* ---------- prev / next between projects ---------- */
 
@@ -946,8 +954,9 @@ body.lightbox-open { overflow: hidden; }
 
 /* the hero arrives in sequence rather than all at once — portrait, rule, name,
    text, buttons — which reads as deliberate instead of merely loaded */
+/* from 1%, not 0, for the reason given at page-in */
 @keyframes rise {
-  from { opacity: 0; transform: translateY(16px); }
+  from { opacity: 0.01; transform: translateY(16px); }
   to { opacity: 1; transform: none; }
 }
 .hero-portrait, .hero-text::before, .hero-text h1, .hero-intro, .hero-cta {
@@ -1049,8 +1058,6 @@ body.lightbox-open { overflow: hidden; }
   .section-heading { margin-top: 62px; }
 }
 @media (max-width: 540px) {
-  /* the cells stay side by side on a phone — two short figures read better as a
-     pair than stacked — so only the gutter narrows */
   /* three cells will not fit a phone, so the dividers turn horizontal */
   .stats { grid-template-columns: 1fr; }
   .stats li, .stats li + li {
