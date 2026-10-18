@@ -48,6 +48,21 @@ PHONE_NUMBER = "+995599505971"  # Paata — same line as WhatsApp
 MESSENGER_URL = "https://m.me/kurdiani.ge"  # facebook.com/kurdiani.ge
 # Cloudflare Web Analytics beacon (cookieless). Empty string = no analytics.
 CF_BEACON_TOKEN = "67a8f54725b9422fa77bb06b6967aba6"
+# Google Analytics 4 measurement ID ("G-XXXXXXXXXX"). Empty string = no GA.
+GA_MEASUREMENT_ID = "G-PPLBVGZHTR"
+
+
+def ga_snippet():
+    """gtag.js loader for <head>; shared with sync_kutaisi.py."""
+    if not GA_MEASUREMENT_ID:
+        return ""
+    return (
+        "<script async src='https://www.googletagmanager.com/gtag/js"
+        f"?id={GA_MEASUREMENT_ID}'></script>"
+        "<script>window.dataLayer=window.dataLayer||[];"
+        "function gtag(){dataLayer.push(arguments);}"
+        f"gtag('js',new Date());gtag('config','{GA_MEASUREMENT_ID}');</script>"
+    )
 
 # The Kutaisi land page is a self-contained site built in the separate
 # kutaisi-land repo; a rewritten copy lives in content/kutaisi-project/ and is
@@ -477,6 +492,7 @@ def head(lang, title, path, og_image=None, description=None, og_type="website",
                       + json.dumps(jsonld, ensure_ascii=False, separators=(",", ":"))
                       + "</script>")
 
+    ga = "\n  " + ga_snippet() if GA_MEASUREMENT_ID else ""
     return f"""<!DOCTYPE html>
 <html lang="{lang}">
 <head>
@@ -503,7 +519,7 @@ def head(lang, title, path, og_image=None, description=None, og_type="website",
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="preload" as="font" type="font/woff2" href="{preload_font}" crossorigin>
-  <link rel="stylesheet" href="/css/main.css?v={ASSET_TAGS['css']}">{structured}
+  <link rel="stylesheet" href="/css/main.css?v={ASSET_TAGS['css']}">{structured}{ga}
 </head>
 <body class="fade">"""
 

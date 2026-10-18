@@ -20,7 +20,7 @@ Run `python3 build.py` afterwards to publish the copy into docs/.
 import os
 import shutil
 
-from build import CF_BEACON_TOKEN  # single source of truth for the token
+from build import CF_BEACON_TOKEN, ga_snippet  # single source of truth for the IDs
 from flatten_kutaisi import flatten
 
 SRC = os.path.expanduser("~/projects/kutaisi-land")
@@ -55,6 +55,9 @@ for root, dirs, files in os.walk(SRC):
                                 "kurdiani.ge/kutaisi-project")
             assert text.count("</body>") == 1, src
             text = text.replace("</body>", BEACON + "\n</body>")
+            if ga_snippet():
+                assert text.count("</head>") == 1, src
+                text = text.replace("</head>", ga_snippet() + "\n</head>")
             open(dst, "w", encoding="utf-8").write(text)
             print(f"flattened  {rel}  ({len(text)//1024} KB)")
             for arel, data in assets.items():          # shared; identical bytes
