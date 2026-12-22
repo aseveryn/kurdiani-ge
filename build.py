@@ -354,6 +354,8 @@ def load_projects():
             "year": meta.get("year", ""),
             "order": int(meta.get("order", 9999)),
             "layout": meta.get("layout", ""),
+            # a tile can open a self-contained page instead of a project page
+            "link": meta.get("link", ""),
             # frontmatter is line-based, so a literal \n marks a paragraph break
             "descs": {
                 code: (meta.get(key, "") or fallback).replace("\\n", "\n")
@@ -1011,7 +1013,7 @@ def project_tile(p, lang, eager=False, first=False):
                   "(max-width: 540px) 100vw, (max-width: 932px) 50vw, 360px",
                   f'alt="{html.escape(title)}" {loading} decoding="async"')
     return f"""
-        <a class="tile" href="{url_for(lang, slug + '/')}">
+        <a class="tile" href="{p["link"] or url_for(lang, slug + '/')}">
           <div class="tile-img">
             {img}
           </div>
@@ -1090,7 +1092,8 @@ def render_projects(projects, lang):
     path = "projects/"
     page = head(lang, t(lang, "projects_title"), path,
                 description=t(lang, "projects_desc"),
-                jsonld=grid_jsonld(shown, lang, path, t(lang, "projects_title")))
+                jsonld=grid_jsonld([p for p in shown if not p["link"]], lang, path,
+                                   t(lang, "projects_title")))
     page += header_nav(lang, "projects", path)
     page += f"""
       <header class="page-header grid-header">
@@ -1245,7 +1248,7 @@ def main():
     shutil.copytree(os.path.join(CONTENT, "kutaisi-project"), kdst)
 
     # the Sagarejo villa presentation, served verbatim (see sync_sagarejo.py);
-    # deliberately not linked and not in the sitemap
+    # linked by a project tile, but noindex and not in the sitemap
     sdst = os.path.join(DOCS, "sagarejo-villa")
     if os.path.isdir(sdst):
         shutil.rmtree(sdst)
@@ -1255,16 +1258,18 @@ def main():
     if not projects:
         sys.exit("no projects found in content/projects/")
 
-    paths = ["", "projects/", "about/"] + [p["slug"] + "/" for p in projects]
+    # entries with a link: have a tile but no project page of their own
+    paged = [p for p in projects if not p["link"]]
+    paths = ["", "projects/", "about/"] + [p["slug"] + "/" for p in paged]
     for lang_def in LANGS:
         lang = lang_def["code"]
         render_home(projects, lang)
         render_projects(projects, lang)
-        for i, p in enumerate(projects):
+        for i, p in enumerate(paged):
             render_project_page(
                 p, lang,
-                prev=projects[i - 1] if i > 0 else None,
-                nxt=projects[i + 1] if i + 1 < len(projects) else None,
+                prev=paged[i - 1] if i > 0 else None,
+                nxt=paged[i + 1] if i + 1 < len(paged) else None,
             )
         render_about(lang)
 

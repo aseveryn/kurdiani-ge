@@ -31,7 +31,9 @@ content/
   sagarejo-villa/   # self-contained 3D presentation of the Sagarejo house,
                     # copied from ~/projects/sagarejo-house/site. Refresh it
                     # with `python3 sync_sagarejo.py`, then rebuild. Served at
-                    # /sagarejo-villa/, noindex, not linked, not in the sitemap.
+                    # /sagarejo-villa/, noindex and not in the sitemap; its tile is
+                    # content/projects/sagarejo-villa (`link:` in project.md opens
+                    # that page instead of generating a project page).
 assets/             # css / js / fonts, copied verbatim into the build
 build.py            # static site generator (Python 3 + Pillow), writes docs/
 docs/               # GENERATED output, served by GitHub Pages — do not edit by hand

@@ -5,7 +5,7 @@ That project builds an interactive 3D presentation in its site/ folder: plain
 static files with relative URLs, so they are copied as they are into
 content/sagarejo-villa/ and served at kurdiani.ge/sagarejo-villa/. Only
 index.html changes on the way in: page metadata, a noindex tag (the page is
-reachable by its address but not listed) and the same analytics as every
+linked from its project tile but kept out of search engines) and the same analytics as every
 other page.
 
 Run `python3 build.py` afterwards to publish the copy into docs/.
