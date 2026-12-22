@@ -10,22 +10,26 @@ Live at **[kurdiani.ge](https://kurdiani.ge)**.
 
 A small Python script turns the `content/` folder into a finished static
 site in `docs/`, which GitHub Pages serves. No framework, no JavaScript
-dependencies, nothing to pay for — Pillow is the only requirement.
+dependencies, nothing to pay for — Pillow is the only requirement. (Making
+the drawing of a new project, `drawings.py`, also needs numpy and torch.)
 
 ```
 content/projects/<slug>/
   project.md      title, year, display order, optional description
-  cover.jpg       image used in the work grid
+  cover.jpg       social preview image
+  drawing.png     the project as an ink drawing, made by drawings.py
   images/         project photographs, shown in filename order
   videos/         optional video
 ```
 
 Each project gets its own page with a justified image grid and a lightbox;
-the home page shows the newest nine, and the Projects page all of them.
+the home page shows a chosen eight, and the Projects page all of them. Every
+building appears first as a drawing and then turns into its photograph.
 
 ## Working on the site
 
 ```sh
+python3 drawings.py <slug>                # draw a new project, once
 python3 build.py                          # regenerate docs/ (incremental)
 cd docs && python3 -m http.server 8765    # preview at localhost:8765
 ```

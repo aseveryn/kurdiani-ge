@@ -379,6 +379,51 @@ textarea.input { min-height: 90px; resize: vertical; }
   .btn-primary:hover { background: var(--color-accent-700); }
 </style>
 
+<style>
+@view-transition{navigation:auto}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.28s}
+@media(prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
+#back{display:grid;place-items:center;flex:none;width:34px;height:34px;margin-right:-4px;background:var(--color-text);color:var(--color-bg)!important}
+#back svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8}
+#back:focus-visible{outline:2px solid var(--color-accent);outline-offset:2px}
+@media(hover:hover){#back:hover{background:var(--color-accent)}}
+@media(max-width:700px){
+header>div{padding:10px 14px!important;gap:14px!important}
+header nav{display:none!important}
+#back{width:38px;height:38px;margin-right:0}
+header>div>div{margin-left:auto}
+}
+@media(max-width:440px){
+header>div{gap:10px!important}
+header>div>div{gap:7px!important}
+header>div>a:not(#back):not(.btn){font-size:12.5px!important;gap:6px!important}
+header .btn{padding-left:11px;padding-right:11px;font-size:12.5px}
+}
+@media(max-width:374px){header>div>a:not(#back):not(.btn) svg{display:none}header>div{padding:10px!important;gap:8px!important}header>div>a:not(#back):not(.btn),header .btn{font-size:11.5px!important}header .btn{padding-left:8px;padding-right:8px}header>div>div{font-size:11px!important}}
+</style>
+<style>
+@media(max-width:700px){
+[style*="max-width:1240px"]:not([style*="padding:14px"]){padding-left:22px!important;padding-right:22px!important}
+[style*="minmax(360px"],[style*="minmax(320px"]{grid-template-columns:minmax(0,1fr)!important}
+[style*="min-width:300px"]{min-width:0!important}
+h1{font-size:min(40px,10vw)!important}
+[style*="height:280px"],[style*="height:280px"]+div{gap:12px!important}
+[style*="height:280px"] span{font-size:min(15px,3.7vw)!important;white-space:nowrap}
+.stack,.stack tbody,.stack tr{display:block}
+.stack thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.stack tr{padding:14px 0;border-bottom:1px solid var(--color-divider)}
+.stack td{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:14px;padding:3px 0!important;border:0!important}
+.stack td:first-child{display:block;padding-bottom:6px!important;font-size:17px}
+.stack td[data-l]::before{content:attr(data-l);color:color-mix(in srgb,var(--color-text) 60%,transparent);font-weight:400}
+.stack tr[style*="background"]{margin:0 -22px;padding-left:22px;padding-right:22px}
+}
+/* five figures, two across: the last one, this plot, takes the full row */
+@media(min-width:361px) and (max-width:700px){
+[style*="minmax(160px"]{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+[style*="minmax(160px"]>:last-child{grid-column:1/-1}
+}
+@media(max-width:374px){table td{font-size:13.5px;overflow-wrap:anywhere;hyphens:auto}}
+</style>
 <script async src='https://www.googletagmanager.com/gtag/js?id=G-PPLBVGZHTR'></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-PPLBVGZHTR');</script>
 </head>
 <body>
@@ -391,6 +436,7 @@ textarea.input { min-height: 90px; resize: vertical; }
 
   <header style="position:sticky;top:0;z-index:20;background:var(--color-bg);border-bottom:2px solid var(--color-divider)">
     <div style="max-width:1240px;margin:0 auto;padding:14px 40px;display:flex;align-items:center;gap:20px;flex-wrap:nowrap">
+      <a id="back" href="/ru/" title="Kurdiani Architects" aria-label="Назад — Kurdiani Architects"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M14 8H2.5M7 3 2 8l5 5"/></svg></a>
       <a href="https://maps.gov.ge/map/portal#search/result/lr/bo/mg/getinfo.alpha?lbl=lr_parcels:AAArWyAANAAK0IFAAH" target="_blank" rel="noopener" style="font-family:var(--font-heading);font-weight:800;font-size:14px;letter-spacing:-0.01em;white-space:nowrap;flex:0 0 auto;color:var(--color-text);text-decoration:none;display:inline-flex;align-items:center;gap:8px"><svg width="15" height="15" viewBox="0 0 100 100" aria-hidden="true" style="flex:none"><polygon points="24,4 98,0 52,64 2,98 26,70" fill="var(--color-accent)"/></svg>29.11.34.255</a>
       <nav style="display:flex;gap:20px;font-size:12px;letter-spacing:0.06em;text-transform:uppercase;margin-left:auto;flex-wrap:nowrap;overflow:hidden;min-width:0">
         <a href="#ask" style="color:var(--color-text);text-decoration:none;white-space:nowrap">Предложение</a>
@@ -665,7 +711,7 @@ textarea.input { min-height: 90px; resize: vertical; }
       <span style="font-family:var(--font-heading);font-weight:800;font-size:13px;color:var(--color-accent-700)">07</span>
       <h2 style="margin:0;font-size:clamp(26px,2.6vw,34px);letter-spacing:-0.02em">Предложение приходит — но не сюда</h2>
     </div>
-    <table class="table" style="width:100%;border-collapse:collapse;font-size:15px">
+    <table class="table stack" style="width:100%;border-collapse:collapse;font-size:15px">
       <thead>
         <tr>
           <th style="text-align:left;padding:10px 16px 10px 0;border-bottom:2px solid var(--color-divider);font-size:12px;letter-spacing:0.08em;text-transform:uppercase">Проект</th>
@@ -676,10 +722,10 @@ textarea.input { min-height: 90px; resize: vertical; }
         </tr>
       </thead>
       <tbody>
-        <tr><td style="padding:14px 16px 14px 0;border-bottom:1px solid var(--color-divider);font-family:var(--font-heading);font-weight:800">Courtyard by Marriott, Kutaisi</td><td style="padding:14px 16px;border-bottom:1px solid var(--color-divider)">120</td><td style="padding:14px 16px;border-bottom:1px solid var(--color-divider)">EUR 40 млн</td><td style="padding:14px 16px;border-bottom:1px solid var(--color-divider)">Открытие к 2028 году</td><td style="padding:14px 0 14px 16px;border-bottom:1px solid var(--color-divider)">Rico Group</td></tr>
-        <tr><td style="padding:14px 16px 14px 0;border-bottom:1px solid var(--color-divider);font-family:var(--font-heading);font-weight:800">Реконструкция санатория «Тбилиси», Цхалтубо</td><td style="padding:14px 16px;border-bottom:1px solid var(--color-divider)">122</td><td style="padding:14px 16px;border-bottom:1px solid var(--color-divider)">EUR 18 млн</td><td style="padding:14px 16px;border-bottom:1px solid var(--color-divider)">Строится, ~2027</td><td style="padding:14px 0 14px 16px;border-bottom:1px solid var(--color-divider)">ООО «Ака»</td></tr>
-        <tr><td style="padding:14px 16px 14px 0;border-bottom:1px solid var(--color-divider);font-family:var(--font-heading);font-weight:800">Legends Tskaltubo Spa Resort</td><td style="padding:14px 16px;border-bottom:1px solid var(--color-divider)">135</td><td style="padding:14px 16px;border-bottom:1px solid var(--color-divider)">—</td><td style="padding:14px 16px;border-bottom:1px solid var(--color-divider)">Действует, 4 звезды</td><td style="padding:14px 0 14px 16px;border-bottom:1px solid var(--color-divider)">—</td></tr>
-        <tr style="background:color-mix(in srgb, var(--color-accent) 8%, transparent)"><td style="padding:14px 16px 14px 0;font-family:var(--font-heading);font-weight:800;color:var(--color-accent-700)">Зона аэропорта, в радиусе 2 км</td><td style="padding:14px 16px">Нет</td><td style="padding:14px 16px">—</td><td style="padding:14px 16px">Ни брендового отеля, ни крупного досуга или ритейла, ни логистического парка</td><td style="padding:14px 0 14px 16px">Этот участок</td></tr>
+        <tr><td style="padding:14px 16px 14px 0;border-bottom:1px solid var(--color-divider);font-family:var(--font-heading);font-weight:800">Courtyard by Marriott, Kutaisi</td><td data-l="Номера" style="padding:14px 16px;border-bottom:1px solid var(--color-divider)">120</td><td data-l="Инвестиции" style="padding:14px 16px;border-bottom:1px solid var(--color-divider)">EUR 40 млн</td><td data-l="Статус" style="padding:14px 16px;border-bottom:1px solid var(--color-divider)">Открытие к 2028 году</td><td data-l="Девелопер" style="padding:14px 0 14px 16px;border-bottom:1px solid var(--color-divider)">Rico Group</td></tr>
+        <tr><td style="padding:14px 16px 14px 0;border-bottom:1px solid var(--color-divider);font-family:var(--font-heading);font-weight:800">Реконструкция санатория «Тбилиси», Цхалтубо</td><td data-l="Номера" style="padding:14px 16px;border-bottom:1px solid var(--color-divider)">122</td><td data-l="Инвестиции" style="padding:14px 16px;border-bottom:1px solid var(--color-divider)">EUR 18 млн</td><td data-l="Статус" style="padding:14px 16px;border-bottom:1px solid var(--color-divider)">Строится, ~2027</td><td data-l="Девелопер" style="padding:14px 0 14px 16px;border-bottom:1px solid var(--color-divider)">ООО «Ака»</td></tr>
+        <tr><td style="padding:14px 16px 14px 0;border-bottom:1px solid var(--color-divider);font-family:var(--font-heading);font-weight:800">Legends Tskaltubo Spa Resort</td><td data-l="Номера" style="padding:14px 16px;border-bottom:1px solid var(--color-divider)">135</td><td data-l="Инвестиции" style="padding:14px 16px;border-bottom:1px solid var(--color-divider)">—</td><td data-l="Статус" style="padding:14px 16px;border-bottom:1px solid var(--color-divider)">Действует, 4 звезды</td><td data-l="Девелопер" style="padding:14px 0 14px 16px;border-bottom:1px solid var(--color-divider)">—</td></tr>
+        <tr style="background:color-mix(in srgb, var(--color-accent) 8%, transparent)"><td style="padding:14px 16px 14px 0;font-family:var(--font-heading);font-weight:800;color:var(--color-accent-700)">Зона аэропорта, в радиусе 2 км</td><td data-l="Номера" style="padding:14px 16px">Нет</td><td data-l="Инвестиции" style="padding:14px 16px">—</td><td data-l="Статус" style="padding:14px 16px">Ни брендового отеля, ни крупного досуга или ритейла, ни логистического парка</td><td data-l="Девелопер" style="padding:14px 0 14px 16px">Этот участок</td></tr>
       </tbody>
     </table>
     <p style="margin:28px 0 0;font-size:15px;max-width:70ch;border-left:2px solid var(--color-accent);padding-left:16px">Marriott строит 120 номеров в Кутаиси, а международный бренд перестраивает 122 в бывшем санатории «Тбилиси» в Цхалтубо — вместе EUR 58 млн, до открытия новой ВПП. Ни один из них не у аэропорта. Отель на этом участке закроет то, что им недоступно: вылеты в 05:00, экипажи, транзит, группы и парковку.</p>
@@ -836,5 +882,25 @@ textarea.input { min-height: 90px; resize: vertical; }
 
 
 
+<script>
+(function () {
+  var a = document.getElementById('back'), H = history, M = sessionStorage, R = document.referrer, O = location.origin + '/', K = O + 'kutaisi-project/', d;
+  try {
+    if (H.state && H.state.d >= 0) d = H.state.d;
+    else if (R.indexOf(K) === 0 && M.kpFrom) d = +M.kpD + 1;
+    else { d = 0; if (R.indexOf(O) === 0 && R.indexOf(K) !== 0) M.kpFrom = R; else M.removeItem('kpFrom'); }
+    var mark = function () { H.replaceState({ d: d }, ''); M.kpD = d; };
+    mark();
+    addEventListener('hashchange', function () { d = H.state && H.state.d >= 0 ? H.state.d : d + 1; mark(); });
+    addEventListener('pageshow', function () { M.kpD = d; });
+    if (!M.kpFrom) return;
+    a.href = M.kpFrom;
+    a.addEventListener('click', function (e) {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || H.length < d + 2) return;
+      e.preventDefault(); H.go(-d - 1);
+    });
+  } catch (e) {}
+})();
+</script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "67a8f54725b9422fa77bb06b6967aba6"}'></script><!-- End Cloudflare Web Analytics -->
 </body></html>

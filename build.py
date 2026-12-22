@@ -26,6 +26,7 @@ content/footer.<lang>.html.
 Usage: python3 build.py [--clean]
 """
 import argparse
+import functools
 import hashlib
 import html
 import json
@@ -35,6 +36,8 @@ import re
 import shutil
 import sys
 
+from concurrent.futures import ThreadPoolExecutor
+
 from PIL import Image, ImageOps
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -42,7 +45,7 @@ CONTENT = os.path.join(ROOT, "content")
 ASSETS = os.path.join(ROOT, "assets")
 DOCS = os.path.join(ROOT, "docs")
 
-SITE_NAME = "kurdiani architects"
+SITE_NAME = "Kurdiani Architects"
 DOMAIN = "https://kurdiani.ge"
 WHATSAPP_NUMBER = "995599505971"  # Paata, digits only — wa.me link format
 PHONE_NUMBER = "+995599505971"  # Paata — same line as WhatsApp
@@ -96,6 +99,16 @@ DEFAULT_LANG = "ka"
 
 STRINGS = {
     "en": {
+        "scene_alt": "House in Sagarejo, designed by Kurdiani Architects",
+        "hero_title": "From the first sketch to the finished building",
+        "hero_line": "Architecture, interiors and construction in Tbilisi.",
+        "drawing": "Drawing",
+        "day": "Day",
+        "evening": "Evening",
+        "building": "Building",
+        "walk": "Walk through the house in 3D",
+        "all": "All",
+        "menu": "Menu",
         "studio_alt": "Kurdiani Architects at work in the Tbilisi studio",
         "projects": "Projects",
         "all_projects": "All projects",
@@ -112,7 +125,6 @@ STRINGS = {
         "services": "Services",
         "service_list": "Architecture|Interior design|Reconstruction and renovation|Construction",
         "skip_to_content": "Skip to content",
-        "open_menu": "Open menu",
         "close_menu": "Close menu",
         "menu_primary": "Primary",
         "menu_mobile": "Mobile menu",
@@ -124,7 +136,6 @@ STRINGS = {
         "work": "Work",
         "about": "About",
         "call": "Call",
-        "back_to_top": "Back to Top",
         "about_title": "Paata and Keti Kurdiani",
         "kutaisi_btn": "Kutaisi Project",
         "kutaisi_land_cta": "This site is offered for sale — 36,318 m² under a single non-agricultural title, 900 m from the terminal. See the land, the terms and the registry analysis.",
@@ -151,6 +162,16 @@ STRINGS = {
         ),
     },
     "ka": {
+        "scene_alt": "სახლი საგარეჯოში, ქურდიანი არქიტექტორები",
+        "hero_title": "პირველი ესკიზიდან დასრულებულ შენობამდე",
+        "hero_line": "არქიტექტურა, ინტერიერები და მშენებლობა თბილისში.",
+        "drawing": "ნახაზი",
+        "day": "დღე",
+        "evening": "საღამო",
+        "building": "შენობა",
+        "walk": "დაათვალიერეთ სახლი 3D-ში",
+        "all": "ყველა",
+        "menu": "მენიუ",
         "studio_alt": "ქურდიანი არქიტექტორები მუშაობის პროცესში თბილისის სტუდიაში",
         "projects": "პროექტები",
         "all_projects": "ყველა პროექტი",
@@ -167,7 +188,6 @@ STRINGS = {
         "services": "მომსახურება",
         "service_list": "არქიტექტურა|ინტერიერის დიზაინი|რეკონსტრუქცია და რენოვაცია|მშენებლობა",
         "skip_to_content": "შიგთავსზე გადასვლა",
-        "open_menu": "მენიუს გახსნა",
         "close_menu": "მენიუს დახურვა",
         "menu_primary": "მთავარი",
         "menu_mobile": "მობილური მენიუ",
@@ -179,7 +199,6 @@ STRINGS = {
         "work": "პროექტები",
         "about": "ჩვენ შესახებ",
         "call": "დარეკვა",
-        "back_to_top": "ზემოთ",
         "about_title": "პაატა და ქეთი ქურდიანი",
         "kutaisi_btn": "ქუთაისის პროექტი",
         "kutaisi_land_cta": "ნაკვეთი იყიდება — 36 318 მ² ერთიანი არასასოფლო-სამეურნეო საკუთრებით, ტერმინალიდან 900 მეტრში. იხილეთ მიწა, პირობები და რეესტრის ანალიზი.",
@@ -206,6 +225,16 @@ STRINGS = {
         ),
     },
     "ru": {
+        "scene_alt": "Дом в Сагареджо, Kurdiani Architects",
+        "hero_title": "От первого эскиза до готового здания",
+        "hero_line": "Архитектура, интерьеры и строительство в Тбилиси.",
+        "drawing": "Чертёж",
+        "day": "День",
+        "evening": "Вечер",
+        "building": "Здание",
+        "walk": "Пройтись по дому в 3D",
+        "all": "Все",
+        "menu": "Меню",
         "studio_alt": "Kurdiani Architects за работой в тбилисской студии",
         "projects": "Проекты",
         "all_projects": "Все проекты",
@@ -222,7 +251,6 @@ STRINGS = {
         "services": "Услуги",
         "service_list": "Архитектура|Дизайн интерьеров|Реконструкция и реновация|Строительство",
         "skip_to_content": "Перейти к содержанию",
-        "open_menu": "Открыть меню",
         "close_menu": "Закрыть меню",
         "menu_primary": "Основное",
         "menu_mobile": "Мобильное меню",
@@ -234,7 +262,6 @@ STRINGS = {
         "work": "Проекты",
         "about": "О нас",
         "call": "Позвонить",
-        "back_to_top": "Наверх",
         "about_title": "Паата и Кети Курдиани",
         "kutaisi_btn": "Проект в Кутаиси",
         "kutaisi_land_cta": "Участок продаётся — 36 318 м² в едином несельскохозяйственном титуле, в 900 м от терминала. Смотрите участок, условия и анализ реестра.",
@@ -270,7 +297,7 @@ def t(lang, key):
 
 def icon(paths):
     return (
-        '<svg class="wa-icon" viewBox="0 0 24 24" aria-hidden="true">'
+        '<svg viewBox="0 0 24 24" aria-hidden="true">'
         + paths
         + "</svg>"
     )
@@ -279,7 +306,7 @@ def icon(paths):
 PHONE_ICON = icon(
     '<path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.28.67-.36 1.02-.25'
     "1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17"
-    "0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02"
+    " 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02"
     'l-2.2 2.2z"/>'
 )
 MESSENGER_ICON = icon(
@@ -321,6 +348,7 @@ def parse_frontmatter(path):
     return meta, body.strip()
 
 
+@functools.lru_cache(maxsize=None)
 def load_projects():
     projects = []
     pdir = os.path.join(CONTENT, "projects")
@@ -354,6 +382,9 @@ def load_projects():
             "year": meta.get("year", ""),
             "order": int(meta.get("order", 9999)),
             "layout": meta.get("layout", ""),
+            # which image opens the project, and where to hold it when cropped
+            "lead": meta.get("lead", ""),
+            "focus": meta.get("focus", ""),
             # a tile can open a self-contained page instead of a project page
             "link": meta.get("link", ""),
             # frontmatter is line-based, so a literal \n marks a paragraph break
@@ -381,7 +412,9 @@ def title_of(project, lang):
 
 
 def desc_of(project, lang):
-    return project["descs"].get(lang) or project["descs"]["en"]
+    text = project["descs"].get(lang) or project["descs"]["en"]
+    # "36 318 m²" must not break across lines
+    return re.sub(r"(?<=\d) (?=\d{3}\b)", "\u00a0", text) if text else text
 
 
 def read_lang_file(directory, stem, lang):
@@ -408,6 +441,7 @@ def avif_twin(path):
     return os.path.splitext(path)[0] + ".avif"
 
 
+@functools.lru_cache(maxsize=None)  # three languages ask for the same picture
 def derivative(src, dest, max_width, quality=85):
     """Write a resized JPEG derivative of src and its AVIF twin, skipping
     whichever is already up to date. Returns the JPEG's size."""
@@ -425,7 +459,7 @@ def derivative(src, dest, max_width, quality=85):
     with Image.open(src) as im:
         im = ImageOps.exif_transpose(im)
         if im.mode not in ("RGB", "L"):
-            background = Image.new("RGB", im.size, "#171613")
+            background = Image.new("RGB", im.size, "#ffffff")
             im = im.convert("RGBA")
             background.paste(im, mask=im.split()[-1])
             im = background
@@ -445,6 +479,26 @@ def derivative(src, dest, max_width, quality=85):
         return im.size
 
 
+@functools.lru_cache(maxsize=None)
+def ink(src, dest, width, quality=52):
+    """A drawing (or any grey map) as a small AVIF for the shader in site.js.
+    There is no JPEG twin: a browser without AVIF just shows the photographs."""
+    global _processed, _skipped
+    path = os.path.join(DOCS, dest.lstrip("/"))
+    if os.path.exists(path) and os.path.getmtime(path) >= os.path.getmtime(src):
+        _skipped += 1
+        return dest
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with Image.open(src) as im:
+        im = im.convert("L")
+        if im.width > width:
+            im = im.resize((width, round(im.height * width / im.width)), Image.LANCZOS)
+        im.save(path, "AVIF", quality=quality, speed=5)
+    _processed += 1
+    return dest
+
+
+@functools.lru_cache(maxsize=None)
 def image_size(path):
     with Image.open(path) as im:
         im = ImageOps.exif_transpose(im)
@@ -475,12 +529,13 @@ def picture(entries, src, sizes, attrs):
             f'<img src="{src}" srcset="{jpeg}" sizes="{sizes}" {attrs}></picture>')
 
 
-def grid_basis(aspect):
-    """An item's base width in the justified grid, as a % of the row."""
-    return aspect * GRID_BASE / 15.76
+def grid_basis(aspect, k=1):
+    """An item's base width in the justified grid, as a % of the row.
+    k: phones use twice the base, so two photographs across, not four."""
+    return min(100, k * aspect * GRID_BASE / 15.76)
 
 
-def grid_shares(aspects):
+def grid_shares(aspects, k=1):
     """Fraction of the row each grid item ends up filling. Bases are
     percentages and flex-grow is proportional to aspect, so rows break and
     fill the same way at every viewport — which means the build can work out
@@ -489,28 +544,76 @@ def grid_shares(aspects):
     shares, row, used = [], [], 0.0
 
     def close_row():
-        free = 100 - sum(grid_basis(a) for a in row)
-        shares.extend((grid_basis(a) + free * a / sum(row)) / 100 for a in row)
+        free = 100 - sum(grid_basis(a, k) for a in row)
+        shares.extend((grid_basis(a, k) + free * a / sum(row)) / 100 for a in row)
 
     for a in aspects:
-        if row and used + grid_basis(a) > 100:
+        if row and used + grid_basis(a, k) > 100:
             close_row()
             row, used = [], 0.0
         row.append(a)
-        used += grid_basis(a)
+        used += grid_basis(a, k)
     if row:
         close_row()
     return shares
 
 
-# The project grid is 1096px wide once the 1120px column is reached (16px
-# gutters, -4px margins); below that it is the viewport less 24px.
-GRID_WIDTH = 1096
+def grid_sizes(share, phone):
+    return f"(max-width: 640px) {math.ceil(phone * 100)}vw, {math.ceil(share * 100)}vw"
 
 
-def grid_sizes(share):
-    px = round(share * GRID_WIDTH - 8)  # less the item's 4px padding each side
-    return f"(min-width: 1120px) {px}px, {math.ceil(share * 100)}vw"
+# ---------------------------------------------------------------- plates
+
+def lead(p):
+    """(entries, aspect, drawing url or None, image index) of the picture a
+    project opens with: `lead: NN` in project.md, else image 01, else the
+    cover. drawings.py draws the same one."""
+    slug, imgdir = p["slug"], os.path.join(p["dir"], "images")
+    if p["images"]:
+        i = next((n for n, f in enumerate(p["images"])
+                  if os.path.splitext(f)[0] == p["lead"]), 0)
+        entries, aspect = build_image(slug, imgdir, p["images"][i])
+    else:
+        i, entries = -1, []
+        w, h = image_size(p["cover"])
+        for width in (640, 1280):
+            eff, _ = derivative(p["cover"], os.path.join(DOCS, "img", slug, f"cover-{width}.jpg"), width)
+            entries.append((eff, f"/img/{slug}/cover-{width}.jpg"))
+        aspect = w / h
+    src = os.path.join(p["dir"], "drawing.png")
+    drawn = None
+    if os.path.exists(src):
+        drawn = (ink(src, f"/img/{slug}/ink-800.avif", 800),
+                 ink(src, f"/img/{slug}/ink-1600.avif", 1600))
+    return entries, aspect, drawn, i
+
+
+def plate(p, lang, sizes, rise, large=False, extra="", loading="lazy"):
+    """The project's photograph with its drawing alongside. site.js shows the
+    drawing first and builds the photo out of it; without the script, or with
+    motion turned down, this is simply the photograph.
+    rise: scroll | view | load | hover — what sets the building going."""
+    entries, _, drawn, _ = lead(p)
+    attrs = f' data-ink="{drawn[1 if large else 0]}" data-rise="{rise}"' if drawn else ""
+    at = f' style="--at:{p["focus"]}"' if p["focus"] else ""
+    img = picture(entries, entries[min(1, len(entries) - 1)][1], sizes,
+                  f'alt="{html.escape(title_of(p, lang))}" loading="{loading}" decoding="async" {extra}')
+    return f'<figure class="plate"{attrs}{at}>{img}</figure>'
+
+
+def lede(text, limit=210):
+    """The first whole sentences of a description, up to about limit."""
+    out = ""
+    for sentence in re.findall(r"[^.!?]+[.!?]+[”»“)]*\s*", text.split("\n")[0] + " "):
+        if out and len(out) + len(sentence) > limit:
+            break
+        out += sentence
+    return out.strip()
+
+
+def meta_line(p, lang):
+    cat = t(lang, "cat_" + p["category"]) if p["category"] else ""
+    return " · ".join(x for x in (cat, p["year"]) if x)
 
 
 # ---------------------------------------------------------------- html
@@ -522,7 +625,7 @@ def url_for(lang, path=""):
 
 
 def head(lang, title, path, og_image=None, description=None, og_type="website",
-         jsonld=None, alternates=True):
+         jsonld=None, alternates=True, preload=""):
     """path is the page path without language prefix ('' = home)."""
     canonical = f"{DOMAIN}{url_for(lang, path)}"
     desc = description or t(lang, "site_description")
@@ -564,7 +667,7 @@ def head(lang, title, path, og_image=None, description=None, og_type="website",
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{html.escape(title)}</title>
   <meta name="description" content="{html.escape(desc)}">
-  <meta name="theme-color" content="#171613">
+  <meta name="theme-color" content="#eff0ed">
   <link rel="canonical" href="{canonical}">
 {alts}
   <meta property="og:type" content="{og_type}">
@@ -583,7 +686,8 @@ def head(lang, title, path, og_image=None, description=None, og_type="website",
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="preload" as="font" type="font/woff2" href="{preload_font}" crossorigin>
-  <link rel="stylesheet" href="/css/main.css?v={ASSET_TAGS['css']}">{structured}{ga}
+{preload}  <link rel="stylesheet" href="/css/main.css?v={ASSET_TAGS['css']}">
+  <script>if(!matchMedia('(prefers-reduced-motion:reduce)').matches&&window.WebGL2RenderingContext)document.documentElement.className='draws'</script>{structured}{ga}
 </head>
 <body>"""
 
@@ -653,85 +757,84 @@ def breadcrumb_ld(lang, trail):
     }
 
 
-def contact_buttons(lang, extra_class=""):
+def contact_links(lang, cls=""):
+    """Call, WhatsApp, Messenger. The name is always in the markup; the header
+    shows only the icon."""
+    c = f' class="{cls}"' if cls else ""
     return (
-        f'<a class="wa-btn call-btn {extra_class}" href="tel:{PHONE_NUMBER}" '
-        f'aria-label="{t(lang, "call")}" title="{t(lang, "call")}">'
-        f'{PHONE_ICON}<span>{t(lang, "call")}</span></a>\n      '
-        f'<a class="wa-btn {extra_class}" href="https://wa.me/{WHATSAPP_NUMBER}" '
-        f'target="_blank" rel="noopener" aria-label="WhatsApp" title="WhatsApp">'
-        f"{WA_ICON}<span>WhatsApp</span></a>\n      "
-        f'<a class="wa-btn msgr-btn {extra_class}" href="{MESSENGER_URL}" '
-        f'target="_blank" rel="noopener" aria-label="Messenger" title="Messenger">'
-        f"{MESSENGER_ICON}<span>Messenger</span></a>"
+        f'<a{c} href="tel:{PHONE_NUMBER}" title="{t(lang, "call")}">'
+        f'{PHONE_ICON}<span>{t(lang, "call")}</span></a>'
+        f'<a{c} href="https://wa.me/{WHATSAPP_NUMBER}" target="_blank" rel="noopener" '
+        f'title="WhatsApp">{WA_ICON}<span>WhatsApp</span></a>'
+        f'<a{c} href="{MESSENGER_URL}" target="_blank" rel="noopener" '
+        f'title="Messenger">{MESSENGER_ICON}<span>Messenger</span></a>'
     )
 
 
-def lang_switcher(lang, path):
+def lang_links(lang, path, cls=""):
     """GE / RU / EN links pointing at the same page in each language."""
-    items = []
-    for l in LANGS:
-        active = ' class="active"' if l["code"] == lang else ""
-        items.append(
-            f'<a href="{url_for(l["code"], path)}"{active} '
-            f'hreflang="{l["code"]}">{l["label"]}</a>'
-        )
-    return '<div class="lang-switch">' + "".join(items) + "</div>"
+    c = f' class="{cls}"' if cls else ""
+    return "".join(
+        f'<a{c} href="{url_for(l["code"], path)}" hreflang="{l["code"]}"'
+        + (' aria-current="true"' if l["code"] == lang else "") + f'>{l["label"]}</a>'
+        for l in LANGS
+    )
+
+
+CLOSE_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg>'
 
 
 def header_nav(lang, active, path=""):
-    projects = ' class="active"' if active in ("projects", "work") else ""
-    about = ' class="active"' if active == "about" else ""
-    home = ' class="active"' if active == "home" else ""
-    links = (
-        f'<a href="{url_for(lang)}"{home}>{t(lang, "home")}</a>\n      '
-        f'<a href="{url_for(lang, "projects/")}"{projects}>{t(lang, "projects")}</a>\n      '
-        f'<a href="{url_for(lang, "about/")}"{about}>{t(lang, "about")}</a>\n      '
-        f'<a class="special-btn" href="{KUTAISI_PATHS[lang]}">{t(lang, "kutaisi_btn")}</a>\n      '
-        '<span class="nav-cta">' + contact_buttons(lang) + "</span>"
-    )
-    switcher = lang_switcher(lang, path)
+    def link(key, href, label, cls=""):
+        cur = ' aria-current="page"' if active == key else ""
+        c = f' class="{cls}"' if cls else ""
+        return f'<a{c} href="{href}"{cur}>{html.escape(t(lang, label))}</a>'
+
+    def pages(cls="", special="special"):
+        return (link("projects", url_for(lang, "projects/"), "projects", cls)
+                + link("about", url_for(lang, "about/"), "about", cls)
+                + link("kutaisi", KUTAISI_PATHS[lang], "kutaisi_btn", f"{cls} {special}".strip()))
+
     return f"""
   <a class="skip-link" href="#main">{html.escape(t(lang, "skip_to_content"))}</a>
-  <div class="responsive-nav" id="mobile-nav">
-    <button class="close-nav" type="button"
-            aria-label="{html.escape(t(lang, "close_menu"))}"></button>
-    <nav aria-label="{html.escape(t(lang, "menu_mobile"))}">
-      {links}
-      {switcher}
+  <header>
+    <a class="logo" href="{url_for(lang)}">{SITE_NAME}</a>
+    <nav class="site-nav pill" aria-label="{html.escape(t(lang, "menu_primary"))}">
+      {pages("wide")}<i class="wide"></i>{contact_links(lang, "icon")}<i class="wide"></i>{lang_links(lang, path, "lang wide")}
+      <button class="menu-open" type="button" aria-expanded="false" aria-controls="menu">{html.escape(t(lang, "menu"))}</button>
     </nav>
-  </div>
-  <header class="site-header">
-    <div class="header-inner">
-      <div class="logo"><a href="{url_for(lang)}">{SITE_NAME}</a></div>
-      <nav aria-label="{html.escape(t(lang, "menu_primary"))}">
-      {links}
-      {switcher}
+    <dialog id="menu" aria-label="{html.escape(t(lang, "menu_mobile"))}">
+      <button class="menu-close" type="button" aria-label="{html.escape(t(lang, "close_menu"))}">{CLOSE_SVG}</button>
+      <nav class="menu-links" aria-label="{html.escape(t(lang, "menu_mobile"))}">
+        {link("home", url_for(lang), "home")}{pages()}
+        <div class="menu-lang">{lang_links(lang, path)}</div>
       </nav>
-      <button class="hamburger" type="button" aria-expanded="false"
-              aria-controls="mobile-nav"
-              aria-label="{html.escape(t(lang, "open_menu"))}"><i></i><i></i><i></i></button>
-    </div>
+      <div class="pill menu-call">{contact_links(lang)}</div>
+    </dialog>
   </header>
-  <div class="site-container">
-    <main id="main" tabindex="-1">"""
+  <main id="main" tabindex="-1">"""
 
 
-BTT_SVG = (
-    '<svg viewBox="0 0 26 26"><path d="M13 2 4 11l1.5 1.5L12 6v18h2V6l6.5 6.5L22 11z"/></svg>'
-)
+def scene_dir(name):
+    return os.path.join(CONTENT, "home", "scene", name)
 
 
-def footer(lang, back_to_top=True):
-    btt = ""
-    if back_to_top:
-        btt = f"""
-      <section class="back-to-top">
-        <a href="#"><span class="arrow" aria-hidden="true">&uarr;</span>{t(lang, "back_to_top")}</a>
-      </section>
-      <a class="btt-fixed" href="#"
-         aria-label="{html.escape(t(lang, "back_to_top"))}">{BTT_SVG}</a>"""
+def footer(lang):
     contact = read_lang_file(CONTENT, "footer", lang)
+    call = re.search(r'<p class="cta-line">(.*?)</p>',
+                     read_lang_file(os.path.join(CONTENT, "home"), "intro", lang), re.S)
+    night = ""
+    if os.path.exists(scene_dir("night.jpg")):
+        entries = []
+        for width in (1000, 1600, 2560):
+            w, _ = derivative(scene_dir("night.jpg"),
+                              os.path.join(DOCS, "img", "scene", f"night-{width}.jpg"), width)
+            entries.append((w, f"/img/scene/night-{width}.jpg"))
+        w, h = image_size(scene_dir("night.jpg"))
+        night = ('<div class="night-house">'
+                 + picture(entries, entries[0][1], "max(100vw, 760px)",
+                           f'alt="" width="{w}" height="{h}" loading="lazy" decoding="async"')
+                 + "</div>")
     # labels the lightbox needs at runtime, in the page's language
     i18n = json.dumps(
         {k: t(lang, v) for k, v in (
@@ -747,19 +850,20 @@ def footer(lang, back_to_top=True):
             "src='https://static.cloudflareinsights.com/beacon.min.js' "
             f"data-cf-beacon='{{\"token\": \"{CF_BEACON_TOKEN}\"}}'></script>"
         )
-    return f"""{btt}
-    </main>
-    <footer class="site-footer">
-      <div class="footer-inner">
+    return f"""
+  </main>
+  <footer class="site-footer">
+    <div class="wrap night-top">
+      <p class="title night-call">{call.group(1) if call else ""}</p>
+      <div class="pill">{contact_links(lang)}</div>
+      <div class="footer-cols">
         {contact}
-        <div class="footer-col footer-cta">
-          {contact_buttons(lang)}
-        </div>
       </div>
-    </footer>
-  </div>
+    </div>
+    {night}
+  </footer>
   <script>window.__i18n={i18n};</script>
-  <script src="/js/site.js?v={ASSET_TAGS['js']}"></script>{beacon}
+  <script src="/js/site.js?v={ASSET_TAGS['js']}" onerror="document.documentElement.className=''"></script>{beacon}
 </body>
 </html>"""
 
@@ -783,30 +887,36 @@ def parse_layout(layout, n_images):
     return modules
 
 
-def render_project_page(p, lang, prev=None, nxt=None):
+def render_project_page(p, lang, nxt):
     slug = p["slug"]
     title = title_of(p, lang)
     imgdir = os.path.join(p["dir"], "images")
     built = {i: build_image(slug, imgdir, f) for i, f in enumerate(p["images"], start=1)}
 
+    entries0, ar0, drawn, first = lead(p)
+
     parts = []
     for kind, payload in parse_layout(p["layout"], len(p["images"])):
         if kind == "grid":
+            # the lead image already opens the page
+            payload = [i for i in payload if i != first + 1]
+            if not payload:
+                continue
             items = []
-            shares = grid_shares([built[i][1] for i in payload])
-            for i, share in zip(payload, shares):
+            aspects = [built[i][1] for i in payload]
+            for i, share, phone in zip(payload, grid_shares(aspects), grid_shares(aspects, 2)):
                 entries, ar = built[i]
                 full = entries[-1][1]
                 # percentage base width keeps row grouping identical at every
                 # viewport (matches the original's proportional mobile grid)
                 img = picture(
-                    entries, full, grid_sizes(share),
+                    entries, full, grid_sizes(share, phone),
                     f'data-lightbox="{full}" role="button" tabindex="0" '
                     f'aria-label="{html.escape(title)} — {html.escape(t(lang, "view_image"))} ({i})" '
                     f'alt="{html.escape(title)} ({i})" loading="lazy" decoding="async"',
                 )
                 items.append(
-                    f'<div class="it" style="width:{grid_basis(ar):.3f}%;'
+                    f'<div class="it" style="--b:{grid_basis(ar):.3f}%;--b2:{grid_basis(ar, 2):.3f}%;'
                     f'flex-grow:{ar * GRID_BASE:.1f}">'
                     f'<span class="fill" style="padding-bottom:{100 / ar:.4f}%"></span>'
                     f"{img}</div>"
@@ -816,7 +926,7 @@ def render_project_page(p, lang, prev=None, nxt=None):
             entries, ar = built[payload]
             full = entries[-1][1]
             img = picture(
-                entries, full, f"(min-width: 1120px) {GRID_WIDTH - 16}px, 100vw",
+                entries, full, "100vw",
                 f'data-lightbox="{full}" role="button" tabindex="0" '
                 f'aria-label="{html.escape(title)} — {html.escape(t(lang, "view_image"))}" '
                 f'alt="{html.escape(title)} ({payload})" loading="lazy" decoding="async"',
@@ -831,7 +941,6 @@ def render_project_page(p, lang, prev=None, nxt=None):
                 shutil.copy2(vsrc, vdest)
             # a poster keeps the player from showing a black rectangle while
             # the file loads, and gives something to look at if it never does.
-            # The player is at most 512px wide, so it needs no more than 1200.
             poster = ""
             if built:
                 # the smallest entry is always 600 or below, so this never empties
@@ -851,7 +960,7 @@ def render_project_page(p, lang, prev=None, nxt=None):
             f"<p>{html.escape(para.strip())}</p>"
             for para in body_text.split("\n") if para.strip()
         )
-        desc_html = f'\n            <div class="description">{paras}</div>'
+        desc_html = paras
 
     # The land itself is for sale; the sale page is a separate site at
     # /kutaisi-project/. A contextual link (not just the nav button) tells
@@ -859,8 +968,8 @@ def render_project_page(p, lang, prev=None, nxt=None):
     # portfolio page's authority to it.
     if slug == "resort-complex-at-kutaisi-airport":
         desc_html += (
-            f'\n            <div class="description"><p>{html.escape(t(lang, "kutaisi_land_cta"))} '
-            f'<a href="{KUTAISI_PATHS[lang]}">{html.escape(t(lang, "kutaisi_land_link"))}</a>.</p></div>'
+            f'<p class="also">{html.escape(t(lang, "kutaisi_land_cta"))} '
+            f'<a href="{KUTAISI_PATHS[lang]}">{html.escape(t(lang, "kutaisi_land_link"))}</a>.</p>'
         )
 
     og_image = f"{DOMAIN}/img/{slug}/cover-1280.jpg" if p["cover"] else None
@@ -891,35 +1000,43 @@ def render_project_page(p, lang, prev=None, nxt=None):
     jsonld = graph(lang, organization_ld(lang), work_ld,
                    breadcrumb_ld(lang, [(t(lang, "projects"), "projects/"), (title, path)]))
 
-    # prev/next give crawlers a path through every project and readers a way
-    # to keep going without returning to the grid
-    nav = ""
-    if prev or nxt:
-        left = (f'<a class="pn-prev" href="{url_for(lang, prev["slug"] + "/")}">'
-                f'<span class="pn-label">{t(lang, "prev")}</span>'
-                f'<span class="pn-title">{html.escape(title_of(prev, lang))}</span></a>'
-                if prev else "<span></span>")
-        right = (f'<a class="pn-next" href="{url_for(lang, nxt["slug"] + "/")}">'
-                 f'<span class="pn-label">{t(lang, "next")}</span>'
-                 f'<span class="pn-title">{html.escape(title_of(nxt, lang))}</span></a>'
-                 if nxt else "<span></span>")
-        nav = f'<nav class="project-nav">{left}{right}</nav>'
+    # the next project waits at the foot of the page as a drawing; it also
+    # gives crawlers a path through every project
+    nav = f"""
+        <nav class="after wrap"><a href="{nxt["link"] or url_for(lang, nxt["slug"] + "/")}">
+          <span class="title"><small>{t(lang, "next")}</small>{html.escape(title_of(nxt, lang))}</span>
+          {plate(nxt, lang, "(max-width: 860px) 100vw, 58vw", "hover", large=True)}
+        </a></nav>"""
+
+    # small photographs are not blown up past a third over their real size
+    native = entries0[-1][0]
+    width = f"--w:{round(native * 1.35)}px;" if native < 1280 else ""
+    full = entries0[-1][1]
+    switch = ""
+    if drawn:
+        switch = (f'<div class="pill" data-sheet>'
+                  f'<button type="button" data-to="drawing" aria-pressed="false">{t(lang, "drawing")}</button>'
+                  f'<button type="button" data-to="building" aria-pressed="true">{t(lang, "building")}</button></div>')
+    opening = plate(p, lang, "100vw", "load", large=True, loading="eager",
+                    extra=f'fetchpriority="high" data-lightbox="{full}" role="button" tabindex="0" '
+                          f'aria-label="{html.escape(title)} — {html.escape(t(lang, "view_image"))}"')
 
     page = head(lang, f'{title} — {t(lang, "brand")}', path, og_image,
-                description=description, og_type="article", jsonld=jsonld)
+                description=description, og_type="article", jsonld=jsonld,
+                preload=f'  <link rel="preload" as="image" type="image/avif" media="(prefers-reduced-motion: no-preference)" href="{drawn[1]}">\n'
+                if drawn else "")
     page += header_nav(lang, "projects", path)
+    body = f'<div class="job-body"><div class="lead">{desc_html}</div></div>' if desc_html else '<div class="job-body"></div>'
     page += f"""
-      <div class="page-container">
-        <article>
-          <header class="page-header">
-            <h1>{html.escape(title)}</h1>{desc_html}
-          </header>
-          <div class="modules">
-            {"".join(parts)}
-          </div>
-        </article>
-        {nav}
-      </div>"""
+      <article class="wrap page-top">
+        <header class="job-head">
+          <h1 class="title">{html.escape(title)}</h1>
+          <p>{html.escape(meta_line(p, lang))}</p>
+        </header>
+        <div class="job-lead" style="{width}--ar:{ar0:.4f}">{opening}{switch}</div>
+        {body}
+        {"".join(parts)}
+      </article>{nav}"""
     page += footer(lang)
     write(os.path.join(DOCS, *filter(None, [lang_dir(lang), slug]), "index.html"), page)
 
@@ -945,80 +1062,168 @@ def studio_shots(lang, dirname):
             w, _ = derivative(os.path.join(sdir, fname),
                               os.path.join(outdir, f"{stem}-{width}.jpg"), width)
             entries.append((w, f"/img/studio/{stem}-{width}.jpg"))
-        img = picture(entries, entries[1][1], "(max-width: 932px) 100vw, 440px",
+        img = picture(entries, entries[1][1], "(max-width: 860px) 100vw, 41vw",
                       f'alt="{html.escape(t(lang, "studio_alt"))}" '
                       f'loading="lazy" decoding="async"')
         shots.append(f'<figure class="about-shot">{img}</figure>')
     return "".join(shots)
 
 
-def home_hero(lang):
-    """Portrait, short bio and the numbers — the landing block."""
-    hdir = os.path.join(CONTENT, "home")
-    intro = read_lang_file(hdir, "intro", lang)
-    stats = read_lang_file(hdir, "stats", lang)
+def scene_images():
+    """Derivatives of the opening scene: the villa by day and in the evening,
+    its drawing, and the map of what gets built when. Wide and tall."""
+    out = {}
+    for kind, widths in (("wide", (1280, 1920, 2560)), ("tall", (780, 1170))):
+        day = []
+        for width in widths:
+            w, _ = derivative(scene_dir(f"{kind}-day.jpg"),
+                              os.path.join(DOCS, "img", "scene", f"{kind}-day-{width}.jpg"), width)
+            day.append((w, f"/img/scene/{kind}-day-{width}.jpg"))
+        big = widths[1]
+        derivative(scene_dir(f"{kind}-dusk.jpg"),
+                   os.path.join(DOCS, "img", "scene", f"{kind}-dusk-{big}.jpg"), big)
+        out[kind] = {
+            "day": day,
+            "dusk": f"/img/scene/{kind}-dusk-{big}.avif",
+            "ink": ink(scene_dir(f"{kind}-drawing.png"), f"/img/scene/{kind}-ink.avif", big, 58),
+            "order": ink(scene_dir(f"{kind}-order.png"), f"/img/scene/{kind}-order.avif", 960, 70),
+        }
+    return out
 
-    portrait = ""
-    src = os.path.join(CONTENT, "about", "portrait.jpg")
-    if os.path.exists(src):
-        outdir = os.path.join(DOCS, "img", "about")
-        entries = []
-        for width in (600, 1200):
-            w, _ = derivative(src, os.path.join(outdir, f"portrait-{width}.jpg"), width)
-            entries.append((w, f"/img/about/portrait-{width}.jpg"))
-        # this is the largest thing above the fold, so it loads eagerly
-        img = picture(entries, entries[0][1], "(max-width: 932px) 100vw, 440px",
-                      f'alt="{html.escape(t(lang, "about_title"))}" '
-                      f'loading="eager" fetchpriority="high" decoding="async"')
-        portrait = f"""
-          <figure class="hero-portrait">
-            {img}
-          </figure>"""
 
-    stats_block = f'<div class="stats-band">{stats}</div>' if stats else ""
-
+def scene(lang):
+    """The opening: a house that draws itself, gets built, and sees the evening
+    in as the page scrolls. The three buttons do the same by hand."""
+    S = scene_images()
+    srcset = lambda e, ext: ", ".join(f"{os.path.splitext(u)[0]}.{ext} {w}w" for w, u in e)
+    tall = "(max-aspect-ratio: 4/5)"
+    day = (f'<picture>'
+           f'<source media="{tall}" type="image/avif" srcset="{srcset(S["tall"]["day"], "avif")}" sizes="100vw">'
+           f'<source media="{tall}" srcset="{srcset(S["tall"]["day"], "jpg")}" sizes="100vw">'
+           f'<source type="image/avif" srcset="{srcset(S["wide"]["day"], "avif")}" sizes="100vw">'
+           f'<img src="{S["wide"]["day"][0][1]}" srcset="{srcset(S["wide"]["day"], "jpg")}" sizes="100vw" '
+           f'alt="{html.escape(t(lang, "scene_alt"))}" fetchpriority="high" decoding="async"></picture>')
+    # used only where the drawing effect cannot run
+    still = lambda key: (f'<picture><source media="{tall}" data-srcset="{S["tall"][key]}">'
+                         f'<source data-srcset="{S["wide"][key]}"><img alt=""></picture>')
+    data = html.escape(json.dumps({k: {n: v[n] for n in ("ink", "order", "dusk")} for k, v in S.items()}))
+    button = lambda time, on: (f'<button type="button" data-time="{time}" aria-pressed="{on}">'
+                               f'{html.escape(t(lang, time))}</button>')
     return f"""
-      <section class="hero">{portrait}
-        <div class="hero-text">
-          <h1>{html.escape(t(lang, "about_title"))}</h1>
-          <div class="hero-intro">{intro}</div>
-          <div class="hero-cta">
-            {contact_buttons(lang)}
-          </div>
+    <section class="scene" data-scene="{data}">
+      <div class="scene-stick">
+        <div class="scene-photo">{day}</div>
+        <div class="scene-dusk" aria-hidden="true">{still("dusk")}</div>
+        <div class="scene-ink" aria-hidden="true">{still("ink")}</div>
+        <canvas aria-hidden="true"></canvas>
+        <div class="scene-words">
+          <h1 class="display">{html.escape(t(lang, "hero_title"))}</h1>
+          <p>{html.escape(t(lang, "about_title"))}. {html.escape(t(lang, "hero_line"))}</p>
         </div>
-      </section>
-      {stats_block}
-      <h2 class="section-heading">{html.escape(t(lang, "selected_work"))}</h2>"""
+        <div class="scene-bar">
+          <div class="pill scene-times">{button("drawing", "false")}{button("day", "true")}{button("evening", "false")}</div>
+          <div class="pill"><a href="/sagarejo-villa/">{html.escape(t(lang, "walk"))} <span aria-hidden="true">&rarr;</span></a></div>
+        </div>
+      </div>
+    </section>"""
 
 
-def home_services(lang):
-    """Kept separate from the hero so the work can come first on the page."""
-    services = read_lang_file(os.path.join(CONTENT, "about"), "services", lang)
-    return f'<section class="home-services">{services}</section>' if services else ""
-
-
-def project_tile(p, lang, eager=False, first=False):
-    """One thumbnail with its name and category underneath."""
-    slug = p["slug"]
-    title = title_of(p, lang)
-    outdir = os.path.join(DOCS, "img", slug)
-    w640, _ = derivative(p["cover"], os.path.join(outdir, "cover-640.jpg"), 640)
-    w1280, _ = derivative(p["cover"], os.path.join(outdir, "cover-1280.jpg"), 1280)
-    cat = t(lang, "cat_" + p["category"]) if p["category"] else ""
-    meta = " · ".join(x for x in (cat, p["year"]) if x)
-    loading = ('loading="eager" fetchpriority="high"' if first
-               else 'loading="eager"' if eager else 'loading="lazy"')
-    entries = [(w640, f"/img/{slug}/cover-640.jpg"), (w1280, f"/img/{slug}/cover-1280.jpg")]
-    img = picture(entries, entries[0][1],
-                  "(max-width: 540px) 100vw, (max-width: 932px) 50vw, 360px",
-                  f'alt="{html.escape(title)}" {loading} decoding="async"')
+def home_studio(lang):
+    hdir = os.path.join(CONTENT, "home")
+    paras = re.findall(r"<p>(.*?)</p>", read_lang_file(hdir, "intro", lang), re.S)
+    entries = []
+    for width in (600, 1200):
+        w, _ = derivative(os.path.join(CONTENT, "about", "portrait.jpg"),
+                          os.path.join(DOCS, "img", "about", f"portrait-{width}.jpg"), width)
+        entries.append((w, f"/img/about/portrait-{width}.jpg"))
+    pw, ph = image_size(os.path.join(CONTENT, "about", "portrait.jpg"))
+    img = picture(entries, entries[0][1], "(max-width: 860px) 100vw, 41vw",
+                  f'alt="{html.escape(t(lang, "about_title"))}" width="{pw}" height="{ph}" '
+                  f'loading="lazy" decoding="async"')
     return f"""
-        <a class="tile" href="{p["link"] or url_for(lang, slug + '/')}">
-          <div class="tile-img">
-            {img}
+    <section class="wrap studio">
+      <figure class="studio-photo">{img}</figure>
+      <div class="studio-text">
+        <h2 class="title">{html.escape(t(lang, "about_title"))}</h2>
+        <p class="lead">{paras[1] if len(paras) > 1 else ""}</p>
+        {read_lang_file(hdir, "stats", lang)}
+        <a class="go" href="{url_for(lang, "about/")}">{html.escape(t(lang, "about"))} <span aria-hidden="true">&rarr;</span></a>
+      </div>
+    </section>"""
+
+
+# The home page's selection, in order, with its place in the layout (see
+# .job in main.css). Chosen for the strength of the building and of the
+# picture, not by date; the projects page lists everything by year.
+HOME_WORK = [
+    ("allergy-immunology-polyclinic-tbilisi-georgia", "full", "100vw"),
+    ("cgc-office-in-rustavi-georgia", "l7", "58vw"),
+    ("hotel-tornado-project", "r4", "33vw"),
+    ("resort-complex-at-kutaisi-airport", "bleed", "100vw"),
+    ("condominium-on-aleksidze-str-tbilisi-georgia", "l5", "41vw"),
+    ("cafe-project-at-eliava-str-in-tbilisi-georgia", "r6", "50vw"),
+    ("hotel-savaneti-in-ikalto-georgia", "l6", "50vw"),
+    ("orthodox-church-project", "r4", "33vw"),
+]
+
+
+def home_work(projects, lang):
+    by = {p["slug"]: p for p in projects}
+    jobs = []
+    for slug, place, size in HOME_WORK:
+        p = by.get(slug)
+        if not p:
+            continue
+        says = lede(desc_of(p, lang))
+        says = f'<p class="job-says">{html.escape(says)}</p>' if says else ""
+        jobs.append(f"""
+        <a class="job {place}" href="{p["link"] or url_for(lang, slug + '/')}">
+          {plate(p, lang, f"(max-width: 640px) 100vw, {size}", "scroll", large=True)}
+          <div class="job-text">
+            <div><h3 class="job-name">{html.escape(title_of(p, lang))}</h3></div>
+            <p class="job-meta">{html.escape(meta_line(p, lang))}</p>
+            {says}
           </div>
-          <div class="tile-name">{html.escape(title)}</div>
-          <div class="tile-meta">{html.escape(meta)}</div>
+        </a>""")
+    count = len([p for p in projects if p["cover"]])
+    return f"""
+    <section class="wrap work">
+      <h2 class="title">{html.escape(t(lang, "selected_work"))}</h2>
+      <div class="work-grid">{"".join(jobs)}
+      </div>
+      <p class="work-more"><a class="go" href="{url_for(lang, 'projects/')}">{html.escape(t(lang, "all_projects"))} ({count}) <span aria-hidden="true">&rarr;</span></a></p>
+    </section>"""
+
+
+def offer(lang, elevation=True):
+    """What the studio does, under a real elevation from its drawing board."""
+    services = read_lang_file(os.path.join(CONTENT, "about"), "services", lang)
+    if not services:
+        return ""
+    top = ""
+    if elevation:
+        slug = "hotel-project-in-bakuriani"
+        imgdir = os.path.join(CONTENT, "projects", slug, "images")
+        entries, ar = build_image(slug, imgdir, "05.png")
+        name = next(p["titles"] for p in load_projects() if p["slug"] == slug)
+        img = picture(entries, entries[1][1], "(max-width: 860px) 190vw, 100vw",
+                      f'alt="{html.escape(name.get(lang) or name["en"])}" width="1920" height="{round(1920 / ar)}" '
+                      f'loading="lazy" decoding="async"')
+        top = f'<a class="elevation" style="display:block" href="{url_for(lang, slug + "/")}">{img}</a>'
+    return f"""
+    <section class="wrap offer">
+      {top}
+      <div class="offer-list">{services}</div>
+    </section>"""
+
+
+def project_tile(p, lang):
+    """One project on the projects page."""
+    return f"""
+        <a class="tile" data-cat="{p["category"]}" href="{p["link"] or url_for(lang, p["slug"] + '/')}">
+          {plate(p, lang, "(max-width: 520px) 100vw, (max-width: 860px) 50vw, 33vw", "view")}
+          <div class="tile-text"><h2 class="tile-name">{html.escape(title_of(p, lang))}</h2>
+          <div class="tile-meta">{html.escape(meta_line(p, lang))}</div></div>
         </a>"""
 
 
@@ -1047,13 +1252,7 @@ def grid_jsonld(projects, lang, path, name):
     )
 
 
-HOME_TILES = 9  # a taste of the work; the rest live on /projects/
-
-
 def render_home(projects, lang):
-    shown = [p for p in projects if p["cover"]][:HOME_TILES]
-    tiles = "".join(project_tile(p, lang, eager=(i < 3), first=(i == 0))
-                    for i, p in enumerate(shown))
     jsonld = graph(
         lang,
         organization_ld(lang),
@@ -1067,38 +1266,42 @@ def render_home(projects, lang):
             "publisher": {"@id": f"{DOMAIN}/#organization"},
         },
     )
-    page = head(lang, t(lang, "home_title"), "", jsonld=jsonld)
+    # the drawing comes first, so it is fetched first
+    preload = "".join(
+        f'  <link rel="preload" as="image" type="image/avif" media="{media}" href="/img/scene/{kind}-ink.avif">\n'
+        for kind, media in (("tall", "(max-aspect-ratio: 4/5)"), ("wide", "(min-aspect-ratio: 4001/5000)")))
+    page = head(lang, t(lang, "home_title"), "", jsonld=jsonld, preload=preload,
+                og_image=f"{DOMAIN}/img/scene/wide-day-1280.jpg")
     page += header_nav(lang, "home", "")
-    page += home_hero(lang)
-    # the work sits above "what we do": every competing practice puts a building
-    # in front of you before it explains itself, and the services read better as
-    # a summary of what you have just looked at than as a preamble to it
-    page += f"""
-      <div class="tile-grid">{tiles}</div>
-      <p class="grid-more">
-        <a class="more-link" href="{url_for(lang, 'projects/')}">
-          {html.escape(t(lang, "all_projects"))} <span aria-hidden="true">&rarr;</span>
-        </a>
-      </p>
-      {home_services(lang)}"""
-    page += footer(lang, back_to_top=False)
+    page += scene(lang) + home_studio(lang) + home_work(projects, lang) + offer(lang)
+    page += footer(lang)
     write(os.path.join(DOCS, *filter(None, [lang_dir(lang)]), "index.html"), page)
 
 
 def render_projects(projects, lang):
     shown = [p for p in projects if p["cover"]]
-    tiles = "".join(project_tile(p, lang, eager=(i < 6), first=(i == 0))
-                    for i, p in enumerate(shown))
+    tiles = "".join(project_tile(p, lang) for p in shown)
+    cats = [c for c in ("residential", "hotel", "restaurant", "office", "public", "interior")
+            if any(p["category"] == c for p in shown)]
+    chips = f'<button type="button" data-cat="" aria-pressed="true">{t(lang, "all")}</button>' + "".join(
+        f'<button type="button" data-cat="{c}" aria-pressed="false">{t(lang, "cat_" + c)}</button>' for c in cats)
     path = "projects/"
     page = head(lang, t(lang, "projects_title"), path,
                 description=t(lang, "projects_desc"),
                 jsonld=grid_jsonld(shown, lang, path, t(lang, "projects_title")))
     page += header_nav(lang, "projects", path)
     page += f"""
-      <header class="page-header grid-header">
-        <h1>{html.escape(t(lang, "projects"))}</h1>
-      </header>
-      <div class="tile-grid">{tiles}</div>"""
+      <div class="wrap page-top">
+        <h1 class="display">{html.escape(t(lang, "projects"))}</h1>
+        <div class="tools">
+          <div class="pill" data-filter hidden>{chips}</div>
+          <div class="pill" data-sheet>
+            <button type="button" data-to="drawing" aria-pressed="false">{t(lang, "drawing")}</button>
+            <button type="button" data-to="building" aria-pressed="true">{t(lang, "building")}</button>
+          </div>
+        </div>
+        <div class="tile-grid">{tiles}</div>
+      </div>"""
     page += footer(lang)
     write(os.path.join(DOCS, *filter(None, [lang_dir(lang), "projects"]), "index.html"), page)
 
@@ -1106,12 +1309,6 @@ def render_projects(projects, lang):
 def render_about(lang):
     adir = os.path.join(CONTENT, "about")
     body = read_lang_file(adir, "about", lang)
-    # the services sit below both columns, not inside the text column, so the
-    # boxes get the full width and the space beside the photographs is used
-    services = read_lang_file(adir, "services", lang)
-    services_block = (f'<section class="about-services">{services}</section>'
-                      if services else "")
-
     shots = []
     src = os.path.join(adir, "portrait.jpg")
     if os.path.exists(src):
@@ -1120,7 +1317,7 @@ def render_about(lang):
         for width in (600, 1200):
             w, _ = derivative(src, os.path.join(outdir, f"portrait-{width}.jpg"), width)
             entries.append((w, f"/img/about/portrait-{width}.jpg"))
-        img = picture(entries, entries[0][1], "(max-width: 932px) 100vw, 440px",
+        img = picture(entries, entries[0][1], "(max-width: 860px) 100vw, 41vw",
                       f'alt="{html.escape(t(lang, "about_title"))}" decoding="async"')
         shots.append(f'<figure class="about-shot">{img}</figure>')
     shots.append(studio_shots(lang, "about"))
@@ -1165,33 +1362,33 @@ def render_about(lang):
     )
     page += header_nav(lang, "about", path)
     page += f"""
-      <div class="page-container">
-        <header class="page-header about-header">
-          <h1>{html.escape(t(lang, "about_title"))}</h1>
-        </header>
+      <div class="wrap page-top">
+        <h1 class="display">{html.escape(t(lang, "about_title"))}</h1>
         <div class="about">{portrait}
           <div class="about-text">
             {body}
           </div>
         </div>
-        {services_block}
-      </div>"""
+      </div>
+      {offer(lang)}"""
     page += footer(lang)
     write(os.path.join(DOCS, *filter(None, [lang_dir(lang), "about"]), "index.html"), page)
 
 
 def render_404():
     lang = DEFAULT_LANG
+    # a page that does not exist: the house that never got past the drawing
+    S = scene_images()
     page = head(lang, f'{t(lang, "site_title")} - {t(lang, "not_found")}', "404.html",
                 alternates=False)
     page += header_nav(lang, "", "")
     page += f"""
-      <div class="notfound">
-        <h1>404</h1>
-        <p>{html.escape(t(lang, "not_found"))}</p>
-        <p><a href="/">&larr; {html.escape(t(lang, "back_to_work"))}</a></p>
+      <div class="wrap page-top notfound">
+        <h1 class="display">{html.escape(t(lang, "not_found"))}</h1>
+        <a class="go" href="/projects/">{html.escape(t(lang, "back_to_work"))} <span aria-hidden="true">&rarr;</span></a>
+        <picture><source media="(max-aspect-ratio: 4/5)" srcset="{S["tall"]["ink"]}"><img src="{S["wide"]["ink"]}" alt=""></picture>
       </div>"""
-    page += footer(lang, back_to_top=False)
+    page += footer(lang)
     write(os.path.join(DOCS, "404.html"), page)
 
 
@@ -1257,6 +1454,16 @@ def main():
     if not projects:
         sys.exit("no projects found in content/projects/")
 
+    # Pillow lets go of the interpreter while it encodes, so new pictures are
+    # made several at a time; the pages below then find them ready
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        jobs = [pool.submit(lead, p) for p in projects]
+        jobs += [pool.submit(build_image, p["slug"], os.path.join(p["dir"], "images"), f)
+                 for p in projects for f in p["images"]
+                 if os.path.splitext(f)[0] != (p["lead"] or os.path.splitext(p["images"][0])[0])]
+        for job in jobs:
+            job.result()
+
     # entries with a link: have a tile but no project page of their own
     paged = [p for p in projects if not p["link"]]
     paths = ["", "projects/", "about/"] + [p["slug"] + "/" for p in paged]
@@ -1267,8 +1474,7 @@ def main():
         for i, p in enumerate(paged):
             render_project_page(
                 p, lang,
-                prev=paged[i - 1] if i > 0 else None,
-                nxt=paged[i + 1] if i + 1 < len(paged) else None,
+                nxt=paged[(i + 1) % len(paged)],
             )
         render_about(lang)
 
