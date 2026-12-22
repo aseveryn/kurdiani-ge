@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sagarejo House</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#eff0ed">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M3 4h26v13L3 30z' fill='%236d1a2d'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500&family=Noto+Sans+Georgian:wght@400&display=swap">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+<meta name="description" content="A two-storey, four-bedroom house on a hillside in Sagarejo, Kakheti. Look around the garden and every room, in the morning and at dusk.">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://kurdiani.ge/sagarejo-villa/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Sagarejo House">
+<meta property="og:description" content="A two-storey, four-bedroom house on a hillside in Sagarejo, Kakheti. Look around the garden and every room, in the morning and at dusk.">
+<meta property="og:url" content="https://kurdiani.ge/sagarejo-villa/">
+<meta property="og:image" content="https://kurdiani.ge/sagarejo-villa/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<script async src='https://www.googletagmanager.com/gtag/js?id=G-PPLBVGZHTR'></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-PPLBVGZHTR');</script>
+</head>
+<body class="paper">
+<canvas id="gl" aria-label="Drawing of the house. Drag to move, scroll to zoom, choose a room to step inside."></canvas>
+<div id="labels" aria-hidden="true"></div>
+<header>
+  <h1 id="title">Sagarejo House</h1>
+  <p id="sub" lang="ka">სახლი საგარეჯოში</p>
+</header>
+<p id="facts"></p>
+<button id="abtn" aria-expanded="false" aria-controls="areas">Areas</button>
+<aside id="areas" aria-label="Areas" hidden></aside>
+<p id="hint" role="status"></p>
+<canvas id="mini" width="320" height="380" role="img" aria-label="Locator plan. Click to move there."></canvas>
+<div id="keys" role="group" aria-label="Keyboard controls" hidden><dl id="keymap"></dl><button id="kbtn" aria-expanded="true" aria-controls="keymap">Hide keys</button></div>
+<div id="sides" role="group" aria-label="Viewpoint" hidden><i></i><button id="tour">Play tour</button></div>
+<footer>
+  <div id="menu">
+    <div id="sheet" role="group" aria-label="Drawing" hidden>
+      <button data-draw="plan">Plan</button>
+      <button data-draw="site">Site plan</button>
+      <button data-draw="axonometric">Axonometric</button>
+      <button data-draw="wireframe">Wireframe</button>
+      <hr>
+      <button data-tog="names" role="switch" aria-checked="true">Names <span>On</span></button>
+      <button data-tog="sketch" role="switch" aria-checked="false">Sketch <span>Off</span></button>
+    </div>
+    <button id="toggle" aria-expanded="false" aria-controls="sheet">Drawing <i></i></button>
+  </div>
+  <div id="mood" role="group" aria-label="Time of day" hidden><button data-eve="0" aria-pressed="true">Morning</button><button data-eve="1" aria-pressed="false">Evening</button></div>
+  <nav id="rooms" aria-label="Rooms"></nav>
+</footer>
+<script type="module" src="js/main.js"></script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "67a8f54725b9422fa77bb06b6967aba6"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>

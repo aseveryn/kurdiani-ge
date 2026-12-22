@@ -28,6 +28,10 @@ content/
                     # "Kutaisi Project" header pill links to it. The source
                     # repo's own GitHub Pages is disabled — this is the only
                     # live copy.
+  sagarejo-villa/   # self-contained 3D presentation of the Sagarejo house,
+                    # copied from ~/projects/sagarejo-house/site. Refresh it
+                    # with `python3 sync_sagarejo.py`, then rebuild. Served at
+                    # /sagarejo-villa/, noindex, not linked, not in the sitemap.
 assets/             # css / js / fonts, copied verbatim into the build
 build.py            # static site generator (Python 3 + Pillow), writes docs/
 docs/               # GENERATED output, served by GitHub Pages — do not edit by hand

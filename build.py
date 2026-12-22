@@ -1244,6 +1244,13 @@ def main():
         shutil.rmtree(kdst)
     shutil.copytree(os.path.join(CONTENT, "kutaisi-project"), kdst)
 
+    # the Sagarejo villa presentation, served verbatim (see sync_sagarejo.py);
+    # deliberately not linked and not in the sitemap
+    sdst = os.path.join(DOCS, "sagarejo-villa")
+    if os.path.isdir(sdst):
+        shutil.rmtree(sdst)
+    shutil.copytree(os.path.join(CONTENT, "sagarejo-villa"), sdst)
+
     projects = load_projects()
     if not projects:
         sys.exit("no projects found in content/projects/")
