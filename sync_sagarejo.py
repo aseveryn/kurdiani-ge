@@ -4,9 +4,7 @@
 That project builds an interactive 3D presentation in its site/ folder: plain
 static files with relative URLs, so they are copied as they are into
 content/sagarejo-villa/ and served at kurdiani.ge/sagarejo-villa/. Only
-index.html changes on the way in: page metadata, a noindex tag (the page is
-linked from its project tile but kept out of search engines) and the same analytics as every
-other page.
+index.html changes on the way in: page metadata and the same analytics as every other page.
 
 Run `python3 build.py` afterwards to publish the copy into docs/.
 """
@@ -25,7 +23,6 @@ DESC = ("A two-storey, four-bedroom house on a hillside in Sagarejo, Kakheti. "
         "Look around the garden and every room, in the morning and at dusk.")
 
 HEAD = f"""<meta name="description" content="{DESC}">
-<meta name="robots" content="noindex">
 <link rel="canonical" href="{URL}">
 <meta property="og:type" content="website">
 <meta property="og:title" content="{TITLE}">

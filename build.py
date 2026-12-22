@@ -1038,7 +1038,7 @@ def grid_jsonld(projects, lang, path, name):
                 "numberOfItems": len(projects),
                 "itemListElement": [
                     {"@type": "ListItem", "position": i,
-                     "url": f"{DOMAIN}{url_for(lang, p['slug'] + '/')}",
+                     "url": f"{DOMAIN}{p['link'] or url_for(lang, p['slug'] + '/')}",
                      "name": title_of(p, lang)}
                     for i, p in enumerate(projects, start=1)
                 ],
@@ -1092,8 +1092,7 @@ def render_projects(projects, lang):
     path = "projects/"
     page = head(lang, t(lang, "projects_title"), path,
                 description=t(lang, "projects_desc"),
-                jsonld=grid_jsonld([p for p in shown if not p["link"]], lang, path,
-                                   t(lang, "projects_title")))
+                jsonld=grid_jsonld(shown, lang, path, t(lang, "projects_title")))
     page += header_nav(lang, "projects", path)
     page += f"""
       <header class="page-header grid-header">
@@ -1248,7 +1247,7 @@ def main():
     shutil.copytree(os.path.join(CONTENT, "kutaisi-project"), kdst)
 
     # the Sagarejo villa presentation, served verbatim (see sync_sagarejo.py);
-    # linked by a project tile, but noindex and not in the sitemap
+    # its project tile links to it
     sdst = os.path.join(DOCS, "sagarejo-villa")
     if os.path.isdir(sdst):
         shutil.rmtree(sdst)
@@ -1319,6 +1318,13 @@ def main():
         )
         sitemap.append("    <priority>0.9</priority>")
         sitemap.append("  </url>")
+    # self-contained pages behind a tile: one address for every language
+    for p in projects:
+        if p["link"]:
+            sitemap.append("  <url>")
+            sitemap.append(f"    <loc>{DOMAIN}{p['link']}</loc>")
+            sitemap.append("    <priority>0.8</priority>")
+            sitemap.append("  </url>")
     sitemap.append("</urlset>")
     write(os.path.join(DOCS, "sitemap.xml"), "\n".join(sitemap) + "\n")
     write(os.path.join(DOCS, "robots.txt"),
