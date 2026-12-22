@@ -7,9 +7,26 @@
 <meta name="theme-color" content="#eff0ed">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M3 4h26v13L3 30z' fill='%236d1a2d'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500&family=Noto+Sans+Georgian:wght@400&display=swap">
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500&family=Noto+Sans+Georgian:wght@400&display=swap">
 <link rel="stylesheet" href="style.css">
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+<link rel="modulepreload" href="vendor/three.core.js">
+<link rel="modulepreload" href="vendor/three.module.js">
+<link rel="modulepreload" href="vendor/loaders/GLTFLoader.js">
+<link rel="modulepreload" href="js/main.js">
+<link rel="modulepreload" href="js/drawing.js">
+<link rel="modulepreload" href="js/rooms.js">
+<link rel="modulepreload" href="js/garden.js">
+<link rel="modulepreload" href="js/views.js">
+<link rel="modulepreload" href="js/unpack.js">
+<link rel="modulepreload" href="vendor/utils/BufferGeometryUtils.js">
+<link rel="modulepreload" href="vendor/utils/SkeletonUtils.js">
+<link rel="modulepreload" href="vendor/lines/LineMaterial.js">
+<link rel="modulepreload" href="vendor/lines/LineSegments2.js">
+<link rel="modulepreload" href="vendor/lines/LineSegmentsGeometry.js">
+<link rel="preload" as="fetch" crossorigin href="assets/house.json">
+<link rel="preload" as="fetch" crossorigin href="assets/garden.json">
+<link rel="preload" as="fetch" crossorigin href="assets/areas.json">
 <meta name="description" content="A two-storey, four-bedroom house on a hillside in Sagarejo, Kakheti. Look around the garden and every room, in the morning and at dusk.">
 <link rel="canonical" href="https://kurdiani.ge/sagarejo-villa/">
 <meta property="og:type" content="website">

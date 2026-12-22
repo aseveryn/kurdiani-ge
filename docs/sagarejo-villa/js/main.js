@@ -2,12 +2,13 @@ import * as THREE from 'three';
 import {GLTFLoader} from '../vendor/loaders/GLTFLoader.js';
 import {Drawing} from './drawing.js';
 import {Rooms} from './rooms.js';
+import {unpack} from './unpack.js';
 import {VIEWS, NAV, SIDES, TOUR} from './views.js';
 const $=s=>document.querySelector(s), A='assets', calm=/[?&]calm/.test(location.search)||matchMedia('(prefers-reduced-motion:reduce)').matches;
 const cv=$('#gl'), gl=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'}); gl.localClippingEnabled=true; gl.toneMapping=THREE.AgXToneMapping;
 let W=1,H=1,dirty=true,photoDirty=true;
-const [J,G]=await Promise.all(['house','garden'].map(n=>fetch(`${A}/${n}.json`).then(r=>r.json())));
-const area=p=>Math.abs(p.reduce((s,[x,y],i)=>{const [u,v]=p[(i+1)%p.length];return s+x*v-u*y;},0))/2; const M=await (await fetch(`${A}/areas.json`)).json(); J.rooms.forEach(r=>Object.assign(r,M.rooms.find(m=>m.id===r.id),{poly:r.poly})); J.net=M.net;
+const [J,G,M]=await Promise.all(['house','garden','areas'].map(n=>fetch(`${A}/${n}.json`).then(r=>r.json())));
+const area=p=>Math.abs(p.reduce((s,[x,y],i)=>{const [u,v]=p[(i+1)%p.length];return s+x*v-u*y;},0))/2; J.rooms.forEach(r=>Object.assign(r,M.rooms.find(m=>m.id===r.id),{poly:r.poly})); J.net=M.net;
 const draw=new Drawing(J), rooms=new Rooms(J,G,gl), camD=new THREE.PerspectiveCamera(), room=id=>J.rooms.find(r=>r.id===id);
 const floorOf=id=>VIEWS[id]?.floor??room(id)?.floor??0;
 // ---- state
@@ -148,11 +149,18 @@ function adapt(ms){ if(!view){return;} if(photoDirty){ rest=0; if(ms>5&&ms<150) 
 function resize(){ W=innerWidth;H=innerHeight; const d=Math.min(devicePixelRatio||1,2,Math.sqrt(5.2e6/(W*H))); gl.setPixelRatio(d);gl.setSize(W,H,false); full=d; q=1; rooms.size(Math.round(W*d),Math.round(H*d)); setLayout(); if(!view){for(const t of tw)if(t.o===C)tw.delete(t);Object.assign(C,preset(drawing));} dirty=photoDirty=true; }
 addEventListener('resize',resize);
 let drift=0, last=performance.now(); function frame(now){ const ms=now-last, dt=Math.min(.05,(now-last)/1000);last=now; step(dt); if(view)turn(dt); if(view&&!orbit){walk(dt);follow();} else if(orbit&&view&&!touched&&!tour&&!calm&&S.photo===1&&drift<45&&slow<24&&![...tw].some(t=>t.o===orbit)){drift+=dt;orbit.az+=dt*.011*Math.cos(drift*.21)*Math.min(1,drift/3);photoDirty=true;} adapt(ms); if(dirty||photoDirty){ const o=off(); if(S.photo<1||!rooms.ready){draw.update(S,o);applyD();gl.render(draw.scene,camD);} draw.place(camD,W,H,S,o,names&&!view&&drawing!=='wireframe'); document.body.classList.toggle('photo',S.photo>.35); if(S.photo>0){applyS();rooms.render(S.photo,S.fade,photoDirty);photoDirty=false;} mini(); dirty=false; } requestAnimationFrame(frame); }
-ready=true; resize(); ui(); requestAnimationFrame(frame);
+ready=true; resize(); ui(); requestAnimationFrame(frame); document.fonts?.ready.then(()=>{dirty=true;});
 // ---- load the rest behind the plan
 const facts=$('#facts'); let got=0,all=0; const bump=()=>{if(!view)facts.textContent=`Loading rooms ${Math.round(got/all*100)}%`;};
-try { const tl=new THREE.TextureLoader(), load=u=>{all++;return tl.loadAsync(u).then(t=>{got++;bump();return t;});};
-  const glb=n=>{all++;return new GLTFLoader().loadAsync(`${A}/${n}.glb`).then(g=>{got++;bump();return g;});}, [gltf,plants]=await Promise.all([glb('house'),glb('plants'),rooms.textures(load,A),Promise.all([load(`${A}/sketch1.webp`),load(`${A}/sketch2.webp`)]).then(([a,b])=>{a.colorSpace=b.colorSpace=THREE.SRGBColorSpace;draw.addSketch(a,b);})]);
-  const strokes=rooms.build(gltf,plants,matchMedia('(pointer:coarse)').matches); draw.addOccluders(rooms.nodes); draw.addSite(strokes); draw.addSitePlan(G,M.plot); gl.compile(rooms.scene,rooms.cam); ui(); if(wanted) enter(wanted); else if(!route()&&!touched&&!view&&drawing==='plan'&&ap.hidden&&$('#sheet').hidden) enter('exterior');
+// pictures are decoded off the main thread, so the page stays responsive meanwhile
+const tl=new THREE.TextureLoader(), picture=async u=>{ if(!window.createImageBitmap)return (await tl.loadAsync(u)).image; const r=await fetch(u); if(!r.ok)throw Error(u); const b=await r.blob(); try{return await createImageBitmap(b,{premultiplyAlpha:'none',colorSpaceConversion:'none'});}catch{return (await tl.loadAsync(u)).image;} };
+const still=async()=>{ for(let i=0;i<25&&(P.size||keys.size||tw.size);i++) await new Promise(r=>setTimeout(r,120)); };
+try { const load=u=>{all++;return picture(u).then(i=>{got++;bump();return new THREE.Texture(i);});};
+  const glb=n=>{all++;return new GLTFLoader().loadAsync(`${A}/${n}.glb`).then(g=>{unpack(g.scene);got++;bump();return g;});}, [gltf,plants]=await Promise.all([glb('house'),glb('plants'),rooms.textures(load,A)]);
+  const small=matchMedia('(pointer:coarse)').matches, net=navigator.connection, frugal=small||net?.saveData||/2g|3g/.test(net?.effectiveType||'');
+  const strokes=rooms.build(gltf,plants,small); draw.addOccluders(rooms.nodes); draw.addSite(strokes); draw.addSitePlan(G,M.plot); gl.compile(rooms.scene,rooms.cam); ui(); if(wanted) enter(wanted); else if(!route()&&!touched&&!view&&drawing==='plan'&&ap.hidden&&$('#sheet').hidden) enter('exterior');
+  await new Promise(r=>setTimeout(r,1500)); Promise.all(['sketch1','sketch2'].map(n=>tl.loadAsync(`${A}/${n}.webp`))).then(([a,b])=>{a.colorSpace=b.colorSpace=THREE.SRGBColorSpace;draw.addSketch(a,b);dirty=true;}).catch(()=>{});
+  // computers go on to the full pictures, then fetch the light evening set so the switch is instant; phones and slow lines stay light
+  if(!frugal) rooms.sharpen(picture,still,()=>{photoDirty=dirty=true;}).then(()=>rooms.evening()).catch(()=>{});
 } catch(e) { console.error(e); facts.textContent='The room views could not load.\nReload the page to try again.'; }
 window.__house={S,C,eye,enter,leave,rooms,draw,free,look,dusk,play,SIDES,set:o=>{Object.assign(orbit||eye,o);photoDirty=true;},frame:()=>{dirty=photoDirty=true;}};
