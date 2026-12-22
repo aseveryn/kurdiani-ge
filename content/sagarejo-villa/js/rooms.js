@@ -3,16 +3,21 @@ import * as THREE from 'three';
 import {Garden} from './garden.js';
 const LMAP=THREE.ShaderChunk.lights_fragment_maps, GROUPS=['shell0','shell1','furn0','furn1','terr','roof','site','yard'];
 const DUSK={value:0}, STEP='vec3 lightMapIrradiance = lightMapTexel.rgb * lightMapIntensity;'; if(!LMAP.includes(STEP)) console.error('light map shader changed');
-const noDiffuseEnv=s=>{s.uniforms.dusk=DUSK;s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float dusk;').replace('#include <lights_fragment_maps>',LMAP.replace('iblIrradiance += getIBLIrradiance( geometryNormal );','').replace(STEP,'lightMapTexel.rgb*=mix(vec3(1.),lightMapTexel.rgb,dusk); '+STEP));};
+// the stored light knows nothing of weave and grain, so the room's own reflection tells which side of each thread is lit
+const RELIEF=`#if defined( USE_NORMALMAP_TANGENTSPACE ) && defined( USE_ENVMAP )
+  { float a=dot(getIBLIrradiance(normal),vec3(.3333)), b=dot(getIBLIrradiance(nonPerturbedNormal),vec3(.3333)); vec3 up=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz); lightMapTexel.rgb*=clamp(pow((a+.02)/(b+.02),1.4)*(1.+.35*(dot(normal,up)-dot(nonPerturbedNormal,up))),.45,1.7); }
+#endif
+`;
+const noDiffuseEnv=s=>{s.uniforms.dusk=DUSK;s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float dusk;').replace('#include <lights_fragment_maps>',LMAP.replace('iblIrradiance += getIBLIrradiance( geometryNormal );','').replace(STEP,'lightMapTexel.rgb*=mix(vec3(1.),lightMapTexel.rgb,dusk);\n'+RELIEF+STEP));};
 export class Rooms {
   constructor(J,G,renderer) { this.J=J; this.r=renderer; this.scene=new THREE.Scene(); this.cam=new THREE.PerspectiveCamera(60,1,.04,3000); this.envs={}; this.cubes={}; this.mats=[]; this.eve=false; this.garden=new Garden(G,J); this.leafU={k:{value:1},e:{value:0}};
     const [x,y,z]=J.sun; this.sunDir=new THREE.Vector3(x,z,y).normalize();
     const o={type:THREE.HalfFloatType,samples:4,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter}; this.rt=[new THREE.WebGLRenderTarget(4,4,o),new THREE.WebGLRenderTarget(4,4,o)]; this.i=0;
-    this.comp=new THREE.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,uniforms:{a:{value:null},b:{value:null},f:{value:1},o:{value:0},ea:{value:1},eb:{value:1},ba:{value:.055},bb:{value:.055}},
+    this.comp=new THREE.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,uniforms:{a:{value:null},b:{value:null},f:{value:1},o:{value:0},ea:{value:1},eb:{value:1},ba:{value:.055},bb:{value:.055},wa:{value:new THREE.Vector4(1,1,1,1.24)},wb:{value:new THREE.Vector4(1,1,1,1.24)}},
       vertexShader:'varying vec2 u;void main(){u=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}',
-      fragmentShader:`varying vec2 u;uniform sampler2D a,b;uniform float f,o,ea,eb,ba,bb;
-      vec3 g(sampler2D t,float e,float bl){vec3 c=texture2D(t,u).rgb;vec3 l=(textureLod(t,u,3.).rgb+textureLod(t,u,4.5).rgb+textureLod(t,u,6.).rgb)/3.;c=mix(c,l,bl);c*=e;float y=dot(c,vec3(.2126,.7152,.0722));return max(mix(vec3(y),c,1.24),0.);}
-      void main(){vec3 c=f>=1.?g(a,ea,ba):mix(g(b,eb,bb),g(a,ea,ba),f);vec2 q=u-.5;c*=1.-dot(q,q)*.38;gl_FragColor=vec4(c,1.);
+      fragmentShader:`varying vec2 u;uniform sampler2D a,b;uniform float f,o,ea,eb,ba,bb;uniform vec4 wa,wb;
+      vec3 g(sampler2D t,float e,float bl,vec4 w){vec3 c=texture2D(t,u).rgb;vec3 l=(textureLod(t,u,3.).rgb+textureLod(t,u,4.5).rgb+textureLod(t,u,6.).rgb)/3.;c=mix(c,l,bl);c*=e*w.rgb;float y=dot(c,vec3(.2126,.7152,.0722));return max(mix(vec3(y),c,w.w),0.);}
+      void main(){vec3 c=f>=1.?g(a,ea,ba,wa):mix(g(b,eb,bb,wb),g(a,ea,ba,wa),f);vec2 q=u-.5;c*=1.-dot(q,q)*.38;gl_FragColor=vec4(c,1.);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
       gl_FragColor.rgb=mix(gl_FragColor.rgb,gl_FragColor.rgb*gl_FragColor.rgb*(3.-2.*gl_FragColor.rgb),.42);gl_FragColor.a=o;}`});
@@ -21,7 +26,7 @@ export class Rooms {
   // Everything opens with the half-size set in assets/lite; sharpen() then swaps in the full pictures one by one.
   async textures(load,A) { const J=this.J, T=this.T={}, jobs=[]; this.more=[]; this.moreEve=[]; this.get=(k,file,srgb,kind)=>{ const lite=kind!=='far'&&!/_(occ|glow)/.test(file); if(lite)(k.startsWith('le_')?this.moreEve:this.more).push([k,`${A}/${file}`]);
       return load(`${A}/${lite?'lite/':''}${file}`).then(t=>{t.flipY=false;t.wrapS=t.wrapT=kind==='tile'?THREE.RepeatWrapping:THREE.ClampToEdgeWrapping;t.anisotropy=kind==='far'?1:8;if(kind==='far'){t.wrapS=THREE.RepeatWrapping;t.generateMipmaps=false;t.minFilter=THREE.LinearFilter;}if(kind==='light')t.channel=1;if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.needsUpdate=true;T[k]=t;}); }; const get=(...a)=>jobs.push(this.get(...a));
-    for (const n in J.mats) { const m=J.mats[n]; if (m.tex&&n!=='grass') {get(n,`tex/${m.tex}.webp`,true,'tile'); if (m.nrm) get(n+'_n',`tex/${m.tex}_n.webp`,false,'tile');} }
+    for (const n in J.mats) { const m=J.mats[n]; if (m.tex&&n!=='grass') {get(n,`tex/${m.tex}.webp`,true,'tile'); if (m.nrm) get(n+'_n',`tex/${m.tex}_n.webp`,false,'tile'); if (m.rgh) get(n+'_r',`tex/${m.tex}_r.webp`,false,'tile');} }
     get('bark','tex/bark.webp',true,'tile'); get('bark_n','tex/bark_n.webp',false,'tile'); get('leaves','tex/leaves.webp',true,'clamp'); get('leaves_a','tex/leaves_a.webp',false,'clamp'); get('occ','lm_occ.webp',true,'clamp'); get('glow','lm_glow.webp',true,'clamp'); get('pano_day','pano_day.webp',true,'far'); get('sky_day','sky_day.webp',true,'far');
     for (const g of GROUPS) get('lm_'+g,`lm_${g}.webp`,true,'light'); await Promise.all(jobs); }
   evening() { const {get}=this; return this.dusk??=Promise.all([...GROUPS.map(g=>get('le_'+g,`le_${g}.webp`,true,'light')),get('pano_eve','pano_eve.webp',true,'far'),get('sky_eve','sky_eve.webp',true,'far')]).catch(e=>{this.dusk=null;throw e;}); }
@@ -34,7 +39,7 @@ export class Rooms {
     const mat=(n,g)=>cache[n+g]??=(()=>{ const d=J.mats[n], o={roughness:d.rough,metalness:d.metal,side:THREE.DoubleSide}; if (g==='hood') {const m=gd.hoodMat(d,T,n);this.mats.push(m);return m;}
       if (n==='lamp') return new THREE.MeshBasicMaterial({color:new THREE.Color(5.5,4.2,2.8)});
       if (n==='opal') return new THREE.MeshBasicMaterial({color:new THREE.Color(1.9,1.6,1.22)});
-      if (d.tex) {o.map=T[n]; if (d.nrm) {o.normalMap=T[n+'_n'];o.normalScale=new THREE.Vector2(d.nrm,d.nrm);}} else o.color=new THREE.Color().setRGB(...d.col);
+      if (d.tex) {o.map=T[n]; if (d.nrm) {o.normalMap=T[n+'_n'];o.normalScale=new THREE.Vector2(d.nrm,d.nrm);} if (d.rgh) {o.roughnessMap=T[n+'_r'];o.roughness=Math.min(1,d.rough/.7);}} else o.color=new THREE.Color().setRGB(...d.col);
       const leaf=g.startsWith('leaf'); if (leaf) o.vertexColors=true; else {o.lightMap=T['lm_'+g];o.lightMapIntensity=K;} const m=new THREE.MeshStandardMaterial(o); m.shadowSide=THREE.DoubleSide; m.userData={g,lk:this.lk};
       if (g==='site') {gd.ground(m); m.envMapIntensity=0; this.mats.push(m); return m;}
       m.onBeforeCompile=leaf?s=>{noDiffuseEnv(s);s.uniforms.lk=this.leafU.k;s.uniforms.le=this.leafU.e;s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float lk,le;').replace('#include <color_fragment>','').replace('irradiance += lightMapIrradiance;','').replace('#if defined( USE_ENVMAP ) && defined( RE_IndirectSpecular )',`irradiance += mix(vColor.rgb,vColor.a*vec3(1.2,.98,.72),le)*lk;\n#if defined( USE_ENVMAP ) && defined( RE_IndirectSpecular )`);}:noDiffuseEnv;
@@ -57,6 +62,8 @@ export class Rooms {
   // hide trees that stand between an orbiting camera and the house
   clear(t) { const u=this.garden.u, c=this.cam.position; u.clearA.value.set(c.x,c.y,c.z,1); if (t) u.clearB.value.set(t.x,t.y,t.z,1); else u.clearB.value.w=0; }
   size(w,h) { for (const t of this.rt) t.setSize(w,h); }
-  swap() { this.i^=1; const u=this.comp.uniforms; u.eb.value=u.ea.value; u.bb.value=u.ba.value; }
+  swap() { this.i^=1; const u=this.comp.uniforms; u.eb.value=u.ea.value; u.bb.value=u.ba.value; u.wb.value.copy(u.wa.value); }
+  // white balance and strength of colour: indoors the warm sun on cream walls would turn everything yellow
+  tone(inside,k=1) { const e=this.eve; this.goal??=new THREE.Vector4(); if(!inside) this.goal.set(1,1,1,1.24); else if(e) this.goal.set(.97,1,1.07,1.18); else this.goal.set(.955,1,1.115,1.14); this.comp.uniforms.wa.value.lerp(this.goal,k); }
   render(o,f,dirty) { const r=this.r,u=this.comp.uniforms; u.ba.value=this.eve?.10:.055; if (dirty) {r.setRenderTarget(this.rt[this.i]);r.clear();r.render(this.scene,this.cam);r.setRenderTarget(null);} u.a.value=this.rt[this.i].texture;u.b.value=this.rt[this.i^1].texture;u.f.value=f;u.o.value=o; const ac=r.autoClear; r.autoClear=false; r.render(this.qs,this.qc); r.autoClear=ac; }
 }
