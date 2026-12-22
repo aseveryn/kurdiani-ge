@@ -23,7 +23,7 @@ function step(dt){ for(const t of tw){ t.t+=dt; if(t.t<0) continue; t.s??=Object
 const AXO=.8;
 // frame a drawing: project its extents and fit them between the title and the room bar
 function preset(m){ const V={plan:[0,.0005,1.5],axonometric:[-.52,.93,1.5],wireframe:[-.62,1.2,28],site:[0,.0005,1.5]}[m], [az,pol,fov]=V, tall=W/H<.95, pts=[], add=(ps,y,k=0)=>ps.forEach(([x,z])=>pts.push([x+layout.x*k,y,z+layout.z*k]));
-  if(m==='site'){add([[-15,-25],[27,30]],0);} else if(m==='plan'){add([[-4.3,-4.1],[14.2,20.5]],0);add([[-4.3,-4.1],[14.6,14.8]],J.ff,1);} else if(m==='axonometric'){add(J.terrace,J.terr);add(J.foot[0],2.15);add(J.foot[0],-.3);add(J.foot[1],J.ff+2.15,AXO);add(J.foot[1],J.ff-.3,AXO);} else {add(J.terrace,J.terr);add(J.foot[1],6.8);add(J.foot[0],-.3);}
+  if(m==='site'){add([[-21,-15],[29,42]],0);} else if(m==='plan'){add([[-4.3,-4.1],[14.2,20.5]],0);add([[-4.3,-4.1],[14.6,14.8]],J.ff,1);} else if(m==='axonometric'){add(J.terrace,J.terr);add(J.foot[0],2.15);add(J.foot[0],-.3);add(J.foot[1],J.ff+2.15,AXO);add(J.foot[1],J.ff-.3,AXO);} else {add(J.terrace,J.terr);add(J.foot[1],6.8);add(J.foot[0],-.3);}
   const c=Math.cos,n=Math.sin,R=[c(az),0,-n(az)],U=[-n(az)*c(pol),n(pol),-c(az)*c(pol)],D=[n(az)*n(pol),c(pol),c(az)*n(pol)],ext=v=>{const q=pts.map(p=>p[0]*v[0]+p[1]*v[1]+p[2]*v[2]);return [Math.min(...q),Math.max(...q)];};
   const [x0,x1]=ext(R),[y0,y1]=ext(U),[d0,d1]=ext(D), small=W<760, top=m==='plan'||m==='site'?(small?104:98):(small?104:64), bot=small?132:98, side=small?10:26, k=fov>5?1.06:1;
   let h=Math.max((y1-y0)*H/(H-top-bot),(x1-x0)/(W-2*side)*H)*k, cx=(x0+x1)/2, cy=(y0+y1)/2+(top-bot)/2/H*h, cd=(d0+d1)/2;
@@ -45,7 +45,7 @@ function setPose(id){ const v=VIEWS[id], a=W/H; if(v.orbit){orbit={...SIDES[side
 // ---- navigation
 let run=0;
 async function enter(id,push=true){ if(!VIEWS[id]) return; if(!rooms.ready){wanted=id;hint('Loading the rooms…',2500);return;} const me=++run, was=view; view=id; ui(); if(push) hash(id); draw.hover(null);
-  const cen=()=>{const v=VIEWS[id];return v.orbit?new THREE.Vector3(...({arrival:[4.5,2.4,-3.6]}[side]||[6.5,3.2,15.6])):new THREE.Vector3(eye.x,base()+1.5,eye.y);}, light=()=>{const o=!!VIEWS[id].orbit;rooms.reach(o||id==='terrace');applyS();rooms.env(o&&side==='arrival'?'arrival':id,cen(),o||id==='terrace');rooms.comp.uniforms.ea.value=expo(id);};
+  const cen=()=>{const v=VIEWS[id];return v.orbit?new THREE.Vector3(...({arrival:[4.5,2.4,-3.2]}[side]||[6.5,3.2,15.6])):new THREE.Vector3(eye.x,base()+1.5,eye.y);}, light=()=>{const o=!!VIEWS[id].orbit;rooms.reach(o||id==='terrace');applyS();rooms.env(o&&side==='arrival'?'arrival':id,cen(),o||id==='terrace');rooms.comp.uniforms.ea.value=expo(id);};
   if(was&&S.photo>.9){ rooms.swap(); setPose(id); light(); S.fade=0; to(S,{fade:1},.9); if(floorOf(id)!==floorOf(was)||VIEWS[id].orbit) S.cut=9; return tip(id); }
   setPose(id); light(); S.fade=1; const merge=!!VIEWS[id].orbit||id==='terrace'; const T=was?.5:1.9;
   if(merge) to(S,{off:0,cut:9},T*.75); else if(drawing!=='wireframe') to(S,{cut:3.4},T*.4,T*.6);
@@ -129,7 +129,7 @@ $('#kbtn').onclick=()=>{guide=!guide;try{localStorage.setItem('keys',guide?'on':
 const house=[[-.2,-.2],[12.2,-.2],[12.2,6],[8,6],[8,8],[-.2,12.1]];
 function free(x,y,f){ const m=.2; for(const o of J.opens[f]){const v=o[3]-o[1]>o[2]-o[0];if(x>o[0]-(v?.35:-.12)&&x<o[2]+(v?.35:-.12)&&y>o[1]-(v?-.12:.35)&&y<o[3]+(v?-.12:.35))return true;}
   for(const w of J.walls[f])if(x>w[0]-m&&x<w[2]+m&&y>w[1]-m&&y<w[3]+m)return false; for(const [a,b] of J.cols[f])if(Math.abs(x-a)<.38&&Math.abs(y-b)<.38)return false;
-  if(f){return !(x+y<4.25&&x<3.8&&y<3.8)&&x>-.1&&x<12.05&&y>-.1&&y<12-x/2;} return !(x<2.1&&y>1.9&&y<4)&&x>-6.4&&x<17.1&&y>-8.8&&y<21.1&&!(x>-3.9&&x<-2.9&&y>.3); }
+  if(f){return !(x+y<4.25&&x<3.8&&y<3.8)&&x>-.1&&x<12.05&&y>-.1&&y<12-x/2;} return !(x<2.1&&y>1.9&&y<4)&&G.walk.some(p=>inPoly(x,y,p)); }
 function walk(dt){ const n=shift?0:1,cl=v=>Math.max(-1,Math.min(1,v)),f=cl(on('KeyW')-on('KeyS')+n*(on('ArrowUp')-on('ArrowDown'))),r=cl(on('KeyD')-on('KeyA')+n*(on('ArrowRight')-on('ArrowLeft'))),s=Math.sin(eye.yaw),c=Math.cos(eye.yaw),k=1-Math.exp(-dt*9); eye.vx+=((s*f-c*r)*2.1-eye.vx)*k; eye.vy+=((c*f+s*r)*2.1-eye.vy)*k; if(Math.hypot(eye.vx,eye.vy)<.01)return;
   const x=eye.x+eye.vx*dt,y=eye.y+eye.vy*dt,stuck=!free(eye.x,eye.y,eye.floor); if(stuck||free(x,eye.y,eye.floor))eye.x=x; if(stuck||free(eye.x,y,eye.floor))eye.y=y;
   const g=eye.floor||inPoly(eye.x,eye.y,house)?0:inPoly(eye.x,eye.y,J.terrace)?J.terr:rooms.garden.height(eye.x,eye.y); eye.z+=(1.58+g-eye.z)*Math.min(1,dt*6); photoDirty=dirty=true; }

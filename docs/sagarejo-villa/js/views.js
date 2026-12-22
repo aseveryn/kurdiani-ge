@@ -19,10 +19,10 @@ export const VIEWS = {
 };
 // Outside, the camera circles the house. from/at are absolute plan metres.
 export const SIDES = {
-  front:   {name:'Front',   from:[17.6,22.6,1.7], at:[5.7,8.6,2.75], fov:48},
-  corner:  {name:'Corner',  from:[-2.9,20.8,1.45], at:[6.2,8.3,2.7], fov:56},
-  terraces:{name:'Garden',  from:[7.4,29.5,2.1], at:[6,8,3.0], fov:33},
-  arrival: {name:'Arrival', from:[7.2,-8.9,1.7], at:[2.7,1.5,2.75], fov:54, ev:.55},
+  front:   {name:'Front',   from:[16.4,20.4,2.7], at:[5.9,8.4,2.55], fov:52},
+  corner:  {name:'Corner',  from:[-3.0,20.2,1.6], at:[6.2,8.3,2.7], fov:56},
+  terraces:{name:'Garden',  from:[12.6,28.4,2.1], at:[6,8,3.0], fov:33},
+  arrival: {name:'Arrival', from:[-7.6,-6.0,2.6], at:[3.4,.2,2.6], fov:52, ev:.55},
   above:   {name:'Above',   from:[25,33,21],      at:[5.6,7.4,.6],  fov:38},
 };
 for (const k in SIDES) { const s=SIDES[k], [x,y,z]=s.from, [u,v,w]=s.at, d=Math.hypot(x-u,y-v,z-w); s.orbit={tx:u,ty:w,tz:v,az:Math.atan2(x-u,y-v),pol:Math.acos((z-w)/d),fov:s.fov,h:2*d*Math.tan(s.fov*Math.PI/360)}; }
