@@ -2,14 +2,17 @@
 import * as THREE from 'three';
 import {Garden} from './garden.js';
 import {Car} from './car.js';
-const LMAP=THREE.ShaderChunk.lights_fragment_maps, GROUPS=['shell0','shell1','furn0','furn1','terr','roof','site','yard'];
-const DUSK={value:0}, STEP='vec3 lightMapIrradiance = lightMapTexel.rgb * lightMapIntensity;'; if(!LMAP.includes(STEP)) console.error('light map shader changed');
+import {Shutters} from './shutters.js';
+const LMAP=THREE.ShaderChunk.lights_fragment_maps, GROUPS=['shell0','shell1','furn0','furn1','terr','roof','site','yard','sauna'];
+const DUSK={value:0}, DIM={value:1}, STEP='vec3 lightMapIrradiance = lightMapTexel.rgb * lightMapIntensity;'; if(!LMAP.includes(STEP)) console.error('light map shader changed');
 // the stored light knows nothing of weave and grain, so the room's own reflection tells which side of each thread is lit
 const RELIEF=`#if defined( USE_NORMALMAP_TANGENTSPACE ) && defined( USE_ENVMAP )
   { float a=dot(getIBLIrradiance(normal),vec3(.3333)), b=dot(getIBLIrradiance(nonPerturbedNormal),vec3(.3333)); vec3 up=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz); lightMapTexel.rgb*=clamp(pow((a+.02)/(b+.02),1.4)*(1.+.35*(dot(normal,up)-dot(nonPerturbedNormal,up))),.45,1.7); }
 #endif
 `;
-const noDiffuseEnv=s=>{s.uniforms.dusk=DUSK;s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float dusk;').replace('#include <lights_fragment_maps>',LMAP.replace('iblIrradiance += getIBLIrradiance( geometryNormal );','').replace(STEP,'lightMapTexel.rgb*=mix(vec3(1.),lightMapTexel.rgb,dusk);\n'+RELIEF+STEP));};
+// lowered slats take part of the stored daylight away, in the southern rooms only: vP is the place in the house
+const SHADE='{ float r=step(-1.9,vP.x)*step(vP.x,12.3)*step(vP.z,vP.y>2.95?6.2:7.12)*step(-.05,vP.y)*step(vP.y,5.95); lightMapTexel.rgb*=mix(1.,dim,r*smoothstep(.8,3.4,vP.z)); }\n';
+const noDiffuseEnv=s=>{s.uniforms.dusk=DUSK;s.uniforms.dim=DIM;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vP;').replace('#include <begin_vertex>','#include <begin_vertex>\nvP=(modelMatrix*vec4(position,1.)).xyz;');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float dusk,dim; varying vec3 vP;').replace('#include <lights_fragment_maps>',LMAP.replace('iblIrradiance += getIBLIrradiance( geometryNormal );','').replace(STEP,'lightMapTexel.rgb*=mix(vec3(1.),lightMapTexel.rgb,dusk);\n'+SHADE+RELIEF+STEP));};
 export class Rooms {
   constructor(J,G,renderer) { this.J=J; this.r=renderer; this.scene=new THREE.Scene(); this.cam=new THREE.PerspectiveCamera(60,1,.04,3000); this.envs={}; this.cubes={}; this.mats=[]; this.eve=false; this.garden=new Garden(G,J); this.leafU={k:{value:1},e:{value:0}};
     const [x,y,z]=J.sun; this.sunDir=new THREE.Vector3(x,z,y).normalize();
@@ -52,21 +55,23 @@ export class Rooms {
     gltf.scene.traverse(o=>{ if (!o.isMesh) return; const g=(o.parent.isGroup&&o.parent.name&&o.parent!==gltf.scene?o.parent.name:o.name).replace(/_\d+$/,''), n=o.material.name;
       if (n==='ember') {o.material=this.fire(T);o.renderOrder=9;o.visible=false;this.flame=o;return;}
       if (g.startsWith('glass')) {o.material=this.glassM;o.renderOrder=10;this.glass.push(o);return;} o.material=mat(n,g); o.castShadow=g!=='site'&&n!=='lamp'&&n!=='opal'; o.receiveShadow=true;
-      if (!['site','hood','yard'].includes(g)&&!g.startsWith('leaf')) this.nodes[/1$|roof/.test(g)?1:0].push(o); });
-    S.add(gltf.scene);
+      if (!['site','hood','yard','sauna'].includes(g)&&!g.startsWith('leaf')) this.nodes[/1$|roof/.test(g)?1:0].push(o); });
+    S.add(gltf.scene); this.shut=new Shutters(J.shut,this.glassM); this.shut.u.dim=DIM; this.mats.push(...this.shut.mats); S.add(this.shut.root);
     const L=this.sun=new THREE.DirectionalLight(new THREE.Color().setRGB(1,.90,.76),5.2); L.position.copy(this.sunDir).multiplyScalar(110).add(new THREE.Vector3(6,0,9)); L.target.position.set(6,0,9); L.castShadow=true; L.shadow.mapSize.set(4096,4096); const c=L.shadow.camera; c.near=20;c.far=220; L.shadow.radius=1.6; S.add(L,L.target); this.reach(false);
     this.plants=gd.plants(plants,T,small); this.dome=gd.dome(T); gd.sky.uniforms.sun.value.copy(this.sunDir); S.add(this.plants,this.dome); this.mats.push(...gd.mats); this.lit=[...new Set(this.mats)].filter(m=>m.lightMap);
     this.r.shadowMap.enabled=true; this.r.shadowMap.type=THREE.PCFShadowMap; this.r.shadowMap.autoUpdate=false; this.r.shadowMap.needsUpdate=true; gd.mood(false,T); this.ready=true; return gd.strokes(); }
   // the fire in the stove, only after dark: a picture (model/flame.py) added to what is behind it, 0.30 x 0.40 m
   fire(T) { const y=this.J.stove[1]; return new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,uniforms:{t:{value:null},c:{value:new THREE.Vector2(y+.15,.458)}},vertexShader:'uniform vec2 c;varying vec2 q;void main(){vec4 p=modelMatrix*vec4(position,1.);q=vec2((c.x-p.z)/.30,1.-(p.y-c.y)/.40);gl_Position=projectionMatrix*viewMatrix*p;}',fragmentShader:'uniform sampler2D t;varying vec2 q;void main(){if(q.x<0.||q.x>1.||q.y<0.||q.y>1.)discard;gl_FragColor=vec4(texture2D(t,q).rgb*4.5,1.);}'}); }
   reach(out) { const s=this.sun.shadow, k=out?44:19; if (this.out===out) return; this.out=out; const c=s.camera; c.left=c.bottom=-k;c.right=c.top=k;c.updateProjectionMatrix(); s.bias=out?-.0006:-.0004; s.normalBias=out?.03:.012; this.r.shadowMap.needsUpdate=true; }
-  mood(eve) { this.eve=eve; if (eve&&this.sharp&&this.moreEve.length) {this.more.push(...this.moreEve.splice(0));this.sharpen(...this.sharp);} DUSK.value=eve?1:0; const K=Math.PI*(eve?this.J.maxe:this.J.maxl), T=this.T; for (const m of this.lit) {m.lightMap=T[(eve?'le_':'lm_')+m.userData.g];m.lightMapIntensity=K;} this.lk.value=K; this.leafU.k.value=K; this.leafU.e.value=eve?1:0; this.car?.mood(eve,K); if (this.flame) {this.flame.visible=eve;if(eve)this.flame.material.uniforms.t.value=T.flame;} this.sun.intensity=eve?0:5.2; this.garden.mood(eve,T); if (this.small) for (const k of [...GROUPS.map(g=>(eve?'lm_':'le_')+g),eve?'pano_day':'pano_eve',eve?'sky_day':'sky_eve']) T[k]?.dispose(); }
+  mood(eve) { this.eve=eve; if (eve&&this.sharp&&this.moreEve.length) {this.more.push(...this.moreEve.splice(0));this.sharpen(...this.sharp);} DUSK.value=eve?1:0; const K=Math.PI*(eve?this.J.maxe:this.J.maxl), T=this.T; for (const m of this.lit) {m.lightMap=T[(eve?'le_':'lm_')+m.userData.g];m.lightMapIntensity=K;} this.lk.value=K; this.leafU.k.value=K; this.leafU.e.value=eve?1:0; this.car?.mood(eve,K); if (this.flame) {this.flame.visible=eve;if(eve)this.flame.material.uniforms.t.value=T.flame;} this.sun.intensity=eve?0:5.2; this.garden.mood(eve,T); this.shut.light(eve); if (this.small) for (const k of [...GROUPS.map(g=>(eve?'lm_':'le_')+g),eve?'pano_day':'pano_eve',eve?'sky_day':'sky_eve']) T[k]?.dispose(); }
   // a picture of the surroundings from one point, for everything that mirrors
-  capture(id,pos,size,hide) { const crt=new THREE.WebGLCubeRenderTarget(size,{type:THREE.HalfFloatType,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter}), cc=new THREE.CubeCamera(.05,2500,crt); cc.position.copy(pos); this.scene.add(cc); this.mats.forEach(m=>m.envMap=null); this.glass.forEach(g=>g.visible=false); if(hide)hide.visible=false; const cl=this.garden.u.clearB.value.w; this.garden.u.clearB.value.w=0; const tm=this.r.toneMapping; this.r.toneMapping=THREE.NoToneMapping; cc.update(this.r,this.scene); this.r.toneMapping=tm; this.garden.u.clearB.value.w=cl; this.glass.forEach(g=>g.visible=true); if(hide)hide.visible=true; this.scene.remove(cc); this.pm??=new THREE.PMREMGenerator(this.r); this.envs[id]=this.pm.fromCubemap(crt.texture).texture; return crt; }
-  env(name,pos,big) { const e=this.eve?'*':'', id=name+e; this.last=[name,pos,big];
+  capture(id,pos,size,hide) { const crt=new THREE.WebGLCubeRenderTarget(size,{type:THREE.HalfFloatType,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter}), cc=new THREE.CubeCamera(.05,2500,crt); cc.position.copy(pos); this.scene.add(cc); this.mats.forEach(m=>m.envMap=null); const seen=this.glass.map(g=>g.visible); this.glass.forEach(g=>g.visible=false); if(hide)hide.visible=false; const cl=this.garden.u.clearB.value.w; this.garden.u.clearB.value.w=0; const tm=this.r.toneMapping; this.r.toneMapping=THREE.NoToneMapping; cc.update(this.r,this.scene); this.r.toneMapping=tm; this.garden.u.clearB.value.w=cl; this.glass.forEach((g,i)=>g.visible=seen[i]); if(hide)hide.visible=true; this.scene.remove(cc); this.pm??=new THREE.PMREMGenerator(this.r); this.envs[id]=this.pm.fromCubemap(crt.texture).texture; return crt; }
+  env(name,pos,big) { const e=(this.eve?'*':'')+(this.shut.kind===2?'=':''), id=name+e; this.last=[name,pos,big];
     if (this.car&&big&&!this.envs['car'+e]) this.capture('car'+e,this.car.at,this.small?256:512,this.car.root).dispose();
     if (!this.envs[id]) this.cubes[id]=this.capture(id,pos,big?(this.small?512:1024):256).texture;
     this.car?.env(this.envs['car'+e]||this.envs[id]); this.glassM.uniforms.cube.value=this.cubes[id]; for (const m of this.mats) if (m.envMap!==this.envs[id]) {const had=!!m.envMap;m.envMap=this.envs[id];if(!had)m.needsUpdate=true;} }
+  // 0 raised, 1 clear, 2 slats
+  lower(kind) { const before=this.shut.panes; this.shut.set(kind,this.eve); if (this.shut.panes&&this.shut.panes!==before) this.glass.push(this.shut.panes); this.r.shadowMap.needsUpdate=true; if (this.last) this.env(...this.last); }
   // the car arrives after the house, so nobody waits for it
   park(gltf) { this.car=new Car(gltf,this.J,noDiffuseEnv); this.car.mood(this.eve,this.lk.value); this.scene.add(this.car.root); this.r.shadowMap.needsUpdate=true; if (this.last) this.env(...this.last); }
   // hide trees that stand between an orbiting camera and the house

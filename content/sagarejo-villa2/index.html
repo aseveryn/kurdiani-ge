@@ -17,6 +17,7 @@
 <link rel="modulepreload" href="js/drawing.js">
 <link rel="modulepreload" href="js/rooms.js">
 <link rel="modulepreload" href="js/garden.js">
+<link rel="modulepreload" href="js/shutters.js">
 <link rel="modulepreload" href="js/views.js">
 <link rel="modulepreload" href="js/unpack.js">
 <link rel="modulepreload" href="js/lang.js">
@@ -66,7 +67,7 @@
     </div>
     <button id="toggle" aria-expanded="false" aria-controls="sheet"><b></b><i></i></button>
   </div>
-  <div id="mood" role="group" hidden><button data-eve="0" aria-pressed="true"></button><button data-eve="1" aria-pressed="false"></button></div>
+  <div id="light"><div id="mood" role="group" hidden><button data-eve="0" aria-pressed="true"></button><button data-eve="1" aria-pressed="false"></button></div><label id="shut" hidden><b></b><select><option value="0"></option><option value="1"></option><option value="2"></option></select></label></div>
   <nav id="rooms"></nav>
 </footer>
 <script type="module" src="js/main.js"></script>
