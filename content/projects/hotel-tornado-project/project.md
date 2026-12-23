@@ -1,7 +1,7 @@
 ---
-title: Hotel “Tornado” Project
-title_ka: სასტუმრო „ტორნადოს“ პროექტი
-title_ru: Проект гостиницы «Торнадо»
+title: Hotel “Tornado” Project in Kobuleti, Georgia
+title_ka: სასტუმრო „ტორნადოს“ პროექტი, ქობულეთი
+title_ru: Проект гостиницы «Торнадо», Кобулети
 category: hotel
 desc_ru: Выполнен для набережной Кобулети.
 desc_ka: შესრულდა ქობულეთის სანაპიროსთვის.

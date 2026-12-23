@@ -1,7 +1,7 @@
 ---
-title: Hotel “Wave” Project
-title_ka: სასტუმრო „ტალღის“ პროექტი
-title_ru: Проект гостиницы «Волна»
+title: Hotel “Wave” Project in Kobuleti, Georgia
+title_ka: სასტუმრო „ტალღის“ პროექტი, ქობულეთი
+title_ru: Проект гостиницы «Волна», Кобулети
 category: hotel
 desc_ru: Выполнен для морского побережья Кобулети.
 desc_ka: შესრულდა ქობულეთის ზღვის პირისთვის.

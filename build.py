@@ -101,7 +101,8 @@ STRINGS = {
     "en": {
         "scene_alt": "House in Sagarejo, designed by Kurdiani Architects",
         "hero_title": "From the first sketch to the finished building",
-        "hero_line": "Architecture, interiors and construction in Tbilisi.",
+        "hero_line": "Paata and Keti Kurdiani, architects in Tbilisi. Houses, hotels, interiors and construction.",
+        "studio_title": "An architecture studio in Tbilisi",
         "drawing": "Drawing",
         "day": "Day",
         "evening": "Evening",
@@ -113,7 +114,7 @@ STRINGS = {
         "projects": "Projects",
         "all_projects": "All projects",
         "home": "Home",
-        "projects_title": "Projects — Kurdiani Architects, Tbilisi",
+        "projects_title": "Projects in Tbilisi and across Georgia — Kurdiani Architects",
         "projects_desc": "The complete portfolio of Kurdiani Architects: houses and villas, hotels, restaurants, offices, interiors and public buildings in Tbilisi and across Georgia.",
         "cat_residential": "Residential",
         "cat_hotel": "Hotel",
@@ -144,7 +145,8 @@ STRINGS = {
         "not_found": "Page not found",
         "back_to_work": "Back to work",
         "brand": "Kurdiani Architects",
-        "home_title": "Kurdiani Architects — Architecture Studio in Tbilisi, Georgia",
+        "home_title": "Architects in Tbilisi, Georgia — Kurdiani Architects",
+        "about_page_title": "Paata and Keti Kurdiani — Kurdiani Architects, Tbilisi",
         "project_desc": (
             "{title} — an architecture project by Kurdiani Architects, "
             "the Tbilisi practice of Paata and Keti Kurdiani."
@@ -153,8 +155,8 @@ STRINGS = {
         "prev": "Previous project",
         "next": "Next project",
         "site_description": (
-            "Kurdiani Architects — architecture portfolio of Paata and Keti Kurdiani. "
-            "Residential, hotel, restaurant and interior projects in Tbilisi, Georgia."
+            "Paata and Keti Kurdiani, architects in Tbilisi. Private houses, hotels, restaurants, "
+            "interiors and reconstruction, from the first sketch to the finished building."
         ),
         "about_description": (
             "Kurdiani Architects, an architecture practice in Tbilisi, Georgia, "
@@ -164,7 +166,8 @@ STRINGS = {
     "ka": {
         "scene_alt": "სახლი საგარეჯოში, ქურდიანი არქიტექტორები",
         "hero_title": "პირველი ესკიზიდან დასრულებულ შენობამდე",
-        "hero_line": "არქიტექტურა, ინტერიერები და მშენებლობა თბილისში.",
+        "hero_line": "პაატა და ქეთი ქურდიანი, არქიტექტორები თბილისში. სახლები, სასტუმროები, ინტერიერები და მშენებლობა.",
+        "studio_title": "არქიტექტურული სტუდია თბილისში",
         "drawing": "ნახაზი",
         "day": "დღე",
         "evening": "საღამო",
@@ -176,7 +179,7 @@ STRINGS = {
         "projects": "პროექტები",
         "all_projects": "ყველა პროექტი",
         "home": "მთავარი",
-        "projects_title": "პროექტები — ქურდიანი არქიტექტორები, თბილისი",
+        "projects_title": "პროექტები თბილისსა და საქართველოში — ქურდიანი არქიტექტორები",
         "projects_desc": "ქურდიანი არქიტექტორების სრული პორტფოლიო: სახლები და ვილები, სასტუმროები, რესტორნები, ოფისები, ინტერიერები და საზოგადოებრივი შენობები თბილისსა და საქართველოში.",
         "cat_residential": "საცხოვრებელი",
         "cat_hotel": "სასტუმრო",
@@ -207,7 +210,8 @@ STRINGS = {
         "not_found": "გვერდი ვერ მოიძებნა",
         "back_to_work": "პროექტებზე დაბრუნება",
         "brand": "ქურდიანი არქიტექტორები",
-        "home_title": "ქურდიანი არქიტექტორები — არქიტექტურული სტუდია თბილისში",
+        "home_title": "არქიტექტურული სტუდია თბილისში — ქურდიანი არქიტექტორები",
+        "about_page_title": "პაატა და ქეთი ქურდიანი — ქურდიანი არქიტექტორები, თბილისი",
         "project_desc": (
             "{title} — არქიტექტურული პროექტი. ქურდიანი არქიტექტორები, "
             "პაატა და ქეთი ქურდიანების სტუდია თბილისში."
@@ -216,8 +220,8 @@ STRINGS = {
         "prev": "წინა პროექტი",
         "next": "შემდეგი პროექტი",
         "site_description": (
-            "ქურდიანი არქიტექტორები — პაატა და ქეთი ქურდიანების არქიტექტურული პორტფოლიო. "
-            "საცხოვრებელი სახლები, სასტუმროები, რესტორნები და ინტერიერები თბილისში."
+            "პაატა და ქეთი ქურდიანი, არქიტექტორები თბილისში. კერძო სახლები, სასტუმროები, რესტორნები, "
+            "ინტერიერები და რეკონსტრუქცია — პირველი ესკიზიდან დასრულებულ შენობამდე."
         ),
         "about_description": (
             "ქურდიანი არქიტექტორები — არქიტექტურული სტუდია თბილისში, "
@@ -227,7 +231,8 @@ STRINGS = {
     "ru": {
         "scene_alt": "Дом в Сагареджо, Kurdiani Architects",
         "hero_title": "От первого эскиза до готового здания",
-        "hero_line": "Архитектура, интерьеры и строительство в Тбилиси.",
+        "hero_line": "Паата и Кети Курдиани, архитекторы в Тбилиси. Дома, гостиницы, интерьеры и строительство.",
+        "studio_title": "Архитектурное бюро в Тбилиси",
         "drawing": "Чертёж",
         "day": "День",
         "evening": "Вечер",
@@ -239,7 +244,7 @@ STRINGS = {
         "projects": "Проекты",
         "all_projects": "Все проекты",
         "home": "Главная",
-        "projects_title": "Проекты — Kurdiani Architects, Тбилиси",
+        "projects_title": "Проекты в Тбилиси и по всей Грузии — Kurdiani Architects",
         "projects_desc": "Полное портфолио Kurdiani Architects: дома и виллы, гостиницы, рестораны, офисы, интерьеры и общественные здания в Тбилиси и по всей Грузии.",
         "cat_residential": "Жильё",
         "cat_hotel": "Гостиница",
@@ -270,7 +275,8 @@ STRINGS = {
         "not_found": "Страница не найдена",
         "back_to_work": "К проектам",
         "brand": "Kurdiani Architects",
-        "home_title": "Kurdiani Architects — архитектурное бюро в Тбилиси, Грузия",
+        "home_title": "Архитекторы в Тбилиси — архитектурное бюро Kurdiani Architects",
+        "about_page_title": "Паата и Кети Курдиани — Kurdiani Architects, Тбилиси",
         "project_desc": (
             "{title} — архитектурный проект бюро Kurdiani Architects, "
             "студии Пааты и Кети Курдиани в Тбилиси."
@@ -279,8 +285,8 @@ STRINGS = {
         "prev": "Предыдущий проект",
         "next": "Следующий проект",
         "site_description": (
-            "Kurdiani Architects — архитектурное портфолио Пааты и Кети Курдиани. "
-            "Жилые дома, гостиницы, рестораны и интерьеры в Тбилиси, Грузия."
+            "Паата и Кети Курдиани, архитекторы в Тбилиси. Частные дома, гостиницы, рестораны, "
+            "интерьеры и реконструкция — от первого эскиза до готового здания."
         ),
         "about_description": (
             "Kurdiani Architects — архитектурная практика в Тбилиси, Грузия, "
@@ -1118,7 +1124,7 @@ def scene(lang):
         <canvas aria-hidden="true"></canvas>
         <div class="scene-words">
           <h1 class="display">{html.escape(t(lang, "hero_title"))}</h1>
-          <p>{html.escape(t(lang, "about_title"))}. {html.escape(t(lang, "hero_line"))}</p>
+          <p>{html.escape(t(lang, "hero_line"))}</p>
         </div>
         <div class="scene-bar">
           <div class="pill scene-times">{button("drawing", "false")}{button("day", "true")}{button("evening", "false")}</div>
@@ -1144,8 +1150,9 @@ def home_studio(lang):
     <section class="wrap studio">
       <figure class="studio-photo">{img}</figure>
       <div class="studio-text">
-        <h2 class="title">{html.escape(t(lang, "about_title"))}</h2>
+        <h2 class="title">{html.escape(t(lang, "studio_title"))}</h2>
         <p class="lead">{paras[1] if len(paras) > 1 else ""}</p>
+        {"".join(f"<p>{p}</p>" for p in paras[2:])}
         {read_lang_file(hdir, "stats", lang)}
         <a class="go" href="{url_for(lang, "about/")}">{html.escape(t(lang, "about"))} <span aria-hidden="true">&rarr;</span></a>
       </div>
@@ -1353,7 +1360,7 @@ def render_about(lang):
     )
     page = head(
         lang,
-        f'{t(lang, "about_title")} — {t(lang, "brand")}',
+        t(lang, "about_page_title"),
         path,
         og_image=f"{DOMAIN}/img/about/portrait-1200.jpg" if portrait else None,
         description=t(lang, "about_description"),
