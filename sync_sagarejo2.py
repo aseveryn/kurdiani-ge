@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Sync the second Sagarejo house, "Two Planes", from ~/projects/sagarejo-house/two-planes.
+"""Sync the second Sagarejo house, "Horizon", from ~/projects/sagarejo-house/two-planes.
 
 Works like sync_sagarejo.py: the project's site/ folder is copied as it is into
 content/sagarejo-villa2/ and served at kurdiani.ge/sagarejo-villa2/. The page is
@@ -18,7 +18,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.expanduser("~/projects/sagarejo-house/two-planes")
 DST = os.path.join(HERE, "content", "sagarejo-villa2")
 URL = f"{DOMAIN}/sagarejo-villa2/"
-TITLE = "Две плиты"
+TITLE = "Горизонт"
 DESC = ("Современный дом на склоне в Сагареджо: два этажа, четыре спальни, две большие террасы. "
         "Обойдите сад и комнаты утром и вечером.")
 

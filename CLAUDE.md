@@ -44,7 +44,7 @@ content/
                     # that page instead of generating a project page).
                     # The sync also adds the round back arrow beside the title
                     # (BACK in sync_sagarejo.py); the source page has none
-  sagarejo-villa2/  # second house for the same plot ("Two Planes"), copied from
+  sagarejo-villa2/  # second house for the same plot ("Horizon"), copied from
                     # ~/projects/sagarejo-house/two-planes/site with
                     # `python3 sync_sagarejo2.py`, then rebuild. UNLISTED at the
                     # owner's wish: no tile, no links, not in the sitemap, noindex
