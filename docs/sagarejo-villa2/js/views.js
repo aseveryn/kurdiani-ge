@@ -2,6 +2,7 @@
 // ev is the exposure in the morning, ee after dark. Names are [Russian, English, Georgian].
 export const VIEWS = {
   living:   {eye:[3.5,2.75,1.55],  look:[9.0,9.6,1.2],   ev:.75,  ee:.1},
+  stove:    {eye:[6.55,3.05,1.5],  look:[2.9,5.15,1.0],  ev:.85,  ee:-.35, room:'living', name:['У печки','By the stove','ღუმელთან'], floor:0},
   kitchen:  {eye:[7.75,4.25,1.55], look:[10.6,1.3,1.05], ev:1.0,  ee:-.25},
   hall:     {eye:[-1.3,2.72,1.55], look:[4.6,2.72,1.3],  ev:1.35, ee:-.65},
   parents:  {eye:[2.0,4.75,1.5],   look:[-1.5,5.9,1.0],  ev:.85,  ee:-.1},
@@ -23,10 +24,10 @@ export const SIDES = {
   front:   {name:['Главный вид','Front','მთავარი ხედი'],   from:[20.6,23.6,2.0], at:[6.0,6.8,2.6],  fov:44},
   corner:  {name:['Угол','Corner','კუთხე'],         from:[-4.7,22.6,1.8], at:[5.2,7.2,2.75], fov:58},
   garden:  {name:['Из сада','Garden','ბაღიდან'],      from:[5.2,30.0,2.0],  at:[5.2,8,3.0],    fov:38},
-  arrival: {name:['Въезд','Arrival','შემოსასვლელი'],       from:[-13.6,12.5,1.8],at:[-3.6,.6,2.1], fov:54, ev:.5},
+  arrival: {name:['Въезд','Arrival','შემოსასვლელი'],       from:[-9.6,13.2,1.75],at:[-4.6,1.5,2.0], fov:58, ev:.5},
   above:   {name:['Сверху','Above','ზემოდან'],        from:[23,28,19],      at:[4.6,6.6,.8],   fov:38},
 };
 for (const k in SIDES) { const s=SIDES[k], [x,y,z]=s.from, [u,v,w]=s.at, d=Math.hypot(x-u,y-v,z-w); s.orbit={tx:u,ty:w,tz:v,az:Math.atan2(x-u,y-v),pol:Math.acos((z-w)/d),fov:s.fov,h:2*d*Math.tan(s.fov*Math.PI/360)}; }
-export const NAV = ['exterior','terrace','upper','|','living','kitchen','hall','parents','|','landing','main','bedroom1','bedroom2'];
-export const TOUR = [['exterior','front',0],['exterior','corner',0],['exterior','arrival',0],['hall','',0],['living','',0],['kitchen','',0],['terrace','',0],['landing','',0],['main','',0],['upper','',0],['exterior','garden',0],['terrace','',1],['living','',1],['exterior','corner',1],['exterior','front',1]];
+export const NAV = ['exterior','terrace','upper','|','living','stove','kitchen','hall','parents','|','landing','main','bedroom1','bedroom2'];
+export const TOUR = [['exterior','front',0],['exterior','corner',0],['exterior','arrival',0],['hall','',0],['living','',0],['kitchen','',0],['terrace','',0],['landing','',0],['main','',0],['upper','',0],['exterior','garden',0],['terrace','',1],['living','',1],['stove','',1],['exterior','corner',1],['exterior','front',1]];
 export const ROOMS = {hall:['Прихожая','Hall','შესასვლელი'],shower:['Душевая','Shower room','საშხაპე'],parents:['Комната родителей','Parents’ room','მშობლების ოთახი'],living:['Гостиная','Living room','მისაღები'],kitchen:['Кухня и столовая','Kitchen and dining','სამზარეულო და სასადილო'],utility:['Котельная','Utility room','საქვაბე'],landing:['Холл','Landing','ჰოლი'],bath:['Ванная','Family bathroom','აბაზანა'],bedroom1:['Западная спальня','West bedroom','დასავლეთის საძინებელი'],bedroom2:['Средняя спальня','Middle bedroom','შუა საძინებელი'],main:['Главная спальня','Main bedroom','მთავარი საძინებელი'],dressing:['Гардероб','Dressing room','გარდერობი'],ensuite:['Ванная при спальне','Main bathroom','აბაზანა საძინებელთან']};
