@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#eff0ed">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23222528'/%3E%3Cpath d='M4 9h24v3H4zM7 20h21v3H7z' fill='%23fff'/%3E%3Cpath d='M8 12h15v8H8z' fill='%23b0703f'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500&display=swap">
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500&family=Noto+Sans+Georgian:wght@400;500&display=swap">
 <link rel="stylesheet" href="style.css">
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
 <link rel="modulepreload" href="vendor/three.core.js">
@@ -48,7 +48,7 @@
   <p id="sub"></p>
 </header>
 <p id="facts"></p>
-<div id="top"><button id="lang">EN</button><button id="about" aria-expanded="false" aria-controls="book">О доме</button></div>
+<div id="top"><label id="lang"><b>RU</b><select><option value="ru" lang="ru">Русский</option><option value="en" lang="en">English</option><option value="ka" lang="ka">ქართული</option></select></label><button id="about" aria-expanded="false" aria-controls="book">О доме</button></div>
 <aside id="book" aria-labelledby="title2" hidden><div id="bar"><span id="title2"></span><button id="bx">Закрыть</button></div><div id="pages" tabindex="0"></div></aside>
 <p id="hint" role="status"></p>
 <canvas id="mini" width="320" height="320" role="img" aria-label="Mini plan"></canvas>

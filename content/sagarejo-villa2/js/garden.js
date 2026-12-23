@@ -12,7 +12,7 @@ export class Garden {
   leafMat(T,cut=.5) { const m=new THREE.MeshStandardMaterial({map:T.leaves,alphaMap:T.leaves_a,alphaTest:cut,alphaToCoverage:true,side:THREE.DoubleSide,roughness:.95,metalness:0,envMapIntensity:0,vertexColors:true}); m.shadowSide=THREE.DoubleSide;
     m.onBeforeCompile=s=>{ this.ambient(s);
       s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 tint; varying vec3 vT; varying float vF,vH;\n'+FADE)
-        .replace('#include <begin_vertex>','#include <begin_vertex>\nvec4 wp=modelMatrix*instanceMatrix*vec4(position,1.); vW=wp.xyz; vT=tint.rgb; vec3 o=instanceMatrix[3].xyz; vH=wp.y-o.y; vF=tint.w>.5?clearing(o.xz,4.6):1.;');
+        .replace('#include <begin_vertex>','#include <begin_vertex>\nvec4 wp=modelMatrix*instanceMatrix*vec4(position,1.); vW=wp.xyz; vT=tint.rgb; vec3 o=instanceMatrix[3].xyz; vH=wp.y-o.y; vF=tint.w>.5?clearing(o.xz,4.6*clearA.w):1.;');
       s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vT; varying float vF,vH;')
         .replace('#include <map_fragment>','#include <map_fragment>\nif(vF<1.&&vF<bayer(gl_FragCoord.xy)) discard; diffuseColor.rgb*=vT;')
         .replace('#include <color_fragment>','')
@@ -24,7 +24,7 @@ export class Garden {
           irradiance+=mix(hemiG,hemiS,w.y*.5+.5)*ao*oc+pow(texture2D(glow,q).rgb,vec3(2.))*glowK*exp(-max(vH-.5,0.)*.45)*k*mix(.4,1.,ao); }`); };
     m.customProgramCacheKey=()=>'foliage'; return m; }
   barkMat(T) { const m=new THREE.MeshStandardMaterial({map:T.bark,normalMap:T.bark_n,roughness:.95,envMapIntensity:0,vertexColors:true});
-    m.onBeforeCompile=s=>{ this.ambient(s); s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 tint; varying float vF,vH;\n'+FADE).replace('#include <begin_vertex>','#include <begin_vertex>\nvec4 wp=modelMatrix*instanceMatrix*vec4(position,1.); vW=wp.xyz; vec3 o=instanceMatrix[3].xyz; vH=wp.y-o.y; vF=clearing(o.xz,4.6);');
+    m.onBeforeCompile=s=>{ this.ambient(s); s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 tint; varying float vF,vH;\n'+FADE).replace('#include <begin_vertex>','#include <begin_vertex>\nvec4 wp=modelMatrix*instanceMatrix*vec4(position,1.); vW=wp.xyz; vec3 o=instanceMatrix[3].xyz; vH=wp.y-o.y; vF=clearing(o.xz,4.6*clearA.w);');
       s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying float vF,vH;').replace('#include <map_fragment>','#include <map_fragment>\nif(vF<1.&&vF<bayer(gl_FragCoord.xy)) discard;').replace('#include <color_fragment>','')
         .replace('#include <lights_fragment_maps>',`{ vec3 w=inverseTransformDirection(normal,viewMatrix); irradiance+=mix(hemiG,hemiS,w.y*.5+.5)*vColor.r+pow(texture2D(glow,${FIELD}).rgb,vec3(2.))*glowK*exp(-vH*.4); }`); }; m.customProgramCacheKey=()=>'bark'; return m; }
   // neighbours' houses and the lane: plain surfaces, a few lit windows after dark

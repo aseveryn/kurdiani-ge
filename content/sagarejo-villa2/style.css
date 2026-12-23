@@ -1,7 +1,7 @@
 :root{--paper:#eff0ed;--ink:#24272c;--night:#14171a;--bone:#e9e7e2;--wood:#a4562a;--pill:rgba(30,32,35,.92);--pw:0px;--fg:var(--ink);--bg:var(--paper)}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--fg);font:400 16px/1.35 "Golos Text",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--fg);font:400 16px/1.35 "Golos Text","Noto Sans Georgian",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 body{transition:background .7s,color .5s}
 body.night{--fg:var(--bone);--bg:var(--night)} body.photo{--fg:#fff}
 canvas#gl{position:fixed;inset:0;width:calc(100% - var(--pw));height:100%;display:block;touch-action:none;outline-offset:-3px}
@@ -10,12 +10,13 @@ header{position:fixed;left:clamp(16px,2.4vw,32px);top:clamp(12px,2vw,24px);point
 #title{margin:0;font-weight:400;font-size:clamp(34px,4.2vw,54px);line-height:1;letter-spacing:-.045em}
 #sub{margin:.5em 0 0 .15em;font-size:15px}
 #facts{position:fixed;right:calc(var(--pw) + clamp(16px,2.4vw,32px));top:clamp(70px,6.4vw,86px);margin:0;text-align:right;white-space:pre-line;font-size:15px;font-variant-numeric:tabular-nums;pointer-events:none}
-body.photo header,body.photo #facts{text-shadow:0 0 18px rgba(20,12,8,.5),0 1px 3px rgba(20,12,8,.35)}
+body.photo header{text-shadow:0 0 18px rgba(20,12,8,.55),0 1px 3px rgba(20,12,8,.45)}
+body.photo #facts{background:rgba(30,32,35,.72);padding:9px 14px;border-radius:16px} #facts:empty{display:none}
 #hint{position:fixed;left:calc((100% - var(--pw))/2);bottom:158px;transform:translateX(-50%);margin:0;font-size:14px;white-space:nowrap;padding:6px 14px;border-radius:99px;color:#fff;background:rgba(30,32,35,.72);opacity:0;transition:opacity .5s;pointer-events:none}
 #hint.on{opacity:1}
 footer{position:fixed;inset:auto var(--pw) 0 0;padding:0 clamp(12px,2.4vw,32px) max(clamp(12px,2.2vw,28px),env(safe-area-inset-bottom));display:flex;gap:12px;align-items:flex-end;pointer-events:none}
 footer>*{pointer-events:auto}
-button{font:500 14.5px/1 "Golos Text",system-ui,sans-serif;color:#f4eeea;background:none;border:0;cursor:pointer;height:42px;padding:0 12px;border-radius:21px;white-space:nowrap;-webkit-tap-highlight-color:transparent;transition:background .2s,color .2s}
+button{font:500 14.5px/1 "Golos Text","Noto Sans Georgian",system-ui,sans-serif;color:#f4eeea;background:none;border:0;cursor:pointer;height:42px;padding:0 12px;border-radius:21px;white-space:nowrap;-webkit-tap-highlight-color:transparent;transition:background .2s,color .2s}
 button:focus-visible{outline:2px solid #e0a47c;outline-offset:-2px}
 #menu,#rooms{background:var(--pill);border-radius:26px;padding:5px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
 #menu{flex:none;width:172px} #menu button{width:100%;display:flex;justify-content:space-between;align-items:center;text-align:left}
@@ -30,7 +31,7 @@ button:focus-visible{outline:2px solid #e0a47c;outline-offset:-2px}
 button[aria-current=true],button[aria-current=true]:hover{background:#f6f0ea;color:#1e2023}
 #keys{position:fixed;left:clamp(12px,2.4vw,32px);bottom:96px;color:#f4eeea;background:rgba(30,32,35,.72);border-radius:22px;padding:5px}
 #keymap{display:grid;grid-template-columns:auto 1fr;gap:7px 14px;align-items:center;margin:0;padding:12px 16px 4px 11px;font-size:14px} #keymap dt{display:flex;gap:3px} #keymap dd{margin:0} #keymap p{grid-column:1/-1;margin:2px 0 0;font-size:13px;color:#d8ccc6}
-#keymap kbd{font:500 13px/1 "Golos Text",system-ui,sans-serif;min-width:24px;height:24px;padding:0 6px;display:grid;place-items:center;border-radius:6px;background:rgba(255,255,255,.14);transition:background .12s,color .12s} #keymap kbd.on{background:#f6f0ea;color:#1e2023}
+#keymap kbd{font:500 13px/1 "Golos Text","Noto Sans Georgian",system-ui,sans-serif;min-width:24px;height:24px;padding:0 6px;display:grid;place-items:center;border-radius:6px;background:rgba(255,255,255,.14);transition:background .12s,color .12s} #keymap kbd.on{background:#f6f0ea;color:#1e2023}
 #kbtn{height:32px;padding:0 11px;font-size:13px}
 #mini{position:fixed;right:calc(var(--pw) + clamp(12px,2.4vw,32px));bottom:96px;width:176px;height:176px;border-radius:22px;background:rgba(30,32,35,.72);opacity:0;pointer-events:none;transition:opacity .5s;cursor:crosshair;touch-action:none}
 body.photo.inside #mini{opacity:1;pointer-events:auto}
@@ -66,3 +67,9 @@ body.book #about{display:none} #toggle b{font-weight:500}
 @media(max-width:1099px){#book{width:100%} #pages{padding:0 max(18px,calc(50vw - 340px)) 60px} #bar{padding-left:18px} #pages .pic{display:block} #pages h1{font-size:46px} #pages h2{font-size:28px} body.book header,body.book footer,body.book #sides,body.book #mini{visibility:hidden}}
 body.book #keys{display:none}
 @media(max-width:560px){body.photo #title{font-size:26px;line-height:1.05;letter-spacing:-.03em;max-width:46vw}}
+
+#lang{position:relative;display:flex;align-items:center;height:42px;padding:0 14px;border-radius:21px;background:var(--pill);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);color:#f4eeea;font-size:14.5px;line-height:1} #lang b{font-weight:500} #lang::after{content:"";width:6px;height:6px;margin:-4px 1px 0 9px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+#lang select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px} #lang:focus-within{outline:2px solid #e0a47c;outline-offset:-2px} @media(hover:hover){#lang:hover{background:#3a3d41}}
+/* Georgian letters are wide and need no tightening */
+html:lang(ka) #title{font-size:clamp(26px,3.4vw,44px);letter-spacing:-.01em} html:lang(ka) #pages h1{font-size:42px;letter-spacing:-.01em} html:lang(ka) #pages h2{font-size:26px;line-height:1.2;letter-spacing:0} html:lang(ka) #pages .facts dt{letter-spacing:-.01em;font-size:24px} html:lang(ka) #pages p{font-size:15.5px} html:lang(ka) #pages .lead{font-size:18.5px} html:lang(ka) button{font-size:13.5px}
+@media(max-width:560px){html:lang(ka) body.photo #title{font-size:21px;letter-spacing:0}}
