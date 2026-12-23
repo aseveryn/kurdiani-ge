@@ -1,0 +1,32 @@
+// Viewpoints. eye/look are in plan metres: x along the house to the east, y towards the terrace and the view, z above that floor.
+// ev is the exposure in the morning, ee after dark. Names are [Russian, English].
+export const VIEWS = {
+  living:   {eye:[3.5,2.75,1.55],  look:[9.0,9.6,1.2],   ev:.75,  ee:.1},
+  kitchen:  {eye:[7.75,4.25,1.55], look:[10.6,1.3,1.05], ev:1.0,  ee:-.25},
+  hall:     {eye:[-1.3,2.72,1.55], look:[4.6,2.72,1.3],  ev:1.35, ee:-.65},
+  parents:  {eye:[2.0,4.75,1.5],   look:[-1.5,5.9,1.0],  ev:.85,  ee:-.1},
+  shower:   {eye:[.36,1.72,1.6],   look:[-1.5,.75,1.15],  ev:.7,   ee:-.9},
+  utility:  {eye:[8.2,1.75,1.6],   look:[5.9,.8,1.0],    ev:.9,   ee:-.6},
+  landing:  {eye:[8.2,2.1,1.6],    look:[1.4,1.0,1.1],   ev:.9,   ee:-.45},
+  main:     {eye:[11.5,3.3,1.5],   look:[8.2,5.7,.95],   ev:.85,  ee:-.1},
+  dressing: {eye:[9.7,2.95,1.55],  look:[9.4,.5,1.1],    ev:.9,   ee:-.3},
+  ensuite:  {eye:[10.55,2.25,1.6], look:[11.8,.9,.95],   ev:.6,   ee:-.9},
+  bedroom1: {eye:[1.8,3.4,1.5],    look:[-1.2,5.9,.95],  ev:.85,  ee:-.1},
+  bedroom2: {eye:[3.6,3.45,1.5],   look:[6.9,5.7,.95],   ev:.85,  ee:-.1},
+  bath:     {eye:[.36,2.2,1.6],    look:[-1.4,.65,.85],  ev:.6,   ee:-.9},
+  terrace:  {eye:[13.0,12.7,1.65], look:[2.4,8.2,1.75],  ev:-.1,  ee:1.15, name:['Терраса','Terrace'], floor:0, out:1},
+  upper:    {eye:[8.9,9.95,1.6],   look:[-1.0,7.7,1.25],ev:-.1,  ee:1.15, name:['Верхняя терраса','Upper terrace'], floor:1, out:1},
+  exterior: {orbit:true, ev:-.1, ee:1.5, name:['Снаружи','Exterior']},
+};
+// Outside, the camera circles the house. from/at are absolute plan metres.
+export const SIDES = {
+  front:   {name:['Главный вид','Front'],   from:[20.6,23.6,2.0], at:[6.0,6.8,2.6],  fov:44},
+  corner:  {name:['Угол','Corner'],         from:[-4.7,22.6,1.8], at:[5.2,7.2,2.75], fov:58},
+  garden:  {name:['Из сада','Garden'],      from:[5.2,30.0,2.0],  at:[5.2,8,3.0],    fov:38},
+  arrival: {name:['Въезд','Arrival'],       from:[-14.0,-2.0,1.9],at:[-.8,3.4,2.35], fov:60, ev:.5},
+  above:   {name:['Сверху','Above'],        from:[23,28,19],      at:[4.6,6.6,.8],   fov:38},
+};
+for (const k in SIDES) { const s=SIDES[k], [x,y,z]=s.from, [u,v,w]=s.at, d=Math.hypot(x-u,y-v,z-w); s.orbit={tx:u,ty:w,tz:v,az:Math.atan2(x-u,y-v),pol:Math.acos((z-w)/d),fov:s.fov,h:2*d*Math.tan(s.fov*Math.PI/360)}; }
+export const NAV = ['exterior','terrace','upper','|','living','kitchen','hall','parents','|','landing','main','bedroom1','bedroom2'];
+export const TOUR = [['exterior','front',0],['exterior','corner',0],['exterior','arrival',0],['hall','',0],['living','',0],['kitchen','',0],['terrace','',0],['landing','',0],['main','',0],['upper','',0],['exterior','garden',0],['terrace','',1],['living','',1],['exterior','corner',1],['exterior','front',1]];
+export const ROOMS = {hall:['Прихожая','Hall'],shower:['Душевая','Shower room'],parents:['Комната родителей','Parents’ room'],living:['Гостиная','Living room'],kitchen:['Кухня и столовая','Kitchen and dining'],utility:['Котельная','Utility room'],landing:['Холл','Landing'],bath:['Ванная','Family bathroom'],bedroom1:['Западная спальня','West bedroom'],bedroom2:['Средняя спальня','Middle bedroom'],main:['Главная спальня','Main bedroom'],dressing:['Гардероб','Dressing room'],ensuite:['Ванная при спальне','Main bathroom']};
