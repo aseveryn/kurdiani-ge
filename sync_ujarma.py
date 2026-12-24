@@ -2,10 +2,10 @@
 """Sync the Ujarma resort brochure from ~/projects/sagarejo-house/ujarma.
 
 Works like sync_sagarejo2.py: the project's site/ folder is copied into
-content/ujarma/ and served at kurdiani.ge/ujarma/. The page is UNLISTED on
-purpose: the owner only wants to send the link to people. So it has no project
-tile, is not in the sitemap, asks search engines not to list it, and has no
-arrow back to the main site.
+content/ujarma/ and served at kurdiani.ge/ujarma/. Unlisted for its first day,
+it became a project and the opening of the landing page at the owner's wish
+(2026-12-24): its tile is content/projects/ujarma, the opening's pictures are in
+content/home/scene/.
 
 The project keeps two versions. The owner chose the one that opens with a film
 (site/v2.html, 2026-12-24), so that is what is served here as index.html. The
@@ -42,10 +42,45 @@ MOVED = """<!DOCTYPE html>
 """
 
 
+# The way back, as on the villa's page: a visitor who came from our pages returns
+# to the very spot they left, anyone else gets the homepage in their language.
+# On phones there is no room for the arrow, a link and the language: the link goes,
+# the button in the opening leads to the same place.
+BACK_CSS = """<style>
+@view-transition{navigation:auto}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.28s}
+@media(prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
+#back{position:fixed;z-index:20;top:14px;left:var(--edge);display:grid;place-items:center;width:45px;height:45px;border-radius:99px;background:var(--pill);color:#f6f0ea;transition:translate .35s,background .2s}
+#back svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6}
+#back:focus-visible{outline-color:#f6f0ea;outline-offset:-3px}
+html:has(.bar.off) #back:not(:focus-visible){translate:0 -80px}
+@media(hover:hover){#back:hover{background:#6d1a2d}}
+@media(max-width:480px){.bar .links{display:none}}
+@media print{#back{display:none}}
+</style>
+"""
+BACK = """<a id="back" href="/" title="Kurdiani Architects" aria-label="Kurdiani Architects"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M14 8H2.5M7 3 2 8l5 5"/></svg></a>
+<script>
+(function () {
+  var a = document.getElementById('back'), n = history.length, from = document.referrer;
+  if (from.indexOf(location.origin + '/') !== 0 || from.indexOf(location.origin + '/ujarma') === 0) {
+    a.addEventListener('click', function () { var l = document.documentElement.lang; a.href = l === 'ka' ? '/' : '/' + l + '/'; });
+    return;
+  }
+  a.href = from;
+  a.addEventListener('click', function (e) {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || n < 2 || history.length !== n) return;
+    e.preventDefault(); history.back();
+  });
+})();
+</script>
+"""
+
+
 def dress(text):
-    """what every page of the site carries, plus the request not to list it"""
-    head = f"""<meta name="robots" content="noindex">
-<meta name="description" content="{DESC}">
+    """what every page of the site carries, and the arrow back to it"""
+    head = f"""<meta name="description" content="{DESC}">
+<link rel="canonical" href="{URL}">
 <meta property="og:type" content="website">
 <meta property="og:title" content="{TITLE}">
 <meta property="og:description" content="{DESC}">
@@ -59,8 +94,10 @@ def dress(text):
         with open(os.path.join(DST, m[2]), "rb") as f:
             return f'{m[1]}{m[2]}?v={hashlib.md5(f.read()).hexdigest()[:8]}"'
     text = re.sub(r'((?:href|src)=")([\w-]+\.(?:css|js))"', marked, text)
-    assert text.count("</head>") == 1 and text.count("</body>") == 1
-    return text.replace("</head>", head + "</head>").replace("</body>", BEACON + "\n</body>")
+    bar = '<nav class="bar">'
+    assert text.count("</head>") == 1 and text.count("</body>") == 1 and text.count(bar) == 1
+    return (text.replace("</head>", head + BACK_CSS + "</head>").replace(bar, BACK + bar)
+            .replace("</body>", BEACON + "\n</body>"))
 
 
 if os.path.isdir(DST):

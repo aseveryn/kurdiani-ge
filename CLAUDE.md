@@ -3,8 +3,8 @@
 Portfolio site for **Kurdiani Architects** (architect Paata Kurdiani),
 hosted on GitHub Pages at `kurdiani.ge`. One idea runs the site: **every
 building starts as an ink drawing and turns into the real thing** ("from the
-first sketch to the finished building"). A landing page (the Sagarejo villa
-drawing itself, then day, then evening as you scroll; the studio; eight
+first sketch to the finished building"). A landing page (the Ujarma resort
+drawing itself, then day, then evening as you scroll; the studio; nine
 chosen projects; services), a Projects page with every project, one page per
 project, and an About page. Contact details sit in a site-wide footer; Call /
 WhatsApp / Messenger in the header, the phone menu and the footer.
@@ -22,8 +22,10 @@ content/
     videos/NN.mp4   # optional videos
   home/scene/       # the opening: {wide,tall}-{day,dusk}.jpg, -drawing.png,
                     # -order.png (what gets built when) and night.jpg (footer).
-                    # All rendered from the villa's 3D model, same camera, so
-                    # they line up to the pixel: replace them only as a set
+                    # All from one 3D model and camera, so they line up to the
+                    # pixel: replace them only as a set. Now Ujarma, made by
+                    # ujarma/page/scene.py in ~/projects/sagarejo-house; the
+                    # villa's set is in git before that commit
   about/
     about.<lang>.html   # About page copy, one file per language
     portrait.jpg        # studio portrait
@@ -50,8 +52,10 @@ content/
                     # owner's wish: no tile, no links, not in the sitemap, noindex
   ujarma/           # brochure of the Ujarma resort, copied from
                     # ~/projects/sagarejo-house/ujarma/site with
-                    # `python3 sync_ujarma.py`, then rebuild. UNLISTED too, at
-                    # the owner's wish
+                    # `python3 sync_ujarma.py`, then rebuild. The flagship: the
+                    # landing page opens with it, its tile is
+                    # content/projects/ujarma. `{lang}` in the tile's `link:`
+                    # passes the language on, so nobody lands in English
 assets/             # css / js / fonts, copied verbatim into the build
 build.py            # static site generator (Python 3 + Pillow), writes docs/
 drawings.py         # photo -> ink drawing (needs numpy + torch), run by hand
@@ -123,7 +127,7 @@ Reasoning is in the comments of `assets/css/main.css` and `assets/js/site.js`.
 
 - Palette: paper `#eff0ed`, ink `#24272c`, soft ink `#5a5e64`; controls are
   the dark pills of the Sagarejo villa page; wine `#6d1a2d` marks only the
-  Kutaisi link and focus. The footer is night `#1c0d13`, with the villa drawn
+  Kutaisi link and focus. The footer is night `#1c0d13`, with Ujarma drawn
   in the dark and only its lamps lit. Colour otherwise comes from the
   buildings, so do not add accent colours.
 - The effect is one WebGL2 shader (`Press` in site.js), no libraries. Its

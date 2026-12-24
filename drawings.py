@@ -10,7 +10,8 @@ gives long clean strokes for walls and lets foliage fall back to a hint.
 Writes content/projects/<slug>/drawing.png (white paper, black ink) from the
 project's lead image: `lead: NN` in project.md, or image 01, or cover.jpg when
 there are no images. Only what is older than its photo is redone. The opening
-scene in content/home/scene/ was drawn from the villa's 3D model instead.
+scene in content/home/scene/ is made elsewhere, by ujarma/page/scene.py in
+~/projects/sagarejo-house, which borrows drawing() from here.
 
 Needs numpy and torch, which build.py does not: run this once after adding a
 project, then build. A project without a drawing simply shows its photo.

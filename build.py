@@ -99,7 +99,7 @@ DEFAULT_LANG = "ka"
 
 STRINGS = {
     "en": {
-        "scene_alt": "House in Sagarejo, designed by Kurdiani Architects",
+        "scene_alt": "Ujarma, a resort in Kakheti, designed by Kurdiani Architects",
         "hero_title": "From the first sketch to the finished building",
         "hero_line": "Paata and Keti Kurdiani, architects in Tbilisi. Houses, hotels, interiors and construction.",
         "studio_title": "An architecture studio in Tbilisi",
@@ -107,7 +107,7 @@ STRINGS = {
         "day": "Day",
         "evening": "Evening",
         "building": "Building",
-        "walk": "Walk through the house in 3D",
+        "walk": "Explore the Ujarma resort",
         "all": "All",
         "menu": "Menu",
         "studio_alt": "Kurdiani Architects at work in the Tbilisi studio",
@@ -164,7 +164,7 @@ STRINGS = {
         ),
     },
     "ka": {
-        "scene_alt": "სახლი საგარეჯოში, ქურდიანი არქიტექტორები",
+        "scene_alt": "უჯარმა, კურორტი კახეთში, ქურდიანი არქიტექტორები",
         "hero_title": "პირველი ესკიზიდან დასრულებულ შენობამდე",
         "hero_line": "პაატა და ქეთი ქურდიანი, არქიტექტორები თბილისში. სახლები, სასტუმროები, ინტერიერები და მშენებლობა.",
         "studio_title": "არქიტექტურული სტუდია თბილისში",
@@ -172,7 +172,7 @@ STRINGS = {
         "day": "დღე",
         "evening": "საღამო",
         "building": "შენობა",
-        "walk": "დაათვალიერეთ სახლი 3D-ში",
+        "walk": "დაათვალიერეთ კურორტი უჯარმა",
         "all": "ყველა",
         "menu": "მენიუ",
         "studio_alt": "ქურდიანი არქიტექტორები მუშაობის პროცესში თბილისის სტუდიაში",
@@ -229,7 +229,7 @@ STRINGS = {
         ),
     },
     "ru": {
-        "scene_alt": "Дом в Сагареджо, Kurdiani Architects",
+        "scene_alt": "Уджарма, курорт в Кахетии, Kurdiani Architects",
         "hero_title": "От первого эскиза до готового здания",
         "hero_line": "Паата и Кети Курдиани, архитекторы в Тбилиси. Дома, гостиницы, интерьеры и строительство.",
         "studio_title": "Архитектурное бюро в Тбилиси",
@@ -237,7 +237,7 @@ STRINGS = {
         "day": "День",
         "evening": "Вечер",
         "building": "Здание",
-        "walk": "Пройтись по дому в 3D",
+        "walk": "Осмотреть курорт Уджарма",
         "all": "Все",
         "menu": "Меню",
         "studio_alt": "Kurdiani Architects за работой в тбилисской студии",
@@ -391,7 +391,8 @@ def load_projects():
             # which image opens the project, and where to hold it when cropped
             "lead": meta.get("lead", ""),
             "focus": meta.get("focus", ""),
-            # a tile can open a self-contained page instead of a project page
+            # a tile can open a self-contained page instead of a project page;
+            # {lang} in the address passes on the language of our page
             "link": meta.get("link", ""),
             # frontmatter is line-based, so a literal \n marks a paragraph break
             "descs": {
@@ -411,6 +412,16 @@ def load_projects():
         return int(years[-1]) if years else 0
     projects.sort(key=lambda p: (-completion(p), p["order"]))
     return projects
+
+
+def href_of(project, lang):
+    """Where a tile leads: the project's own page here, or its self-contained one."""
+    return project["link"].replace("{lang}", lang) or url_for(lang, project["slug"] + "/")
+
+
+def address_of(project, lang):
+    """The same for search engines: a self-contained page has one address."""
+    return project["link"].split("?")[0] or url_for(lang, project["slug"] + "/")
 
 
 def title_of(project, lang):
@@ -1009,7 +1020,7 @@ def render_project_page(p, lang, nxt):
     # the next project waits at the foot of the page as a drawing; it also
     # gives crawlers a path through every project
     nav = f"""
-        <nav class="after wrap"><a href="{nxt["link"] or url_for(lang, nxt["slug"] + "/")}">
+        <nav class="after wrap"><a href="{href_of(nxt, lang)}">
           <span class="title"><small>{t(lang, "next")}</small>{html.escape(title_of(nxt, lang))}</span>
           {plate(nxt, lang, "(max-width: 860px) 100vw, 58vw", "hover", large=True)}
         </a></nav>"""
@@ -1076,7 +1087,7 @@ def studio_shots(lang, dirname):
 
 
 def scene_images():
-    """Derivatives of the opening scene: the villa by day and in the evening,
+    """Derivatives of the opening scene: Ujarma by day and in the evening,
     its drawing, and the map of what gets built when. Wide and tall."""
     out = {}
     for kind, widths in (("wide", (1280, 1920, 2560)), ("tall", (780, 1170))):
@@ -1098,7 +1109,7 @@ def scene_images():
 
 
 def scene(lang):
-    """The opening: a house that draws itself, gets built, and sees the evening
+    """The opening: a resort that draws itself, gets built, and sees the evening
     in as the page scrolls. The three buttons do the same by hand."""
     S = scene_images()
     srcset = lambda e, ext: ", ".join(f"{os.path.splitext(u)[0]}.{ext} {w}w" for w, u in e)
@@ -1115,6 +1126,7 @@ def scene(lang):
     data = html.escape(json.dumps({k: {n: v[n] for n in ("ink", "order", "dusk")} for k, v in S.items()}))
     button = lambda time, on: (f'<button type="button" data-time="{time}" aria-pressed="{on}">'
                                f'{html.escape(t(lang, time))}</button>')
+    who, what = (html.escape(s) for s in t(lang, "hero_line").split(". ", 1))   # short phones show only the first sentence
     return f"""
     <section class="scene" data-scene="{data}">
       <div class="scene-stick">
@@ -1124,11 +1136,11 @@ def scene(lang):
         <canvas aria-hidden="true"></canvas>
         <div class="scene-words">
           <h1 class="display">{html.escape(t(lang, "hero_title"))}</h1>
-          <p>{html.escape(t(lang, "hero_line"))}</p>
+          <p>{who}. <span>{what}</span></p>
         </div>
         <div class="scene-bar">
           <div class="pill scene-times">{button("drawing", "false")}{button("day", "true")}{button("evening", "false")}</div>
-          <div class="pill"><a href="/sagarejo-villa/">{html.escape(t(lang, "walk"))} <span aria-hidden="true">&rarr;</span></a></div>
+          <div class="pill"><a href="/ujarma/?lang={lang}">{html.escape(t(lang, "walk"))} <span aria-hidden="true">&rarr;</span></a></div>
         </div>
       </div>
     </section>"""
@@ -1163,12 +1175,13 @@ def home_studio(lang):
 # .job in main.css). Chosen for the strength of the building and of the
 # picture, not by date; the projects page lists everything by year.
 HOME_WORK = [
-    ("allergy-immunology-polyclinic-tbilisi-georgia", "full", "100vw"),
+    ("sagarejo-villa", "full", "100vw"),
     ("cgc-office-in-rustavi-georgia", "l7", "58vw"),
     ("hotel-tornado-project", "r4", "33vw"),
     ("resort-complex-at-kutaisi-airport", "bleed", "100vw"),
     ("condominium-on-aleksidze-str-tbilisi-georgia", "l5", "41vw"),
     ("cafe-project-at-eliava-str-in-tbilisi-georgia", "r6", "50vw"),
+    ("allergy-immunology-polyclinic-tbilisi-georgia", "full", "100vw"),
     ("hotel-savaneti-in-ikalto-georgia", "l6", "50vw"),
     ("orthodox-church-project", "r4", "33vw"),
 ]
@@ -1184,7 +1197,7 @@ def home_work(projects, lang):
         says = lede(desc_of(p, lang))
         says = f'<p class="job-says">{html.escape(says)}</p>' if says else ""
         jobs.append(f"""
-        <a class="job {place}" href="{p["link"] or url_for(lang, slug + '/')}">
+        <a class="job {place}" href="{href_of(p, lang)}">
           {plate(p, lang, f"(max-width: 640px) 100vw, {size}", "scroll", large=True)}
           <div class="job-text">
             <div><h3 class="job-name">{html.escape(title_of(p, lang))}</h3></div>
@@ -1227,7 +1240,7 @@ def offer(lang, elevation=True):
 def project_tile(p, lang):
     """One project on the projects page."""
     return f"""
-        <a class="tile" data-cat="{p["category"]}" href="{p["link"] or url_for(lang, p["slug"] + '/')}">
+        <a class="tile" data-cat="{p["category"]}" href="{href_of(p, lang)}">
           {plate(p, lang, "(max-width: 520px) 100vw, (max-width: 860px) 50vw, 33vw", "view")}
           <div class="tile-text"><h2 class="tile-name">{html.escape(title_of(p, lang))}</h2>
           <div class="tile-meta">{html.escape(meta_line(p, lang))}</div></div>
@@ -1250,7 +1263,7 @@ def grid_jsonld(projects, lang, path, name):
                 "numberOfItems": len(projects),
                 "itemListElement": [
                     {"@type": "ListItem", "position": i,
-                     "url": f"{DOMAIN}{p['link'] or url_for(lang, p['slug'] + '/')}",
+                     "url": f"{DOMAIN}{address_of(p, lang)}",
                      "name": title_of(p, lang)}
                     for i, p in enumerate(projects, start=1)
                 ],
@@ -1450,9 +1463,9 @@ def main():
         shutil.rmtree(kdst)
     shutil.copytree(os.path.join(CONTENT, "kutaisi-project"), kdst)
 
-    # the Sagarejo villa presentations, served verbatim. The first has a project
-    # tile (see sync_sagarejo.py); the second is unlisted (see sync_sagarejo2.py),
-    # and so is the Ujarma resort (see sync_ujarma.py)
+    # self-contained presentations, served verbatim. The Sagarejo villa and the
+    # Ujarma resort have project tiles (see sync_sagarejo.py, sync_ujarma.py);
+    # the second villa is unlisted (see sync_sagarejo2.py)
     for name in ("sagarejo-villa", "sagarejo-villa2", "ujarma"):
         sdst = os.path.join(DOCS, name)
         if os.path.isdir(sdst):
@@ -1537,7 +1550,7 @@ def main():
     for p in projects:
         if p["link"]:
             sitemap.append("  <url>")
-            sitemap.append(f"    <loc>{DOMAIN}{p['link']}</loc>")
+            sitemap.append(f"    <loc>{DOMAIN}{address_of(p, DEFAULT_LANG)}</loc>")
             sitemap.append("    <priority>0.8</priority>")
             sitemap.append("  </url>")
     sitemap.append("</urlset>")
