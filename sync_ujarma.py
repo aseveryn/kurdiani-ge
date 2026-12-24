@@ -7,9 +7,10 @@ purpose: the owner only wants to send the link to people. So it has no project
 tile, is not in the sitemap, asks search engines not to list it, and has no
 arrow back to the main site.
 
-index.html is the version one scrolls through. The version that opens with a
-film goes along only once its film exists, as kurdiani.ge/ujarma/v2.html; it
-shares pictures, texts and styles with the first. The owner will choose one.
+The project keeps two versions. The owner chose the one that opens with a film
+(site/v2.html, 2026-12-24), so that is what is served here as index.html. The
+one that opens by scrolling (site/index.html) stays in the project only.
+/ujarma/v2.html was sent around before the choice and now leads to /ujarma/.
 
 Run `python3 build.py` afterwards to publish the copy into docs/.
 """
@@ -34,14 +35,21 @@ BEACON = ("<!-- Cloudflare Web Analytics --><script type='module' "
           "</script><!-- End Cloudflare Web Analytics -->")
 
 
-def dress(text, url):
+MOVED = """<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Ujarma, a resort in Kakheti</title><meta name="robots" content="noindex">
+<script>location.replace('./'+location.search+location.hash)</script><meta http-equiv="refresh" content="0;url=./"></head>
+<body><a href="./">Ujarma, a resort in Kakheti</a></body></html>
+"""
+
+
+def dress(text):
     """what every page of the site carries, plus the request not to list it"""
     head = f"""<meta name="robots" content="noindex">
 <meta name="description" content="{DESC}">
 <meta property="og:type" content="website">
 <meta property="og:title" content="{TITLE}">
 <meta property="og:description" content="{DESC}">
-<meta property="og:url" content="{url}">
+<meta property="og:url" content="{URL}">
 <meta property="og:image" content="{URL}og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 {ga_snippet()}
@@ -58,15 +66,15 @@ def dress(text, url):
 if os.path.isdir(DST):
     shutil.rmtree(DST)
 site = os.path.join(ROOT, "site")
-film = os.path.isdir(os.path.join(site, "film"))
-skip = [".DS_Store"] + ([] if film else ["v2.html", "film.css", "open-film.js"])
-shutil.copytree(site, DST, ignore=shutil.ignore_patterns(*skip))
+shutil.copytree(site, DST, ignore=shutil.ignore_patterns(
+    ".DS_Store", "index.html", "v2.html", "open-scroll.js", "order.png"))
 shutil.copy2(os.path.join(ROOT, "og.jpg"), os.path.join(DST, "og.jpg"))
 
-for name, url in (("index.html", URL), ("v2.html", URL + "v2.html"))[:2 if film else 1]:
-    page = os.path.join(DST, name)
-    text = open(page, encoding="utf-8").read()
-    open(page, "w", encoding="utf-8").write(dress(text, url))
+with open(os.path.join(site, "v2.html"), encoding="utf-8") as f:
+    text = dress(f.read())
+for name, content in (("index.html", text), ("v2.html", MOVED)):
+    with open(os.path.join(DST, name), "w", encoding="utf-8") as f:
+        f.write(content)
 
 size = sum(os.path.getsize(os.path.join(r, f)) for r, _, fs in os.walk(DST) for f in fs)
-print(f"copied {site} -> content/ujarma/ ({size / 1e6:.1f} MB{', with the film version' if film else ''})")
+print(f"copied {site} -> content/ujarma/ ({size / 1e6:.1f} MB)")
