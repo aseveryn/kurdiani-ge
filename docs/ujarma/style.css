@@ -44,7 +44,7 @@ section[id],footer{scroll-margin-top:0}
 @keyframes draw{to{stroke-dashoffset:0}}
 @keyframes show{to{opacity:1}}
 .stage::after{content:'';position:absolute;inset:0;background:radial-gradient(75% 95% at 0% 100%,rgb(26 20 12/.78),rgb(26 20 12/.42) 42%,transparent 78%);opacity:var(--shade,0);pointer-events:none}
-.head{z-index:1;position:absolute;left:var(--edge);bottom:clamp(28px,5svh,64px);width:min(30em,38vw);color:rgb(var(--hc,36 39 44))}
+.head{z-index:1;position:absolute;left:var(--edge);bottom:clamp(28px,5svh,64px);width:min(30em,38vw,50vw - var(--edge) - 170px);color:rgb(var(--hc,36 39 44))}
 h1{font-size:clamp(4.6rem,11.4vw,13rem);letter-spacing:-.035em;line-height:.86;margin-left:-.05em}
 :lang(ru) h1{font-size:clamp(3.8rem,9.4vw,10.6rem)}
 :lang(ka) h1{font-size:clamp(3.2rem,7.8vw,9rem);letter-spacing:-.02em;line-height:1.15}
@@ -52,14 +52,15 @@ h1{font-size:clamp(4.6rem,11.4vw,13rem);letter-spacing:-.035em;line-height:.86;m
 .step{display:grid;margin-top:1.5em;font-size:.95em}
 .step span{grid-area:1/1;opacity:0;transition:opacity .45s}
 .step .on{opacity:1}
-/* the button that plays the opening and then leads on: nobody has to know that a page scrolls */
-.go{display:inline-flex;align-items:center;gap:.8em;margin-top:1.15em;padding:17px 28px 18px 22px;border-radius:99px;background:var(--ink);color:#f6f0ea;font-size:1.05em;line-height:1.1;text-decoration:none;white-space:nowrap;transition:background .4s,color .4s}
-.go:hover{background:#000}.head.lit .go{background:#f6f0ea;color:#24181c}.head.lit .go:hover{background:#fff}
+/* the button in the middle that plays the opening and then leads on: nobody has to know that a page scrolls */
+.go{position:absolute;z-index:2;left:50%;translate:-50%;bottom:clamp(24px,4.4svh,56px);display:inline-flex;align-items:center;gap:.8em;padding:17px 28px 18px 22px;border-radius:99px;background:var(--ink);color:#f6f0ea;font-size:1.05em;line-height:1.1;text-decoration:none;white-space:nowrap;transition:background .4s,color .4s}
+.go:hover{background:#000}.lit .go{background:#f6f0ea;color:#24181c}.lit .go:hover{background:#fff}
 .go:focus-visible{outline-offset:3px;border-radius:99px}
 .go svg{width:14px;height:16px;overflow:visible;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .go .dn{animation:nudge 2.4s 2.6s ease-in-out infinite}.go .ps,.go[data-s=pause] .dn{display:none}.go[data-s=pause] .ps{display:inline}
 @keyframes nudge{0%,45%,100%{transform:none}20%{transform:translateY(5px)}}
 .lab a{position:absolute;translate:-50% -50%;padding:.5em .85em .55em;border-radius:99px;background:var(--pill);color:#f6f0ea;font-size:clamp(.82rem,1.02vw,1.05rem);line-height:1;text-decoration:none;white-space:nowrap;opacity:0;visibility:hidden;transition:opacity .4s,visibility .4s,background .2s}
+:lang(ka) .lab a{font-size:clamp(.66rem,.86vw,1rem)}
 .lab.on a{opacity:1;visibility:visible}
 .lab a:hover{background:#000}
 
@@ -162,8 +163,8 @@ footer :focus-visible{outline-color:var(--bone)}
 @media(max-width:1000px){.links a:nth-child(n+2){display:none}.txt{grid-template-columns:5fr 7fr}.txt .key{grid-column:2;justify-self:start}}
 @media(max-width:760px),(max-aspect-ratio:1/1){
  .site{--W:min(216vw,max(150vw,(100svh - 300px)*16/9));left:calc(50vw - .502*var(--W));top:clamp(-4vw,20svh - 32vw,20vw)}
- .hero{height:300svh}.head{width:auto;right:var(--edge);bottom:max(26px,env(safe-area-inset-bottom))}h1{font-size:min(25vw,9.4rem)}:lang(ru) h1{font-size:min(20vw,7.6rem)}:lang(ka) h1{font-size:min(17vw,6.6rem)}
- .head p{margin-top:1.5em}:lang(ka) .head p{margin-top:.9em}.step{margin-top:.9em;color:var(--soft)}.go{margin-top:1em}
+ .hero{height:300svh}.head{width:auto;right:var(--edge);bottom:calc(max(22px,env(safe-area-inset-bottom)) + 74px)}h1{font-size:min(25vw,9.4rem)}:lang(ru) h1{font-size:min(20vw,7.6rem)}:lang(ka) h1{font-size:min(17vw,6.6rem)}
+ .head p{margin-top:1.5em}:lang(ka) .head p{margin-top:.9em}.step{margin-top:.9em;color:var(--soft)}.go{bottom:max(22px,env(safe-area-inset-bottom))}
  .lab,.stage::after{display:none}.plan .b{stroke-width:1.1}.plan .l:not(.b){stroke-width:.7}.plan .pl,.plan .ct{stroke-width:1.1}
 }
 @media(max-width:760px){

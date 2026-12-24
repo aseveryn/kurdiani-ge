@@ -56,7 +56,7 @@ function draw(){
   if(ready){gl.uniform1f(U.p,p);gl.uniform1f(U.q,q);gl.uniform1f(U.f,small?1:0);gl.drawArrays(gl.TRIANGLES,0,3)}else flat.style.opacity=p;
   plan.style.visibility=p===1&&!small?'hidden':'';
   const k=small?0:ease(p,.16,.5); site.parentNode.style.setProperty('--shade',(k*(1-.5*q)).toFixed(3)); head.style.setProperty('--hc',[36,39,44].map((a,i)=>Math.round(a+([246,240,234][i]-a)*k)).join(' '));
-  head.classList.toggle('lit',k>.5); pos=s; say(); lab.classList.toggle('on',s>.5); const n=s<.27?0:q<.45?1:2; steps.forEach((x,i)=>x.classList.toggle('on',i===n));
+  site.parentNode.classList.toggle('lit',k>.5); pos=s; say(); lab.classList.toggle('on',s>.5); const n=s<.27?0:q<.45?1:2; steps.forEach((x,i)=>x.classList.toggle('on',i===n));
 }
 const bar=$('.bar'); let raf=0;
 addEventListener('scroll',()=>{
