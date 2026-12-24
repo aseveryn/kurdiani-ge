@@ -1451,8 +1451,9 @@ def main():
     shutil.copytree(os.path.join(CONTENT, "kutaisi-project"), kdst)
 
     # the Sagarejo villa presentations, served verbatim. The first has a project
-    # tile (see sync_sagarejo.py); the second is unlisted (see sync_sagarejo2.py)
-    for name in ("sagarejo-villa", "sagarejo-villa2"):
+    # tile (see sync_sagarejo.py); the second is unlisted (see sync_sagarejo2.py),
+    # and so is the Ujarma resort (see sync_ujarma.py)
+    for name in ("sagarejo-villa", "sagarejo-villa2", "ujarma"):
         sdst = os.path.join(DOCS, name)
         if os.path.isdir(sdst):
             shutil.rmtree(sdst)

@@ -48,6 +48,10 @@ content/
                     # ~/projects/sagarejo-house/two-planes/site with
                     # `python3 sync_sagarejo2.py`, then rebuild. UNLISTED at the
                     # owner's wish: no tile, no links, not in the sitemap, noindex
+  ujarma/           # brochure of the Ujarma resort, copied from
+                    # ~/projects/sagarejo-house/ujarma/site with
+                    # `python3 sync_ujarma.py`, then rebuild. UNLISTED too, at
+                    # the owner's wish
 assets/             # css / js / fonts, copied verbatim into the build
 build.py            # static site generator (Python 3 + Pillow), writes docs/
 drawings.py         # photo -> ink drawing (needs numpy + torch), run by hand
