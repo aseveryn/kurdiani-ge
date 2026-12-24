@@ -1,6 +1,6 @@
 'use strict';
 /* opening: scrolling turns the plan into the place, then the evening comes */
-const hero=$('.hero'),site=$('.site'),cv=$('canvas',site),plan=$('.plan',site),flat=$('.flat',site),lab=$('.lab',site),steps=$$('.step span'),head=$('.head');
+const hero=$('.hero'),site=$('.site'),cv=$('canvas',site),plan=$('.plan',site),flat=$('.flat',site),lab=$('.lab',site),steps=$$('.step span'),head=$('.head'),go=$('.go');
 const upright=matchMedia('(max-width:760px),(max-aspect-ratio:1/1)'); let gl,U,ready=0;                                                                    /* ready: 1 = the day picture is there, 2 = the evening too */
 const load=s=>new Promise((y,n)=>{const i=new Image;i.onload=()=>y(i);i.onerror=n;i.src=s});
 const VS='attribute vec2 a;varying vec2 v;void main(){v=vec2(a.x*.5+.5,.5-a.y*.5);gl_Position=vec4(a,0,1);}';
@@ -35,13 +35,28 @@ function size(){
   const r=site.getBoundingClientRect(),k=Math.min(devicePixelRatio,2720/r.width);
   cv.width=r.width*k; cv.height=r.height*k; gl.viewport(0,0,cv.width,cv.height);
 }
-let last=scrollY;
+let last=scrollY,pos=0,run=0;
+/* the button: plays the opening by scrolling for the reader, can be paused, and at the end leads on to the first chapter */
+function say(){const k=pos>.965?'tour':run?'pause':pos>.02?'on':'go',x=$('span',go);if(go.dataset.s===k)return;go.dataset.s=k;x.dataset.k=k;x.textContent=T[k][lang]}
+function halt(){if(run){cancelAnimationFrame(run);run=0;say()}}
+function play(){
+  const end=hero.offsetHeight-innerHeight; if(still)return scrollTo({top:end,behavior:'instant'});
+  let y=scrollY,v=0,t0=performance.now();
+  const step=t=>{
+    if(Math.abs(scrollY-y)>60)return halt();                                                                /* moved by the scroll bar or a link */
+    const d=Math.min(.05,Math.max(0,(t-t0)/1000)); t0=t; v=Math.min(1,v+d/.7); y=Math.min(end,y+v*d*end/9.5);        /* nine and a half seconds from the plan to the evening */
+    scrollTo({top:y,behavior:'instant'}); if(y<end)run=requestAnimationFrame(step);else halt();
+  };
+  run=requestAnimationFrame(step); say();
+}
+go.addEventListener('click',()=>{const k=go.dataset.s;k==='tour'?$('#plan').scrollIntoView():k==='pause'?halt():play()});
+for(const k of['wheel','touchstart','pointerdown','keydown'])addEventListener(k,e=>{if(!go.contains(e.target))halt()},{passive:true});              /* whoever scrolls takes over */
 function draw(){
   const s=clamp(scrollY/(hero.offsetHeight-innerHeight)),small=upright.matches; let p=ease(s,.03,.5)*.35+clamp((s-.03)/.47)*.65,q=ready===2?clamp((s-.66)/.26):0; if(p>.999)p=1;
   if(ready){gl.uniform1f(U.p,p);gl.uniform1f(U.q,q);gl.uniform1f(U.f,small?1:0);gl.drawArrays(gl.TRIANGLES,0,3)}else flat.style.opacity=p;
   plan.style.visibility=p===1&&!small?'hidden':'';
   const k=small?0:ease(p,.16,.5); site.parentNode.style.setProperty('--shade',(k*(1-.5*q)).toFixed(3)); head.style.setProperty('--hc',[36,39,44].map((a,i)=>Math.round(a+([246,240,234][i]-a)*k)).join(' '));
-  lab.classList.toggle('on',s>.5); const n=s<.27?0:q<.45?1:2; steps.forEach((x,i)=>x.classList.toggle('on',i===n));
+  head.classList.toggle('lit',k>.5); pos=s; say(); lab.classList.toggle('on',s>.5); const n=s<.27?0:q<.45?1:2; steps.forEach((x,i)=>x.classList.toggle('on',i===n));
 }
 const bar=$('.bar'); let raf=0;
 addEventListener('scroll',()=>{

@@ -56,12 +56,15 @@ const all=()=>$$('main img[loading=lazy]').forEach(i=>{i.fetchPriority='low';i.l
 addEventListener('beforeprint',all);
 if(innerWidth>1000&&!navigator.connection?.saveData){const go=()=>setTimeout(all,2500); document.readyState==='complete'?go():addEventListener('load',go,{once:true})}
 
-/* a row of the list marks its building on the plan */
-const big=$('.key.big');
-$$('.prog a').forEach(a=>{
-  const set=v=>a.dataset.m.split(' ').forEach(m=>v?big.style.setProperty('--'+m,/water|lake/.test(m)?'var(--wet)':'var(--ink)'):big.style.removeProperty('--'+m));
-  for(const [k,v] of[['mouseenter',1],['mouseleave',0],['focus',1],['blur',0]])a.addEventListener(k,()=>set(v));
-});
+/* the plan and the list point at each other: a building marks its row, a row its building; a click on either leads to the chapter */
+const big=$('.key.big'),list=$('.prog ul');
+function mark(r){
+  $$('path',big).forEach(p=>p.classList.toggle('on',p.dataset.r===r));
+  $$('a',list).forEach(a=>a.classList.toggle('hot',a.dataset.r===r)); list.classList.toggle('lit',!!r);
+}
+big.addEventListener('pointerover',e=>mark(e.target.dataset.r)); big.addEventListener('pointerleave',()=>mark());
+big.addEventListener('click',e=>$(`a[data-r="${e.target.dataset.r}"]`,list)?.click());
+$$('a',list).forEach(a=>{for(const [k,v] of[['mouseenter',1],['mouseleave',0],['focus',1],['blur',0]])a.addEventListener(k,()=>mark(v?a.dataset.r:undefined))});
 
 /* one picture as large as the screen */
 const V=$('.view'),im=$('.pan img'),pan=$('.pan'); let at=0,vt='day';
