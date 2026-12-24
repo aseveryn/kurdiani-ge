@@ -108,6 +108,7 @@ STRINGS = {
         "evening": "Evening",
         "building": "Building",
         "walk": "Explore the Ujarma resort",
+        "onward": "Keep scrolling",
         "all": "All",
         "menu": "Menu",
         "studio_alt": "Kurdiani Architects at work in the Tbilisi studio",
@@ -173,6 +174,7 @@ STRINGS = {
         "evening": "საღამო",
         "building": "შენობა",
         "walk": "დაათვალიერეთ კურორტი უჯარმა",
+        "onward": "განაგრძეთ ჩამოსქროლვა",
         "all": "ყველა",
         "menu": "მენიუ",
         "studio_alt": "ქურდიანი არქიტექტორები მუშაობის პროცესში თბილისის სტუდიაში",
@@ -238,6 +240,7 @@ STRINGS = {
         "evening": "Вечер",
         "building": "Здание",
         "walk": "Осмотреть курорт Уджарма",
+        "onward": "Листайте дальше",
         "all": "Все",
         "menu": "Меню",
         "studio_alt": "Kurdiani Architects за работой в тбилисской студии",
@@ -1141,9 +1144,11 @@ def scene(lang):
         <div class="scene-bar">
           <div class="pill scene-times">{button("drawing", "false")}{button("day", "true")}{button("evening", "false")}</div>
           <div class="pill"><a href="/ujarma/?lang={lang}">{html.escape(t(lang, "walk"))} <span aria-hidden="true">&rarr;</span></a></div>
+          <div class="pill onward"><a href="#after-scene"><svg viewBox="0 0 14 16" aria-hidden="true"><path d="M7 1v13M1.5 8.5L7 14l5.5-5.5"/></svg>{html.escape(t(lang, "onward"))}</a></div>
         </div>
       </div>
-    </section>"""
+    </section>
+    <span id="after-scene"></span>"""
 
 
 def home_studio(lang):

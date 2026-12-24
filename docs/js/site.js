@@ -286,6 +286,12 @@
       if (s === state) return; state = s;
       press1(bar, $('[data-time=' + s + ']', bar));
     }
+    // "keep scrolling": the evening first, then whatever comes after the scene
+    $('.onward a', sc).addEventListener('click', function (e) {
+      e.preventDefault();
+      var plainly = sc.classList.contains('plain'), next = !plainly && scrollY < travel() * .8 ? travel() * .92 : $('#after-scene').getBoundingClientRect().top + scrollY;
+      scrollTo({ top: next, behavior: calm ? 'auto' : 'smooth' });
+    });
     // without WebGL, or with motion turned down, the photographs do it alone
     function plain() {
       root.classList.remove('draws'); sc.classList.add('plain');
