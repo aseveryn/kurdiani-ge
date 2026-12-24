@@ -1,0 +1,45 @@
+/* version 2 only: the opening is a film on one screen */
+.hero{height:100svh}
+.stage{position:relative;background:var(--paper)}
+.site>video,.site>.end{object-fit:cover;opacity:0;transition:opacity 1s}
+/* the plan leaves room for the title; once the film flies, its picture spreads over the whole screen */
+.site{transition:width 4s cubic-bezier(.5,0,.4,1),left 4s cubic-bezier(.5,0,.4,1),top 4s cubic-bezier(.5,0,.4,1)}
+.end img{width:100%;height:100%;object-fit:cover}
+.stage[data-at=film] video,.stage[data-at=end] video{opacity:1}
+.stage[data-at=end] .end[data-t=day]{opacity:1}
+.stage[data-at=end][data-t=eve] .end[data-t=eve]{opacity:1}
+.end[data-t=eve]{transition-duration:2.6s!important}
+.stage::after{transition:opacity 1.6s;opacity:0}
+.stage[data-at=film]::after,.stage[data-at=end]::after{opacity:1}.stage:not([data-at=plan]) .head{text-shadow:0 1px 18px rgb(20 14 8/.6)}
+.stage[data-at=film] .head,.stage[data-at=end] .head{color:#f6f0ea}
+.head{transition:color 1.2s}
+.ctl{position:absolute;z-index:2;right:var(--edge);bottom:clamp(28px,5svh,64px);display:flex;gap:10px;align-items:center}
+.pp{display:inline-flex;white-space:nowrap;align-items:center;gap:.65em;background:var(--pill);color:#f6f0ea;border-radius:99px;padding:14px 20px 15px 18px;font-size:.95rem;line-height:1}
+.pp i{width:11px;height:13px;background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%)}
+.pp[data-s=pause] i{clip-path:polygon(0 0,35% 0,35% 100%,0 100%,0 0,65% 0,100% 0,100% 100%,65% 100%,65% 0)}
+.pp[data-s=again] i{width:13px;clip-path:none;background:none;border:2px solid;border-left-color:transparent;border-radius:50%}
+.pp:focus-visible{outline-color:#f6f0ea;outline-offset:-4px;border-radius:99px}
+.hero .sw,.pp{opacity:0;visibility:hidden;transition:opacity .5s,visibility .5s}
+.stage[data-at=end] .sw,.stage[data-at=film] .pp,.stage[data-at=end] .pp{opacity:1;visibility:visible}
+.stage[data-at=film] .sw{display:none}
+/* leads on to the rest of the page once the film is over; keeps its place from the start so nothing jumps */
+.go{opacity:0;visibility:hidden;transition:opacity .6s,visibility .6s,background .4s,color .4s}.stage[data-at=end] .go,html:not(.js) .go{opacity:1;visibility:visible}
+.stage[data-at=end] .go{background:#f6f0ea;color:#24181c}
+/* the place names now lie on the picture from above */
+.above{position:relative;margin:clamp(40px,7svh,90px) 0 0}
+.above .frame img{transform:scale(1.6);transform-origin:50.8% 48.5%;translate:-.8% 1.5%}
+.above .lab{position:absolute;inset:0;pointer-events:none;aspect-ratio:16/9}.above .lab a{opacity:1;visibility:visible;pointer-events:auto}
+html:not(.js) .site>.end[data-t=day]{opacity:1}html:not(.js) .plan{visibility:hidden}html:not(.js) .ctl{display:none}html:not(.js) .head{color:#f6f0ea}html:not(.js) .stage::after{opacity:.85}
+@media(min-width:761px) and (min-aspect-ratio:1/1){.stage:not([data-at=plan]) .site{--W:max(100vw,177.8svh);left:calc(50vw - .5*var(--W));top:calc(50svh - .5*var(--W)*9/16)}}
+@media(max-width:760px),(max-aspect-ratio:1/1){
+ .hero{height:100svh}
+ .ctl{top:auto;right:var(--edge);left:var(--edge);bottom:max(22px,env(safe-area-inset-bottom));justify-content:space-between}
+ .go{bottom:calc(max(22px,env(safe-area-inset-bottom)) + 64px)}.head{bottom:calc(max(22px,env(safe-area-inset-bottom)) + 134px)}
+ .stage:not([data-at=plan]) .site{--W:max(104vw,min(max(216vw,108svh),(100svh - 336px)*16/9));left:calc(50vw - .502*var(--W));top:0}
+ .stage[data-at] .head{color:var(--ink);text-shadow:none}.stage[data-at=end] .go{background:var(--ink);color:#f6f0ea}
+ .pp{padding:14px 17px}.pp span{position:absolute;clip-path:inset(50%);white-space:nowrap}
+ .above .lab{display:none}
+ .above .frame img{transform:scale(1.12)}
+}
+@media print{.ctl,video,.end[data-t=eve]{display:none!important}.site>.end[data-t=day]{display:block!important;opacity:1!important}.stage::after{opacity:1!important}.hero .flat{display:none!important}.above{display:none!important}}
+.above figcaption{padding-left:0!important}
