@@ -35,7 +35,7 @@ html:not(.js) .site>.end[data-t=day]{opacity:1}html:not(.js) .plan{visibility:hi
  .hero{height:100svh}
  .ctl{top:auto;right:var(--edge);left:var(--edge);bottom:max(22px,env(safe-area-inset-bottom));justify-content:space-between}
  .go{bottom:calc(max(22px,env(safe-area-inset-bottom)) + 64px)}.head{bottom:calc(max(22px,env(safe-area-inset-bottom)) + 134px)}
- .stage:not([data-at=plan]) .site{--W:max(104vw,min(max(216vw,108svh),(100svh - 336px)*16/9));left:calc(50vw - .502*var(--W));top:0}
+ .stage:not([data-at=plan]) .site{--W:max(104vw,min(max(216vw,108svh),(100svh - 366px)*16/9));left:calc(50vw - .502*var(--W));top:0}
  .stage[data-at] .head{color:var(--ink);text-shadow:none}.stage[data-at=end] .go{background:var(--ink);color:#f6f0ea}
  .pp{padding:14px 17px}.pp span{position:absolute;clip-path:inset(50%);white-space:nowrap}
  .above .lab{display:none}
