@@ -1,4 +1,4 @@
-// All surfaces of the walkthrough. Light is not computed here: it comes from Blender (model/webbake.py), once for the day and once for the evening.
+// All surfaces. Light is not computed here: it comes from Blender (model/webbake.py), once for the day and once for the evening.
 import * as THREE from 'three';
 const one=(c)=>{const t=new THREE.DataTexture(new Uint8Array(c),1,1);t.needsUpdate=true;return t;};
 // shared by every surface; `eve` runs from 0 (day) to 1 (evening)
@@ -38,9 +38,6 @@ void main(){ vec4 p=vec4(position,1.); vec3 n=normal; vU=vec2(uv.x,1.-uv.y); vL=
   vC=mix(col,instanceColor,paint.x); vG=paint.y; vV=vis;
 #endif
   vec4 w=modelMatrix*p; vW=w.xyz; vN=normalize(mat3(modelMatrix)*n); gl_Position=projectionMatrix*viewMatrix*w;
-#ifdef FARONLY
-  if(distance(cameraPosition,instanceMatrix[3].xyz)<FARONLY)gl_Position=vec4(2.,2.,2.,0.);
-#endif
 }`;
 const HEAD=COMMON+`varying vec3 vW,vN; varying vec2 vU,vL; varying vec3 vD,vE; varying vec3 vC; varying float vG;`;
 const make=(frag,uni={},defs={},opt={})=>new THREE.ShaderMaterial({uniforms:{...U,...uni},defines:defs,vertexShader:VERT,fragmentShader:HEAD+frag,...opt});
@@ -52,12 +49,8 @@ export function solid(o){ const {color=[.6,.6,.6],map,size=[1,1],lD,lE,gloss=0,c
     if(gloss>0.){ vec3 V=normalize(vW-cameraPosition),N=normalize(vN); if(dot(V,N)>0.)N=-N; float f=gloss*(.04+.96*pow(1.-abs(dot(V,N)),5.)); c=mix(c,sky(reflect(V,N))*min(1.,dot(L,vec3(.8))),f); } done(c,1.,d); }`,
   {color:{value:new THREE.Color(...color)},size:{value:new THREE.Vector2(...size)},gloss:{value:gloss},...(map?{map:{value:map}}:{}),...(corner?{}:{lD,lE})},corner?{CORNER:''}:{USE_UV1:''},{side:THREE.DoubleSide}); }
 // the ground: painted map near the resort (map), colour and light in one picture further out
-export function ground(o){ const {map,lD,lE,grass,stone}=o;
-  return make(`${LIGHT} uniform sampler2D map,grass,stone; uniform vec3 mg,ms;
-  void main(){ float d=distance(cameraPosition,vW); vec3 c=${map?'texture2D(map,vL).rgb*light(vL)':'light(vL)'}; float k=exp(-d/26.), f=exp(-d/130.);
-    ${map?`vec3 a=texture2D(map,vL).rgb; float green=smoothstep(1.02,1.22,a.g/max(a.r,.001)); vec3 g=texture2D(grass,vW.xz*.45).rgb/mg, s=texture2D(stone,vW.xz*.55).rgb/ms; c*=mix(vec3(1.),mix(mix(vec3(1.),s,.35),g,green),k*.85);`:''}
-    c*=1.+(fbm(vW.xz*1.3)-.5)*.5*f+(fbm(vW.xz*.11)-.5)*.22*(1.-f)*exp(-d/900.); done(c,1.,d); }`,
-  {map:{value:map||null},grass:{value:grass||null},stone:{value:stone||null},mg:{value:o.mg||new THREE.Color(1,1,1)},ms:{value:o.ms||new THREE.Color(1,1,1)},lD,lE},{}); }
+export function ground(o){ const {map,lD,lE}=o;
+  return make(`${LIGHT} uniform sampler2D map; void main(){ float d=distance(cameraPosition,vW); vec3 c=${map?'texture2D(map,vL).rgb*light(vL)':'light(vL)'}; float f=exp(-d/130.); c*=1.+(fbm(vW.xz*1.3)-.5)*.5*f+(fbm(vW.xz*.11)-.5)*.22*(1.-f)*exp(-d/900.); done(c,1.,d); }`,{map:{value:map||null},lD,lE}); }
 // a window: the sky in it, the room behind it
 export const glass=(tint,back,bars=0)=>make(`uniform vec3 tint; uniform float back;
   void main(){ vec3 V=normalize(vW-cameraPosition),N=normalize(vN); if(dot(V,N)>0.)N=-N; vec2 pn=floor(vU/vec2(1.66,3.44)); N=normalize(N+(vec3(h21(pn),h21(pn+3.),h21(pn+7.))-.5)*.022); vec3 R=reflect(V,N); float f=.05+.95*pow(1.-abs(dot(V,N)),5.); vec3 s=sky(vec3(R.x,abs(R.y),R.z))*(R.y<0.?.32:1.); float d=distance(cameraPosition,vW);
@@ -80,6 +73,6 @@ export const glow=(c,day,eve)=>make(`uniform vec3 c0; uniform vec2 g; void main(
 export const veil=(c,k)=>make(`uniform vec3 c0; uniform float k; void main(){ done(c0*mix(sunC*.45+ambD,ambE*2.,eve),k,distance(cameraPosition,vW)); }`,{c0:{value:new THREE.Color(...c)},k:{value:k}},{},{transparent:true,depthWrite:false,side:THREE.DoubleSide});
 export const canvas=(c)=>make(`uniform vec3 c0; void main(){ vec3 N=normalize(vN); float n=abs(dot(N,sun)); done(c0*mix(sunC*(.25+.5*n)+ambD,ambE*1.6,eve),1.,distance(cameraPosition,vW)); }`,{c0:{value:new THREE.Color(...c)}},{},{side:THREE.DoubleSide});
 // chairs, cars, people: vis tells whether the sun and how much of the sky reaches them
-export const thing=(far=0)=>make(`varying vec2 vV; void main(){ vec3 N=normalize(vN); if(!gl_FrontFacing)N=-N; float d=distance(cameraPosition,vW),up=.5+.5*N.y; vec3 D=sunC*max(0.,dot(N,sun))*vV.x+ambD*(.25+.75*vV.y)*(.45+.55*up), E=ambE*(.3+.7*vV.y)*(.5+.5*up)+vec3(.30,.19,.09)*(1.-vV.y*.75)*.8; vec3 c=vC*mix(D,E*1.05,eve); vec3 V=normalize(vW-cameraPosition); float f=.05*pow(1.-abs(dot(V,N)),3.); done(mix(c,sky(reflect(V,N)),f)+vG*vec3(1.,.66,.34)*mix(.6,9.,eve),1.,d); }`,{},{THING:'',...(far?{FARONLY:far.toFixed(1)}:{})},{side:THREE.DoubleSide});
+export const thing=()=>make(`varying vec2 vV; void main(){ vec3 N=normalize(vN); if(!gl_FrontFacing)N=-N; float d=distance(cameraPosition,vW),up=.5+.5*N.y; vec3 D=sunC*max(0.,dot(N,sun))*vV.x+ambD*(.25+.75*vV.y)*(.45+.55*up), E=ambE*(.3+.7*vV.y)*(.5+.5*up)+vec3(.30,.19,.09)*(1.-vV.y*.75)*.8; vec3 c=vC*mix(D,E*1.05,eve); vec3 V=normalize(vW-cameraPosition); float f=.05*pow(1.-abs(dot(V,N)),3.); done(mix(c,sky(reflect(V,N)),f)+vG*vec3(1.,.66,.34)*mix(.6,9.,eve),1.,d); }`,{},{THING:''},{side:THREE.DoubleSide});
 export function dome(){ const m=new THREE.Mesh(new THREE.SphereGeometry(30000,48,32),new THREE.ShaderMaterial({uniforms:U,vertexShader:`varying vec3 vP; void main(){ vP=position; vec4 p=projectionMatrix*vec4(mat3(viewMatrix)*position,1.); gl_Position=p.xyww; }`,fragmentShader:COMMON+`varying vec3 vP; void main(){ vec3 d=normalize(vP); vec3 c=sky(d); c=mix(mix(hazeD,hazeE,eve),c,smoothstep(-.012,.004,d.y)); done(c,1.,0.); }`,side:THREE.BackSide,depthWrite:false,depthTest:true})); m.frustumCulled=false; m.renderOrder=-1; return m; }
 export {COMMON};

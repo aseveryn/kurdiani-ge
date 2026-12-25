@@ -2,10 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Ujarma: walk through the resort</title>
+<title>Ujarma: the resort in 3D</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="description" content="Walk through the Ujarma resort in Kakheti, or fly over it, by day and in the evening. A preliminary design.">
+<meta name="description" content="Fly round every building of the Ujarma resort in Kakheti, by day and in the evening. A preliminary design.">
 <meta name="theme-color" content="#1c0d13">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231c0d13'/%3E%3Cg fill='none' stroke='%23eee4dc' stroke-width='2.4'%3E%3Ccircle cx='11' cy='12' r='5'/%3E%3Ccircle cx='21' cy='13' r='5'/%3E%3Ccircle cx='15' cy='22' r='5'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
@@ -13,20 +13,19 @@
 <link rel="modulepreload" href="vendor/three.core.js"><link rel="modulepreload" href="vendor/three.module.js">
 <link rel="canonical" href="https://kurdiani.ge/ujarma/walk/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Ujarma: walk through the resort">
-<meta property="og:description" content="Walk through the resort or fly over it, by day and in the evening.">
+<meta property="og:title" content="Ujarma: the resort in 3D">
+<meta property="og:description" content="Fly round every building of the resort, by day and in the evening.">
 <meta property="og:url" content="https://kurdiani.ge/ujarma/walk/">
 <meta property="og:image" content="https://kurdiani.ge/ujarma/walk/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <script async src='https://www.googletagmanager.com/gtag/js?id=G-PPLBVGZHTR'></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-PPLBVGZHTR');</script>
 </head>
-<body data-mode="fly">
+<body>
 <canvas tabindex="0" aria-label="Ujarma, 3D"></canvas>
 <header><div class="name"><a id="back" href="../"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M14 8H2.5M7 3 2 8l5 5"/></svg></a><h1 id="title">Ujarma</h1></div>
   <div class="pill"><span class="time" role="group"><button id="day" aria-pressed="true"></button><button id="eve" aria-pressed="false"></button></span><select id="lang" aria-label="Language / Язык / ენა"><option value="en">English</option><option value="ru">Русский</option><option value="ka">ქართული</option></select></div></header>
 <p id="hint" role="status"></p>
-<aside><div id="map" role="group"><img src="assets/tex/plan.webp" alt="" draggable="false"><b id="me"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 20 6 3a22 22 0 0 1 28 0z"/><circle cx="20" cy="20" r="5"/></svg></b></div><p id="note"></p></aside>
-<footer><div class="acts"><button id="lift"></button><button id="tour"></button><button id="mapbtn"></button></div><nav id="places"></nav></footer>
+<footer><div class="acts"><button id="tour"></button><p id="note"></p></div><nav id="places"></nav></footer>
 <div id="load"><p></p><i><b id="bar"></b></i></div>
 <script type="module" src="main.js"></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "67a8f54725b9422fa77bb06b6967aba6"}'></script><!-- End Cloudflare Web Analytics -->

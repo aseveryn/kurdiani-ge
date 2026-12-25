@@ -12,7 +12,7 @@ The project keeps two versions. The owner chose the one that opens with a film
 one that opens by scrolling (site/index.html) stays in the project only.
 /ujarma/v2.html was sent around before the choice and now leads to /ujarma/.
 
-The walk through the 3D model (/ujarma/walk/, linked in the project's site/ folder)
+The 3D view of the resort (/ujarma/walk/, linked in the project's site/ folder)
 comes along with its own index.html. The page leads to it.
 
 Run `python3 build.py` afterwards to publish the copy into docs/.
@@ -110,9 +110,9 @@ site = os.path.join(ROOT, "site")
 
 
 def skip(folder, names):
-    """v1 of the page stays in the project; the walk's own index.html comes along"""
+    """v1 of the page stays in the project; the 3D view's own index.html comes along"""
     out = {"index.html", "v2.html", "open-scroll.js", "order.png"} if folder == site else set()
-    return {n for n in names if n in out or n == ".DS_Store"}
+    return {n for n in names if n in out or n in (".DS_Store", "sheet.js")}  # sheet.js: only for checking
 
 
 shutil.copytree(site, DST, ignore=skip)
@@ -130,8 +130,8 @@ with open(walk, encoding="utf-8") as f:
 assert text.count("</head>") == 1 and text.count("</body>") == 1
 share = f"""<link rel="canonical" href="{URL}walk/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Ujarma: walk through the resort">
-<meta property="og:description" content="Walk through the resort or fly over it, by day and in the evening.">
+<meta property="og:title" content="Ujarma: the resort in 3D">
+<meta property="og:description" content="Fly round every building of the resort, by day and in the evening.">
 <meta property="og:url" content="{URL}walk/">
 <meta property="og:image" content="{URL}walk/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
