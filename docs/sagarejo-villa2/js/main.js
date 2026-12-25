@@ -135,7 +135,7 @@ function lit(){ $('#keymap').querySelectorAll('dt').forEach(r=>r.querySelectorAl
 $('#kbtn').onclick=()=>{guide=!guide;try{localStorage.setItem('keys',guide?'on':'off');}catch{} keymap();};
 // in the lower garden: lawns, steps, deck, and the sauna round its walls, benches and stove
 const SN=J.sauna, within=(x,y,[a,b,c,d],m=0)=>x>a-m&&x<c+m&&y>b-m&&y<d+m, low=(x,y)=>!SN.solid.some(r=>within(x,y,r,.17))&&(G.walk.some(p=>inPoly(x,y,p))||inPoly(x,y,G.deck)||within(x,y,SN.body)), place=(x,y)=>within(x,y,SN.body)?'steam':inPoly(x,y,G.deck)?'sauna':y>16.6?'garden':'terrace';
-const house=[[-2.1,-.1],[12.5,-.1],[12.5,7.3],[-2.1,7.3]], deck=J.outside[0].poly, pit=[J.void[0][0]-.15,J.void[1][0]-.1,1.62];
+const house=[[-2.1,-.1],[12.5,-.1],[12.5,8.1],[-2.1,8.1]], deck=J.outside[0].poly, pit=[J.void[0][0]-.15,J.void[1][0]-.1,1.62];
 function free(x,y,f){ const m=.2; if(rooms.shut?.stops(x,y,f))return false; if(!f&&y>16)return low(x,y); for(const o of J.opens[f]){if(o[4]>.5)continue; const v=o[3]-o[1]>o[2]-o[0];if(x>o[0]-(v?.35:-.12)&&x<o[2]+(v?.35:-.12)&&y>o[1]-(v?-.12:.35)&&y<o[3]+(v?-.12:.35))return true;}
   for(const w of J.walls[f])if(x>w[0]-m&&x<w[2]+m&&y>w[1]-m&&y<w[3]+m)return false; for(const c of J.cols[f])if(x>c[0]-m&&x<c[2]+m&&y>c[1]-m&&y<c[3]+m)return false;
   if(x>pit[0]&&x<pit[1]&&y<pit[2]||!f&&x>J.car[0]-m&&x<J.car[2]+m&&y>J.car[1]-m&&y<J.car[3]+m)return false; if(f)return (inPoly(x,y,house)&&y<6.4)||(x>deck[0][0]+.25&&x<deck[1][0]-.25&&y>=6.3&&y<deck[2][1]-.25); return inPoly(x,y,house)||inPoly(x,y,J.terrace)||G.walk.some(p=>inPoly(x,y,p)); }

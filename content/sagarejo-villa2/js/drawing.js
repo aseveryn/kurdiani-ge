@@ -7,7 +7,7 @@ import {t, m2, num} from './lang.js';
 import {ROOMS} from './views.js';
 const INK=new THREE.Color('#24272c'), BONE=new THREE.Color('#eee4dc'), PAPER=new THREE.Color('#eff0ed'), NIGHT=new THREE.Color('#14171a'), WINE=new THREE.Color('#a4562a'), INFILL=new THREE.Color('#9a9b9c');
 const SHORT={parents:['Родители','Parents','მშობლები'],kitchen:['Кухня','Kitchen','სამზარეულო'],bedroom1:['Западная','West','დასავლეთის'],bedroom2:['Средняя','Middle','შუა'],main:['Главная','Main','მთავარი']};      // for phones
-const LABEL={hall:[.95,2.72],shower:[-.45,1.35],parents:[1.45,5.0],living:[4.3,2.8],kitchen:[9.75,3.72],utility:[7.2,1.5],landing:[5.2,2.02],bath:[-.2,1.75],bedroom1:[.2,3.72],bedroom2:[5.2,3.72],main:[9.9,3.72],dressing:[9.35,.95],ensuite:[11.2,1.75]};
+const LABEL={hall:[.55,2.80],shower:[-.45,1.35],parents:[1.45,5.8],living:[4.3,2.55],kitchen:[10.0,3.45],utility:[7.2,1.5],landing:[5.2,2.02],bath:[-.2,1.75],bedroom1:[.2,3.72],bedroom2:[5.2,3.72],main:[9.9,3.72],dressing:[9.35,.95],ensuite:[11.2,1.75]};
 const segs=(pts)=>{const g=new LineSegmentsGeometry(); g.setPositions(pts); return g;};
 const shape=(poly)=>new THREE.Shape(poly.map(([x,y])=>new THREE.Vector2(x,-y)));
 const flat=(polys,mat,y,order)=>{const g=new THREE.ShapeGeometry(polys.map(shape)); g.rotateX(-Math.PI/2); const m=new THREE.Mesh(g,mat); m.position.y=y; m.renderOrder=order; return m;};
@@ -49,7 +49,7 @@ export class Drawing {
       xs.forEach((x,i)=>{G.push(x,y,-2.9,x,y,end);lab('axis','ABCD'[i],x,-3.3);}); ys.forEach((z,i)=>{if(f){G.push(-3.6,y,z,13.6,y,z);lab('axis',i+1+'',-4.05,z);}else{G.push(-9.4,y,z,14.4,y,z);lab('axis',i+1+'',-9.85,z);}});
       const H=(z,t)=>{D.push(t[0]-.3,y,z,t.at(-1)+.3,y,z);t.forEach((x,i)=>{tick(x,z);if(i)lab('dim',fmt(x-t[i-1]),(x+t[i-1])/2,z-.3);});}, V=(x,t)=>{D.push(x,y,t[0]-.3,x,y,t.at(-1)+.3);t.forEach((z,i)=>{tick(x,z);if(i)lab('dim',fmt(z-t[i-1]),x-.3,(z+t[i-1])/2,true);});};
       H(-2.3,[-2,12.4]);H(-1.35,[-2,2.8,7.6,12.4]);
-      if(f){V(-3.3,[0,6.3,10.8]);V(13.9,[0,10.8]);} else {H(14.05,[-2.6,13.7]);V(-9.25,[-.5,5.4]);V(14.6,[0,7.2,13.4]);H(6.35,[-8.6,-2.6]);}
+      if(f){V(-3.3,[0,6.3,10.8]);V(13.9,[0,10.8]);} else {H(14.05,[-2.6,13.7]);V(-9.25,[-.5,5.4]);V(14.6,[0,8,13.4]);H(6.35,[-8.6,-2.6]);}
       lab('floor',()=>f?t(['Второй этаж +3,20','Upper floor +3.20','მეორე სართული +3,20']):t(['Первый этаж ±0','Ground floor ±0','პირველი სართული ±0']),5.2,f?12.6:15.2); this.labels.at(-1).small=()=>`${m2(J.net[f])} ${t(['внутри','inside','შიგნით'])}`;
       if (f) { // north arrow, in the clear corner beside the plan
         const b=J.facing*Math.PI/180, n=[Math.sin(b),Math.cos(b)], X=-2.9, Z=-2.1, R=.62, at=(k,s)=>[X+n[0]*k-n[1]*s,y,Z+n[1]*k+n[0]*s];
