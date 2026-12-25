@@ -52,5 +52,13 @@ video::cue{font-family:Jost,'Noto Sans Georgian',sans-serif;font-size:66%;line-h
 .see:hover{background:#fff}.see:focus-visible{border-radius:99px;outline-color:#f6f0ea}
 .screen.on .see,html:not(.js) .see{display:none}
 @media(max-width:760px){video::cue{font-size:125%}.see{padding:16px 24px 17px 20px;font-size:1.05em}}
+/* the walk in the browser: one large picture that opens it */
+.stroll{padding-bottom:clamp(70px,13svh,160px)}.plan-of+.stroll{padding-top:0}
+a.screen{display:block;overflow:hidden;text-decoration:none}
+a.screen img{display:block;width:100%;height:auto;aspect-ratio:16/9;max-height:100svh;object-fit:cover}
+a.screen .see{padding-inline:32px}a.screen:hover .see{background:#fff}
+a.screen:focus-visible{outline:3px solid #f6f0ea;outline-offset:-6px}
+@media(max-width:760px){a.screen img{aspect-ratio:4/3}a.screen .see{padding-inline:26px}}
+@media(max-width:1000px){.bar .new{display:none}}
 @media print{.reel{display:none!important}.ctl,video,.end[data-t=eve]{display:none!important}.site>.end[data-t=day]{display:block!important;opacity:1!important}.stage::after{opacity:1!important}.hero .flat{display:none!important}.above{display:none!important}}
 .above figcaption{padding-left:0!important}

@@ -47,3 +47,5 @@ see.addEventListener('click',async()=>{
 });
 reel.addEventListener('ended',()=>{if(document.fullscreenElement)document.exitFullscreen();if(reel.webkitDisplayingFullscreen)reel.webkitExitFullscreen();reel.load();rest()});                    /* back to the still picture and its button */
 new IntersectionObserver(([e])=>{if(!e.isIntersecting&&document.pictureInPictureElement!==reel&&!document.fullscreenElement)reel.pause()}).observe(stand);
+/* the walk opens in the language of the page */
+const door=()=>$('a.screen').href='walk/?lang='+lang; door(); $('#lang').addEventListener('change',door);

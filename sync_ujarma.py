@@ -12,6 +12,9 @@ The project keeps two versions. The owner chose the one that opens with a film
 one that opens by scrolling (site/index.html) stays in the project only.
 /ujarma/v2.html was sent around before the choice and now leads to /ujarma/.
 
+The walk through the 3D model (/ujarma/walk/, linked in the project's site/ folder)
+comes along with its own index.html. The page leads to it.
+
 Run `python3 build.py` afterwards to publish the copy into docs/.
 """
 import hashlib
@@ -103,8 +106,16 @@ def dress(text):
 if os.path.isdir(DST):
     shutil.rmtree(DST)
 site = os.path.join(ROOT, "site")
-shutil.copytree(site, DST, ignore=shutil.ignore_patterns(
-    ".DS_Store", "index.html", "v2.html", "open-scroll.js", "order.png"))
+
+
+
+def skip(folder, names):
+    """v1 of the page stays in the project; the walk's own index.html comes along"""
+    out = {"index.html", "v2.html", "open-scroll.js", "order.png"} if folder == site else set()
+    return {n for n in names if n in out or n == ".DS_Store"}
+
+
+shutil.copytree(site, DST, ignore=skip)
 shutil.copy2(os.path.join(ROOT, "og.jpg"), os.path.join(DST, "og.jpg"))
 
 with open(os.path.join(site, "v2.html"), encoding="utf-8") as f:
@@ -112,6 +123,22 @@ with open(os.path.join(site, "v2.html"), encoding="utf-8") as f:
 for name, content in (("index.html", text), ("v2.html", MOVED)):
     with open(os.path.join(DST, name), "w", encoding="utf-8") as f:
         f.write(content)
+
+walk = os.path.join(DST, "walk", "index.html")
+with open(walk, encoding="utf-8") as f:
+    text = f.read()
+assert text.count("</head>") == 1 and text.count("</body>") == 1
+share = f"""<link rel="canonical" href="{URL}walk/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Ujarma: walk through the resort">
+<meta property="og:description" content="Walk through the resort or fly over it, by day and in the evening.">
+<meta property="og:url" content="{URL}walk/">
+<meta property="og:image" content="{URL}walk/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+{ga_snippet()}
+"""
+with open(walk, "w", encoding="utf-8") as f:
+    f.write(text.replace("</head>", share + "</head>").replace("</body>", BEACON + "\n</body>"))
 
 size = sum(os.path.getsize(os.path.join(r, f)) for r, _, fs in os.walk(DST) for f in fs)
 print(f"copied {site} -> content/ujarma/ ({size / 1e6:.1f} MB)")
