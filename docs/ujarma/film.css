@@ -41,5 +41,16 @@ html:not(.js) .site>.end[data-t=day]{opacity:1}html:not(.js) .plan{visibility:hi
  .above .lab{display:none}
  .above .frame img{transform:scale(1.12)}
 }
-@media print{.ctl,video,.end[data-t=eve]{display:none!important}.site>.end[data-t=day]{display:block!important;opacity:1!important}.stage::after{opacity:1!important}.hero .flat{display:none!important}.above{display:none!important}}
+/* the film with sound, right after the opening */
+.reel{padding-top:clamp(80px,15svh,180px)}.reel .lead{padding:0 var(--edge)}.reel .lead p{align-self:end}
+.screen{position:relative;margin-top:clamp(40px,7svh,90px)}
+.screen video{display:block;width:100%;height:auto;aspect-ratio:16/9;max-height:100svh;object-fit:contain}
+.screen video:focus-visible{outline-color:#f6f0ea;outline-offset:-4px}
+video::cue{font-family:Jost,'Noto Sans Georgian',sans-serif;font-size:66%;line-height:1.3;color:#f6f0ea;background:rgb(28 13 19/.55)}
+.see{position:absolute;left:50%;top:50%;translate:-50% -50%;display:inline-flex;align-items:center;gap:.8em;padding:21px 32px 22px 27px;border-radius:99px;background:#f6f0ea;color:#24181c;font-size:1.15em;line-height:1.1;white-space:nowrap;transition:background .2s}
+.see i{width:15px;height:18px;background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%)}
+.see:hover{background:#fff}.see:focus-visible{border-radius:99px;outline-color:#f6f0ea}
+.screen.on .see,html:not(.js) .see{display:none}
+@media(max-width:760px){video::cue{font-size:125%}.see{padding:16px 24px 17px 20px;font-size:1.05em}}
+@media print{.reel{display:none!important}.ctl,video,.end[data-t=eve]{display:none!important}.site>.end[data-t=day]{display:block!important;opacity:1!important}.stage::after{opacity:1!important}.hero .flat{display:none!important}.above{display:none!important}}
 .above figcaption{padding-left:0!important}

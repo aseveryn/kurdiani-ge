@@ -34,4 +34,16 @@ else{
 /* the film rests while nobody sees it */
 new IntersectionObserver(([e])=>{if(done||held||stage.dataset.at!=='film')return;e.isIntersecting?film.play().catch(()=>{}):film.pause()},{threshold:.2}).observe(hero);
 const bar=$('.bar'); let last=scrollY;
-addEventListener('scroll',()=>{if(Math.abs(scrollY-last)>6){bar.classList.toggle('off',scrollY>last&&scrollY>innerHeight*.4);last=scrollY}},{passive:true});
+addEventListener('scroll',()=>{if(Math.abs(scrollY-last)>6){bar.classList.toggle('off',!reel.paused||scrollY>last&&scrollY>innerHeight*.4);last=scrollY}},{passive:true});
+/* the film with sound: nothing is fetched before somebody asks for it. The voice is English, so Russian and Georgian come with subtitles */
+const stand=$('.screen'),see=$('.see'),reel=$('video',stand);
+reel.controls=false; if(innerWidth<760)reel.src='film/ujarma-film-960.mp4';
+const subs=()=>[...reel.textTracks].forEach(t=>t.mode=t.language===lang&&lang!=='en'?'showing':'disabled');
+subs(); $('#lang').addEventListener('change',subs);
+const rest=()=>{reel.controls=false;stand.classList.remove('on')};
+see.addEventListener('click',async()=>{
+  stand.classList.add('on'); reel.controls=true; bar.classList.add('off'); stand.scrollIntoView({block:'center',behavior:still?'auto':'smooth'});
+  try{await reel.play();reel.focus({preventScroll:true})}catch{if(reel.paused)rest()}
+});
+reel.addEventListener('ended',()=>{if(document.fullscreenElement)document.exitFullscreen();if(reel.webkitDisplayingFullscreen)reel.webkitExitFullscreen();reel.load();rest()});                    /* back to the still picture and its button */
+new IntersectionObserver(([e])=>{if(!e.isIntersecting&&document.pictureInPictureElement!==reel&&!document.fullscreenElement)reel.pause()}).observe(stand);
