@@ -37,7 +37,7 @@ const bar=$('.bar'); let last=scrollY;
 addEventListener('scroll',()=>{if(Math.abs(scrollY-last)>6){bar.classList.toggle('off',!reel.paused||scrollY>last&&scrollY>innerHeight*.4);last=scrollY}},{passive:true});
 /* the film with sound: nothing is fetched before somebody asks for it. The voice is English, so Russian and Georgian come with subtitles */
 const stand=$('.screen'),see=$('.see'),reel=$('video',stand);
-reel.controls=false; if(innerWidth<760)reel.src='film/ujarma-film-960.mp4';
+reel.controls=false; if(innerWidth<760)reel.src=reel.getAttribute('src').replace('-1280.','-960.');
 const subs=()=>[...reel.textTracks].forEach(t=>t.mode=t.language===lang&&lang!=='en'?'showing':'disabled');
 subs(); $('#lang').addEventListener('change',subs);
 const rest=()=>{reel.controls=false;stand.classList.remove('on')};
