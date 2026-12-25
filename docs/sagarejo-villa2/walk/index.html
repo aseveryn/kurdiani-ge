@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Горизонт</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#eff0ed">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23222528'/%3E%3Cpath d='M4 9h24v3H4zM7 20h21v3H7z' fill='%23fff'/%3E%3Cpath d='M8 12h15v8H8z' fill='%23b0703f'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500&family=Noto+Sans+Georgian:wght@400;500&display=swap">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+<link rel="modulepreload" href="vendor/three.core.js">
+<link rel="modulepreload" href="vendor/three.module.js">
+<link rel="modulepreload" href="vendor/loaders/GLTFLoader.js">
+<link rel="modulepreload" href="js/main.js">
+<link rel="modulepreload" href="js/drawing.js">
+<link rel="modulepreload" href="js/rooms.js">
+<link rel="modulepreload" href="js/garden.js">
+<link rel="modulepreload" href="js/shutters.js">
+<link rel="modulepreload" href="js/views.js">
+<link rel="modulepreload" href="js/unpack.js">
+<link rel="modulepreload" href="js/lang.js">
+<link rel="modulepreload" href="js/story.js">
+<link rel="modulepreload" href="js/photos.js">
+<link rel="modulepreload" href="vendor/utils/BufferGeometryUtils.js">
+<link rel="modulepreload" href="vendor/utils/SkeletonUtils.js">
+<link rel="modulepreload" href="vendor/lines/LineMaterial.js">
+<link rel="modulepreload" href="vendor/lines/LineSegments2.js">
+<link rel="modulepreload" href="vendor/lines/LineSegmentsGeometry.js">
+<link rel="preload" as="fetch" crossorigin href="assets/house.json">
+<link rel="preload" as="fetch" crossorigin href="assets/garden.json">
+<link rel="preload" as="fetch" crossorigin href="assets/areas.json">
+<link rel="preload" as="fetch" crossorigin href="assets/amounts.json">
+<meta name="robots" content="noindex">
+<script async src='https://www.googletagmanager.com/gtag/js?id=G-PPLBVGZHTR'></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-PPLBVGZHTR');</script>
+<style>
+#back{position:fixed;z-index:4;left:clamp(12px,2.4vw,32px);top:calc(clamp(12px,2vw,24px) + clamp(34px,4.6vw,58px)/2 - 20px);display:grid;place-items:center;width:44px;height:44px;border-radius:22px;background:var(--pill);color:#f4eeea;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);-webkit-tap-highlight-color:transparent;transition:background .2s}
+#back svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6}
+#back:focus-visible{outline:2px solid #e8b7a8;outline-offset:-2px}
+@media(hover:hover){#back:hover{background:#6d1a2d}}
+header{left:calc(clamp(12px,2.4vw,32px) + 56px)}
+</style>
+</head>
+<body class="paper">
+<canvas id="gl" aria-label="3D: Горизонт / Horizon"></canvas>
+<div id="labels" aria-hidden="true"></div>
+<a id="back" href="../" title="Назад к дому" aria-label="Назад к дому"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M14 8H2.5M7 3 2 8l5 5"/></svg></a>
+<header>
+  <h1 id="title">Горизонт</h1>
+  <p id="sub"></p>
+</header>
+<p id="facts"></p>
+<div id="top"><label id="lang"><b>RU</b><select><option value="ru" lang="ru">Русский</option><option value="en" lang="en">English</option><option value="ka" lang="ka">ქართული</option></select></label><button id="about" aria-expanded="false" aria-controls="book">О доме</button></div>
+<aside id="book" aria-labelledby="title2" hidden><div id="bar"><span id="title2"></span><button id="bx">Закрыть</button></div><div id="pages" tabindex="0"></div></aside>
+<p id="hint" role="status"></p>
+<canvas id="mini" width="320" height="320" role="img" aria-label="Mini plan"></canvas>
+<div id="keys" role="group" aria-label="Keyboard" hidden><dl id="keymap"></dl><button id="kbtn" aria-expanded="true" aria-controls="keymap"></button></div>
+<div id="sides" role="group" hidden><i></i><button id="tour"></button></div>
+<footer>
+  <div id="menu">
+    <div id="sheet" role="group" hidden>
+      <button data-draw="plan"></button>
+      <button data-draw="site"></button>
+      <button data-draw="axonometric"></button>
+      <button data-draw="wireframe"></button>
+      <hr>
+      <button data-tog="names" role="switch" aria-checked="true"></button>
+    </div>
+    <button id="toggle" aria-expanded="false" aria-controls="sheet"><b></b><i></i></button>
+  </div>
+  <div id="light"><div id="mood" role="group" hidden><button data-eve="0" aria-pressed="true"></button><button data-eve="1" aria-pressed="false"></button></div><label id="shut" hidden><b></b><select><option value="0"></option><option value="1"></option><option value="2"></option></select></label></div>
+  <nav id="rooms"></nav>
+</footer>
+<dialog id="big"><div class="pan"><img alt=""></div><button class="x" data-x="close"></button><div class="cap"><p></p><span class="when"></span><button data-x="3d"></button><span class="nx"><button data-d="-1"><i></i></button><button data-d="1"><i></i></button></span></div></dialog>
+<script type="module" src="js/main.js"></script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "67a8f54725b9422fa77bb06b6967aba6"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>
