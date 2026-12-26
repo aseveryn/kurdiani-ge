@@ -107,6 +107,7 @@ SLUG_REDIRECTS = {
     "interior-1": "projects/",
     "interior-5": "projects/",
     "interior-2": "projects/",
+    "cafe-project-at-eliava-str-in-tbilisi-georgia": "projects/",
 }
 
 # Georgian is the default language and lives at the site root.
@@ -1198,7 +1199,7 @@ HOME_WORK = [
     ("hotel-tornado-project", "r4", "33vw"),
     ("resort-complex-at-kutaisi-airport", "bleed", "100vw"),
     ("condominium-on-aleksidze-str-tbilisi-georgia", "l5", "41vw"),
-    ("cafe-project-at-eliava-str-in-tbilisi-georgia", "r6", "50vw"),
+    ("restaurant-argo-in-zugdidi", "r6", "50vw"),
     ("allergy-immunology-polyclinic-tbilisi-georgia", "full", "100vw"),
     ("hotel-savaneti-in-ikalto-georgia", "l6", "50vw"),
     ("cgc-office-in-rustavi-georgia", "r6", "50vw"),

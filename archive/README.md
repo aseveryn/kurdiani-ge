@@ -4,8 +4,8 @@ Each folder in `projects/` is complete: photos, videos, cover, ink drawing and
 `project.md` with the texts in Georgian, Russian and English. `build.py` does
 not read this folder and GitHub Pages does not serve it.
 
-On 2026-12-26 the owner cut the portfolio to the 12 strongest projects; these
-17 were taken off that day.
+On 2026-12-26 the owner cut the portfolio to the 11 strongest projects; these
+18 were taken off that day.
 
 ## Bring one back
 
@@ -15,7 +15,9 @@ On 2026-12-26 the owner cut the portfolio to the 12 strongest projects; these
 3. `python3 build.py`, look at it locally, commit `content/`, `archive/`,
    `docs/` and `build.py`, push.
 
-Two things on the home page were tied to retired projects: the text about
+Three things on the home page were tied to retired projects. The café on Eliava
+Street stood in `HOME_WORK` (build.py) as `"r6", "50vw"`; the Argo restaurant has
+its place now. The text about
 foreign clients (`content/home/intro.*.html`) linked to the two villas in
 Krtsanisi, and the long drawing above the services linked to the hotel in
 Bakuriani. The drawing is now its own file, `content/home/elevation.png`.
