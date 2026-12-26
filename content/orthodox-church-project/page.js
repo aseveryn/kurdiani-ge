@@ -79,13 +79,13 @@ const tones=new IntersectionObserver(E=>E.forEach(e=>{if(e.isIntersecting)docume
 new IntersectionObserver(([e])=>{if(e.isIntersecting)document.body.dataset.tone='night'},{rootMargin:'-50% 0px -49% 0px'}).observe(sky);
 const seen=new IntersectionObserver(E=>E.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');seen.unobserve(e.target)}}),{threshold:.3});$$('.dr').forEach(n=>seen.observe(n));
 $('.frame .btn').addEventListener('click',e=>{const f=document.createElement('iframe');f.src=e.target.dataset.src+'?lang='+document.documentElement.lang;f.title=e.target.textContent;e.target.remove();$('.frame').append(f);f.focus()});
-/* the film: nothing is loaded before the click; another language goes on at the same second; it stops when it is scrolled out of sight */
+/* the film: nothing is loaded before the click; another language goes on at the same second; it stops when it is scrolled out of sight. The subtitles are in the picture */
 {const F=$('.cinema'),B=$$('[data-film]',F);let v=null,tongue='';
 B.forEach(b=>b.addEventListener('click',e=>{
   if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();const l=b.dataset.film;if(l===tongue)return void v.play().catch(()=>{});
-  const at=v?v.currentTime:0,big=!navigator.connection?.saveData&&innerWidth*Math.min(2,devicePixelRatio||1)>1400,track=document.createElement('track');
+  const at=v?v.currentTime:0,big=!navigator.connection?.saveData&&innerWidth*Math.min(2,devicePixelRatio||1)>1400;
   if(!v){v=document.createElement('video');v.controls=v.playsInline=true;v.addEventListener('ended',()=>{v.currentTime=0});$('.screen',F).append(v);F.classList.add('on');
     new IntersectionObserver(([x])=>{if(!x.isIntersecting&&!document.fullscreenElement&&document.pictureInPictureElement!==v)v.pause()},{threshold:0}).observe($('.screen',F))}
-  tongue=l;B.forEach(x=>x===b?x.setAttribute('aria-current','true'):x.removeAttribute('aria-current'));Object.assign(track,{kind:'captions',srclang:l,label:{ru:'Русский',en:'English',ka:'ქართული'}[l],src:`${root}film/spiral-${l}.vtt`});
-  v.replaceChildren(track);v.lang=l;v.src=`${root}film/spiral-${l}-${big?1920:1280}.mp4`;if(at>.5&&at<90)v.addEventListener('loadedmetadata',()=>{v.currentTime=at},{once:true});
+  tongue=l;B.forEach(x=>x===b?x.setAttribute('aria-current','true'):x.removeAttribute('aria-current'));
+  v.lang=l;v.src=`${root}film/spiral-${l}-${big?1920:1280}.mp4`;if(at>.5&&at<83)v.addEventListener('loadedmetadata',()=>{v.currentTime=at},{once:true});
   v.play().catch(()=>{});v.focus({preventScroll:true});v.scrollIntoView({behavior:still?'auto':'smooth',block:'center'})}))}
