@@ -41,9 +41,9 @@ ul{list-style:none;padding:0}
 .plan .f,.floor .f{stroke-width:.008;opacity:.45}
 .plan .m,.floor .m{fill:var(--ink);stroke:none}
 .plan .g,.floor .g{stroke-width:.055}
-.plan .p{stroke:#8a8f8c;stroke-width:.03}
+.plan{-webkit-mask-image:radial-gradient(ellipse 34% 38% at 14% 82%,#0000 62%,#000);mask-image:radial-gradient(ellipse 34% 38% at 14% 82%,#0000 62%,#000)}.plan.tall{-webkit-mask-image:linear-gradient(#000 46%,#0000 56%);mask-image:linear-gradient(#000 46%,#0000 56%)}.plan .o{stroke-width:.09}.plan .t{stroke-width:.045}.plan .p{stroke:#8a8f8c;stroke-width:.03}.plan .w{stroke:#8f9a8c;stroke-width:.035}
 .js .plan path{opacity:0;animation:show 1.1s forwards}
-.js .plan .m{animation-delay:.15s}.js .plan .g{animation-delay:.7s}.js .plan .l{animation-delay:1s}.js .plan :is(.t,.p){animation-delay:1.5s}.js .plan .f{animation:faint 1.1s 1.7s forwards}
+.js .plan .o{animation-delay:.15s}.js .plan .t{animation-delay:.6s}.js .plan .l{animation-delay:.9s}.js .plan .p{animation-delay:1.3s}.js .plan .f{animation:faint 1.1s 1.6s forwards}.js .plan .w{animation-delay:1.8s}
 @keyframes show{to{opacity:1}}@keyframes faint{to{opacity:.45}}
 .stage::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(to top right,rgb(24 18 10/.74),rgb(24 18 10/0) 52%);opacity:0;transition:opacity 1.6s}
 .stage:not([data-at=plan])::after{opacity:1}
