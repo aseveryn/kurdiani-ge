@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The cathedral in 3D</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<style>
+@font-face{font-family:Jost;font-weight:100 900;font-display:swap;src:url(../fonts/Jost-variable.woff2) format('woff2')}
+@font-face{font-family:Jost;font-weight:100 900;font-display:swap;src:url(../fonts/Jost-cyrillic-variable.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Noto Sans Georgian';font-weight:100 900;font-display:swap;src:url(../fonts/NotoSansGeorgian-georgian-variable.woff2) format('woff2');unicode-range:U+10A0-10FF,U+1C90-1CBF,U+2D00-2D2F}
+:root{--ink:#f4efe6;--copper:#d98a5b;--pill:rgba(18,19,20,.66)}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;color:var(--ink);font:400 1.0625rem/1.35 Jost,'Noto Sans Georgian',system-ui,sans-serif;-webkit-text-size-adjust:100%}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:0;cursor:grab;background:#000}
+canvas:active{cursor:grabbing}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;line-height:1;padding:14px 20px;border-radius:99px;transition:background .3s,color .3s}
+.light{position:fixed;right:max(16px,env(safe-area-inset-right));top:max(16px,env(safe-area-inset-top));display:flex;padding:4px;border-radius:99px;background:var(--pill);opacity:0;transition:opacity .6s}
+.ready .light{opacity:1}
+.light button[aria-pressed=true]{background:var(--ink);color:#17191b}
+.light .wait{animation:wait 1s ease-in-out infinite alternate}
+@keyframes wait{to{background:rgba(244,239,230,.55)}}
+:focus-visible{outline:2px solid var(--copper);outline-offset:-3px}
+body:not(.keys) canvas:focus-visible{outline:0}
+#hint{position:fixed;left:50%;translate:-50% 0;bottom:max(20px,env(safe-area-inset-bottom));width:max-content;max-width:88vw;padding:12px 20px;border-radius:99px;background:var(--pill);text-align:center;opacity:0;transition:opacity .6s;pointer-events:none}
+#hint.on{opacity:1}
+#load{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:16px;background:#17191b url(start.webp) center/cover;font-size:1.1875rem;transition:opacity .9s,visibility .9s}
+#load p{padding:12px 22px;border-radius:99px;background:var(--pill)}
+#load i{display:block;width:min(56vw,220px);height:2px;background:rgba(244,239,230,.2);overflow:hidden}
+#load.bad i{display:none}
+#bar{display:block;height:100%;background:var(--copper);scale:0 1;transform-origin:left;transition:scale .3s}
+.ready #load{opacity:0;visibility:hidden}
+@media(max-aspect-ratio:1/1){#load{background-image:url(start-tall.webp)}}
+@media(max-width:560px){button{padding:13px 16px;font-size:1rem}.light{right:12px;top:12px}}
+@media(prefers-reduced-motion:reduce){*{transition-duration:.01s!important;animation:none!important}}
+</style>
+</head>
+<body>
+<canvas tabindex="0"></canvas>
+<div class="light" role="group"><button type="button" id="day" aria-pressed="true"></button><button type="button" id="eve" aria-pressed="false"></button></div>
+<p id="hint" role="status"></p>
+<div id="load"><p></p><i><b id="bar"></b></i></div>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+<script type="module" src="main.js"></script>
+</body>
+</html>

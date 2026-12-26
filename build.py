@@ -399,6 +399,12 @@ def load_projects():
             # a tile can open a self-contained page instead of a project page;
             # {lang} in the address passes on the language of our page
             "link": meta.get("link", ""),
+            # its page is made elsewhere and lies ready in content/<slug>/, one
+            # index.<lang>.html per language (see sync_church.py)
+            "own": bool(meta.get("own", "")),
+            # an old project shown anew stands among the new ones: the year to
+            # sort by, while `year` stays the true one
+            "sort": meta.get("sort", ""),
             # frontmatter is line-based, so a literal \n marks a paragraph break
             "descs": {
                 code: (meta.get(key, "") or fallback).replace("\\n", "\n")
@@ -413,7 +419,7 @@ def load_projects():
     # newest work first — a range like "2015–2018" sorts by its completion
     # year, and `order` breaks ties within a year
     def completion(p):
-        years = re.findall(r"\d{4}", str(p["year"]))
+        years = re.findall(r"\d{4}", str(p["sort"] or p["year"]))
         return int(years[-1]) if years else 0
     projects.sort(key=lambda p: (-completion(p), p["order"]))
     return projects
@@ -1182,15 +1188,15 @@ def home_studio(lang):
 # .job in main.css). Chosen for the strength of the building and of the
 # picture, not by date; the projects page lists everything by year.
 HOME_WORK = [
-    ("sagarejo-villa", "full", "100vw"),
-    ("cgc-office-in-rustavi-georgia", "l7", "58vw"),
+    ("orthodox-church-project", "bleed", "100vw"),
+    ("sagarejo-villa", "l7", "58vw"),
     ("hotel-tornado-project", "r4", "33vw"),
     ("resort-complex-at-kutaisi-airport", "bleed", "100vw"),
     ("condominium-on-aleksidze-str-tbilisi-georgia", "l5", "41vw"),
     ("cafe-project-at-eliava-str-in-tbilisi-georgia", "r6", "50vw"),
     ("allergy-immunology-polyclinic-tbilisi-georgia", "full", "100vw"),
     ("hotel-savaneti-in-ikalto-georgia", "l6", "50vw"),
-    ("orthodox-church-project", "r4", "33vw"),
+    ("cgc-office-in-rustavi-georgia", "r6", "50vw"),
 ]
 
 
@@ -1493,9 +1499,20 @@ def main():
         for job in jobs:
             job.result()
 
+    # pages made elsewhere that stand at a project's own three addresses
+    for p in (p for p in projects if p["own"]):
+        src, sdst = os.path.join(CONTENT, p["slug"]), os.path.join(DOCS, p["slug"])
+        if os.path.isdir(sdst):
+            shutil.rmtree(sdst)
+        shutil.copytree(src, sdst, ignore=shutil.ignore_patterns("index.??.html"))
+        for lang_def in LANGS:
+            page = os.path.join(DOCS, *url_for(lang_def["code"], p["slug"]).strip("/").split("/"), "index.html")
+            os.makedirs(os.path.dirname(page), exist_ok=True)
+            shutil.copy2(os.path.join(src, f'index.{lang_def["code"]}.html'), page)
+
     # entries with a link: have a tile but no project page of their own
-    paged = [p for p in projects if not p["link"]]
-    paths = ["", "projects/", "about/"] + [p["slug"] + "/" for p in paged]
+    paged = [p for p in projects if not p["link"] and not p["own"]]
+    paths = ["", "projects/", "about/"] + [p["slug"] + "/" for p in projects if not p["link"]]
     for lang_def in LANGS:
         lang = lang_def["code"]
         render_home(projects, lang)
