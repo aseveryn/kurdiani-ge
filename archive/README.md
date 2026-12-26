@@ -1,0 +1,21 @@
+# Projects taken off the site
+
+Each folder in `projects/` is complete: photos, videos, cover, ink drawing and
+`project.md` with the texts in Georgian, Russian and English. `build.py` does
+not read this folder and GitHub Pages does not serve it.
+
+On 2026-12-26 the owner cut the portfolio to the 12 strongest projects; these
+17 were taken off that day.
+
+## Bring one back
+
+1. `git mv archive/projects/<slug> content/projects/<slug>`
+2. Delete the line with `<slug>` from `SLUG_REDIRECTS` in `build.py`
+   (otherwise the page stays a redirect to the projects page).
+3. `python3 build.py`, look at it locally, commit `content/`, `archive/`,
+   `docs/` and `build.py`, push.
+
+Two things on the home page were tied to retired projects: the text about
+foreign clients (`content/home/intro.*.html`) linked to the two villas in
+Krtsanisi, and the long drawing above the services linked to the hotel in
+Bakuriani. The drawing is now its own file, `content/home/elevation.png`.

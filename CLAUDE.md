@@ -76,6 +76,8 @@ content/
                     # kutaisi-project/; the end of this page leads there. The sync
                     # also writes the card's picture; if that changed, run
                     # `python3 drawings.py resort-complex-at-kutaisi-airport`
+archive/projects/   # projects taken off the site at the owner's wish, complete
+                    # (photos, videos, drawing, texts); not built, not served
 assets/             # css / js / fonts, copied verbatim into the build
 build.py            # static site generator (Python 3 + Pillow), writes docs/
 drawings.py         # photo -> ink drawing (needs numpy + torch), run by hand
@@ -123,9 +125,11 @@ previous design and are no longer loaded.
    sorts by its end); `order` only breaks ties within the same year
    (lower = earlier). `sort: 2026` puts an old project shown anew among
    the new ones, while `year` stays the true one (the cathedral of 1989 stands
-   second at the owner's wish). To retire a project, `git rm` its content dir and
-   docs/img dir and add its slug to `SLUG_REDIRECTS` in build.py so the
-   old URL keeps working.
+   second at the owner's wish). To retire a project, `git mv` its
+   content dir to `archive/projects/`, `git rm` its docs/img dir and add its
+   slug to `SLUG_REDIRECTS` in build.py so the old URL keeps working. Look
+   for its slug in build.py and content/ first: texts may link to it.
+   Bringing one back: `archive/README.md`.
 3. Pick the lead image, the one the whole site shows for the project. It is
    image 01 unless `lead: 05` says otherwise; `focus: 50% 30%` moves the
    crop. Choose a clear view of the building without people or date stamps:

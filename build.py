@@ -78,9 +78,10 @@ KUTAISI_PATHS = {"ka": "/kutaisi-project/ge/", "ru": "/kutaisi-project/ru/",
                  "en": "/kutaisi-project/"}
 
 # Retired URLs stay live as meta-refresh stubs, one per language: slug typos
-# point at the renamed project, dropped projects point at the projects index.
+# point at the renamed project, dropped projects point at the projects index
+# (their files are in archive/projects/, see the README there).
 SLUG_REDIRECTS = {
-    "two-vllas-in-krtsanisi-tbilisi-georgia": "two-villas-in-krtsanisi-tbilisi-georgia/",
+    "two-vllas-in-krtsanisi-tbilisi-georgia": "projects/",
     "orthodox-curch-project": "orthodox-church-project/",
     "interrior": "projects/",
     "interior-6": "projects/",
@@ -90,6 +91,22 @@ SLUG_REDIRECTS = {
     "interior-3": "projects/",
     "interior-4": "projects/",
     "center-of-allergy-immunology-tbilisi-georgia": "projects/",
+    "cgc-office-renovation": "projects/",
+    "condominium-project": "projects/",
+    "hotel-wave-project": "projects/",
+    "hotel-project-in-bakuriani": "projects/",
+    "iraki-embassy-tbilisi-project": "projects/",
+    "condominium": "projects/",
+    "condominium-1": "projects/",
+    "two-villas-in-krtsanisi-tbilisi-georgia": "projects/",
+    "hotel-project": "projects/",
+    "old-house-reconstruction": "projects/",
+    "villa-in-tabakhmela-georgia": "projects/",
+    "villa-at-lisi-lake-tbilisi": "projects/",
+    "old-hotel-renovation-project": "projects/",
+    "interior-1": "projects/",
+    "interior-5": "projects/",
+    "interior-2": "projects/",
 }
 
 # Georgian is the default language and lives at the site root.
@@ -103,6 +120,7 @@ DEFAULT_LANG = "ka"
 STRINGS = {
     "en": {
         "scene_alt": "Ujarma, a resort in Kakheti, designed by Kurdiani Architects",
+        "elevation_alt": "Hotel Project in Bakuriani",
         "hero_title": "From the first sketch to the finished building",
         "hero_line": "Paata and Keti Kurdiani, architects in Tbilisi. Houses, hotels, interiors and construction.",
         "studio_title": "An architecture studio in Tbilisi",
@@ -167,6 +185,7 @@ STRINGS = {
     },
     "ka": {
         "scene_alt": "უჯარმა, კურორტი კახეთში, ქურდიანი არქიტექტორები",
+        "elevation_alt": "სასტუმროს პროექტი, ბაკურიანი",
         "hero_title": "პირველი ესკიზიდან დასრულებულ შენობამდე",
         "hero_line": "პაატა და ქეთი ქურდიანი, არქიტექტორები თბილისში. სახლები, სასტუმროები, ინტერიერები და მშენებლობა.",
         "studio_title": "არქიტექტურული სტუდია თბილისში",
@@ -231,6 +250,7 @@ STRINGS = {
     },
     "ru": {
         "scene_alt": "Уджарма, курорт в Кахетии, Kurdiani Architects",
+        "elevation_alt": "Проект гостиницы, Бакуриани",
         "hero_title": "От первого эскиза до готового здания",
         "hero_line": "Паата и Кети Курдиани, архитекторы в Тбилиси. Дома, гостиницы, интерьеры и строительство.",
         "studio_title": "Архитектурное бюро в Тбилиси",
@@ -1220,14 +1240,11 @@ def offer(lang, elevation=True):
         return ""
     top = ""
     if elevation:
-        slug = "hotel-project-in-bakuriani"
-        imgdir = os.path.join(CONTENT, "projects", slug, "images")
-        entries, ar = build_image(slug, imgdir, "05.png")
-        name = next(p["titles"] for p in load_projects() if p["slug"] == slug)
+        entries, ar = build_image("home", os.path.join(CONTENT, "home"), "elevation.png")
         img = picture(entries, entries[1][1], "(max-width: 860px) 190vw, 100vw",
-                      f'alt="{html.escape(name.get(lang) or name["en"])}" width="1920" height="{round(1920 / ar)}" '
+                      f'alt="{html.escape(t(lang, "elevation_alt"))}" width="1920" height="{round(1920 / ar)}" '
                       f'loading="lazy" decoding="async"')
-        top = f'<a class="elevation" style="display:block" href="{url_for(lang, slug + "/")}">{img}</a>'
+        top = f'<div class="elevation">{img}</div>'
     return f"""
     <section class="wrap offer">
       {top}
