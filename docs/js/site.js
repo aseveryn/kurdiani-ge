@@ -281,7 +281,8 @@
     try { quick = !!sessionStorage.getItem('seen'); sessionStorage.setItem('seen', '1'); } catch (e) {}
 
     function travel() { return Math.max(1, sc.offsetHeight - innerHeight); }
-    function say(d) { sc.style.setProperty('--dusk', ramp(d, .30, .58).toFixed(3)); }
+    var emblem = $('.logo');
+    function say(d) { [sc, emblem].forEach(function (el) { el.style.setProperty('--dusk', ramp(d, .30, .58).toFixed(3)); }); }
     function mark(s) {
       if (s === state) return; state = s;
       press1(bar, $('[data-time=' + s + ']', bar));
@@ -372,6 +373,7 @@
       }
       S.dusk += (G.dusk - S.dusk) * (1 - Math.exp(-dt * 9)); if (Math.abs(G.dusk - S.dusk) < .002) S.dusk = G.dusk;
       var night = tex.D ? S.dusk : 0; say(night * S.build);
+      if (B !== S.build || dirty) emblem.style.setProperty('--built', ramp(S.build, .25, .85).toFixed(3));
       if (dirty || L !== S.line || B !== S.build || N !== S.dusk) { press.draw(tex, box, fit, S.line, S.build, night); dirty = false; }
       else if (S.dusk === G.dusk && (!tex.P || (stage === 'go' && S.build === G.build))) return false;
     }

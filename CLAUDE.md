@@ -130,6 +130,11 @@ Reasoning is in the comments of `assets/css/main.css` and `assets/js/site.js`.
   Kutaisi link and focus. The footer is night `#1c0d13`, with Ujarma drawn
   in the dark and only its lamps lit. Colour otherwise comes from the
   buildings, so do not add accent colours.
+- The logo is drawn in `logo.py` (inline SVG + browser-tab and phone icons;
+  run it after a change of shape). Its raised arm is an outline: half drawn,
+  half built. On the home page it follows the opening through `--built` and
+  `--dusk`, and the arm lights up in the evening in `--lamp`. That yellow is
+  only ever a light that is on.
 - The effect is one WebGL2 shader (`Press` in site.js), no libraries. Its
   state is (line, build, dusk). One context draws all project plates and
   copies them to 2D canvases; the opening has its own. A plate's `data-rise`

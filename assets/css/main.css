@@ -34,6 +34,7 @@
   --night: #1c0d13;
   --bone: #eee4dc;                   /* 14.6:1 on night */
   --bone-soft: #bfb0a8;              /* 8.9:1 on night */
+  --lamp: #f0c674;                   /* only ever a light that is on */
   --wine: #6d1a2d;
   --pill: rgba(36, 24, 28, .93);
   --on: #f6f0ea;
@@ -108,8 +109,22 @@ main:focus { outline: none; }
 @media (hover: hover) { .pill > a:not([aria-current=page]):hover, .pill > button:not([aria-pressed=true]):hover { background: rgba(255, 255, 255, .13); } }
 
 /* ---------- top of the page ---------- */
-:root:has(.scene[data-time=evening]) .logo { color: var(--bone); }
-.logo { position: absolute; z-index: 15; left: var(--gut); top: 20px; height: 54px; display: flex; align-items: center; font-size: clamp(20px, 1.6vw, 25px); letter-spacing: -.015em; }
+/* the mark is drawn in logo.py. --built and --dusk come from the opening on the
+   home page (site.js); everywhere else it is day */
+.logo { --built: 1; --dusk: 0; position: absolute; z-index: 15; left: var(--gut); top: 20px; height: 54px; display: grid; grid-template: auto auto / auto auto; column-gap: .55em; align-content: center; align-items: center; font-size: clamp(20px, 1.4vw, 24px); line-height: 1.15; letter-spacing: -.012em; color: color-mix(in oklab, var(--bone) calc(var(--dusk) * 100%), var(--ink)); }
+.logo span:first-of-type { align-self: end; }
+.logo span:last-of-type { align-self: start; }
+.mark { grid-row: 1 / 3; height: 1.85em; width: auto; fill: currentColor; }
+.mark-built { opacity: var(--built); }
+.mark-light { fill: var(--lamp); opacity: var(--dusk); transition: opacity .25s; }
+@media (hover: hover) { .logo:hover .mark-light { opacity: 1; } }
+:root:has(.scene[data-time=drawing]) .logo { --built: 0; }
+:root:has(.scene[data-time=evening]) .logo { --dusk: 1; }
+/* it stays for the whole opening, so that its light can go on, and leaves with it:
+   the way the scene travels, plus the logo itself */
+.draws header:has(+ main > .scene) { --logo-end: 74px; position: absolute; inset: 0 0 auto; height: calc(210vh - max(100vh, 480px) + var(--logo-end)); height: calc(210svh - max(100svh, 480px) + var(--logo-end)); pointer-events: none; }
+.draws header:has(+ main > .scene) > * { pointer-events: auto; }
+.draws header:has(+ main > .scene) .logo { position: sticky; margin-left: var(--gut); width: max-content; }
 .site-nav { position: fixed; z-index: 30; right: var(--gut); top: 20px; }
 .site-nav .icon { padding: 0 11px; }
 .site-nav .icon b, .site-nav .icon span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -377,6 +392,7 @@ main:focus { outline: none; }
   .site-nav .icon { padding: 0 9px; }
   .site-nav > .menu-open { padding: 0 12px 0 10px; }
   .site-nav, .logo { top: 14px; }
+  .draws header:has(+ main > .scene) { --logo-end: 68px; }
 }
 @media (max-width: 480px) {
   .site-footer .pill > a, .menu-call > a { padding: 0 11px; font-size: 15px; gap: 6px; }
@@ -388,7 +404,6 @@ main:focus { outline: none; }
   .stats { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1.2fr) minmax(0, .82fr); }
   .stat-label { font-size: 12px; }
   .site-nav .icon:nth-of-type(5) { display: none; }   /* WhatsApp waits in the menu */
-  .logo { font-size: 18px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

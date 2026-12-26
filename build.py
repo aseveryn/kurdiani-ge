@@ -40,6 +40,8 @@ from concurrent.futures import ThreadPoolExecutor
 
 from PIL import Image, ImageOps
 
+import logo
+
 ROOT = os.path.dirname(os.path.abspath(__file__))
 CONTENT = os.path.join(ROOT, "content")
 ASSETS = os.path.join(ROOT, "assets")
@@ -818,7 +820,7 @@ def header_nav(lang, active, path=""):
     return f"""
   <a class="skip-link" href="#main">{html.escape(t(lang, "skip_to_content"))}</a>
   <header>
-    <a class="logo" href="{url_for(lang)}">{SITE_NAME}</a>
+    <a class="logo" href="{url_for(lang)}">{logo.svg()}<span>{SITE_NAME.replace(" ", "</span> <span>")}</span></a>
     <nav class="site-nav pill" aria-label="{html.escape(t(lang, "menu_primary"))}">
       {pages("wide")}<i class="wide"></i>{contact_links(lang, "icon")}<i class="wide"></i>{lang_links(lang, path, "lang wide")}
       <button class="menu-open" type="button" aria-expanded="false" aria-controls="menu">{html.escape(t(lang, "menu"))}</button>
