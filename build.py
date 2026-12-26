@@ -121,8 +121,10 @@ DEFAULT_LANG = "ka"
 # Languages nobody is offered (owner's wish, 2026-12-26): no link in the menu, no
 # line in the language lists. Their pages stay at their addresses, in the sitemap
 # and in hreflang. The Kutaisi land page is for investors and keeps every
-# language. To bring Russian back everywhere: HIDDEN_LANGS = set()
+# language; so do the projects in EVERY_LANG (the cathedral has a Russian film).
+# To bring Russian back everywhere: HIDDEN_LANGS = set()
 HIDDEN_LANGS = {"ru"}
+EVERY_LANG = {"orthodox-church-project"}
 
 # Who sees what on arrival (owner's wish, 2026-12-26): visitors in Georgia get
 # Georgian, everybody else gets this. See language_entry
@@ -1599,7 +1601,9 @@ def main():
             page = os.path.join(DOCS, *url_for(lang_def["code"], p["slug"]).strip("/").split("/"), "index.html")
             os.makedirs(os.path.dirname(page), exist_ok=True)
             shutil.copy2(os.path.join(src, f'index.{lang_def["code"]}.html'), page)
-            languages(page, to={c: url_for(c, p["slug"] + "/") for c in offered}
+            every = p["slug"] in EVERY_LANG
+            languages(page, hide=not every,
+                      to={l["code"]: url_for(l["code"], p["slug"] + "/") for l in LANGS if every or l["code"] in offered}
                       if lang_def["code"] == DEFAULT_LANG else None)
 
     # entries with a link: have a tile but no project page of their own

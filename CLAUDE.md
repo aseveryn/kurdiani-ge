@@ -94,8 +94,9 @@ build.py plus the matching `content/**/*.<lang>.html` files.
 **Russian is hidden since 2026-12-26 at the owner's wish** (`HIDDEN_LANGS` in
 build.py): no RU in the menu or in the language lists, and no page turns to
 Russian by itself. The Russian pages are still built, keep their addresses and
-stay in the sitemap. Only the Kutaisi land page, for investors, offers all
-three. The lists of the pages made elsewhere are rewritten by `languages()`
+stay in the sitemap. Only the Kutaisi land page, for investors, and the
+cathedral "Spiral", which has a Russian film (`EVERY_LANG`), offer all three.
+The lists of the pages made elsewhere are rewritten by `languages()`
 during the build, so their sources need no change. To bring Russian back:
 `HIDDEN_LANGS = set()`, then rebuild.
 
