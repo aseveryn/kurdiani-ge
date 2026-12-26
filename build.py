@@ -143,8 +143,6 @@ STRINGS = {
         "call": "Call",
         "about_title": "Paata and Keti Kurdiani",
         "kutaisi_btn": "Kutaisi Project",
-        "kutaisi_land_cta": "This site is offered for sale — 36,318 m² under a single non-agricultural title, 900 m from the terminal. See the land, the terms and the registry analysis.",
-        "kutaisi_land_link": "Kutaisi airport land — details and terms",
         "site_title": "paata kurdiani",
         "not_found": "Page not found",
         "back_to_work": "Back to work",
@@ -209,8 +207,6 @@ STRINGS = {
         "call": "დარეკვა",
         "about_title": "პაატა და ქეთი ქურდიანი",
         "kutaisi_btn": "ქუთაისის პროექტი",
-        "kutaisi_land_cta": "ნაკვეთი იყიდება — 36 318 მ² ერთიანი არასასოფლო-სამეურნეო საკუთრებით, ტერმინალიდან 900 მეტრში. იხილეთ მიწა, პირობები და რეესტრის ანალიზი.",
-        "kutaisi_land_link": "ქუთაისის აეროპორტის მიწა — დეტალები და პირობები",
         "site_title": "პაატა ქურდიანი",
         "not_found": "გვერდი ვერ მოიძებნა",
         "back_to_work": "პროექტებზე დაბრუნება",
@@ -275,8 +271,6 @@ STRINGS = {
         "call": "Позвонить",
         "about_title": "Паата и Кети Курдиани",
         "kutaisi_btn": "Проект в Кутаиси",
-        "kutaisi_land_cta": "Участок продаётся — 36 318 м² в едином несельскохозяйственном титуле, в 900 м от терминала. Смотрите участок, условия и анализ реестра.",
-        "kutaisi_land_link": "Земля у аэропорта Кутаиси — детали и условия",
         "site_title": "Паата Курдиани",
         "not_found": "Страница не найдена",
         "back_to_work": "К проектам",
@@ -990,16 +984,6 @@ def render_project_page(p, lang, nxt):
             for para in body_text.split("\n") if para.strip()
         )
         desc_html = paras
-
-    # The land itself is for sale; the sale page is a separate site at
-    # /kutaisi-project/. A contextual link (not just the nav button) tells
-    # search engines which page answers a commercial query, and passes the
-    # portfolio page's authority to it.
-    if slug == "resort-complex-at-kutaisi-airport":
-        desc_html += (
-            f'<p class="also">{html.escape(t(lang, "kutaisi_land_cta"))} '
-            f'<a href="{KUTAISI_PATHS[lang]}">{html.escape(t(lang, "kutaisi_land_link"))}</a>.</p>'
-        )
 
     og_image = f"{DOMAIN}/img/{slug}/cover-1280.jpg" if p["cover"] else None
     path = f"{slug}/"

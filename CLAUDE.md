@@ -68,6 +68,14 @@ content/
                     # paths. The card's picture and drawing come from
                     # church/page/card.py there: drawings.py alone loses the
                     # cross, and the cross must be exact
+  resort-complex-at-kutaisi-airport/  # the Kutaisi resort as architecture: opening, plan,
+                    # flights and day/evening photos, copied from
+                    # ~/projects/sagarejo-house/kutaisi-land/project with
+                    # `python3 sync_resort.py`, then rebuild (`own: yes`, like the
+                    # cathedral). The land as an investment stays in
+                    # kutaisi-project/; the end of this page leads there. The sync
+                    # also writes the card's picture; if that changed, run
+                    # `python3 drawings.py resort-complex-at-kutaisi-airport`
 assets/             # css / js / fonts, copied verbatim into the build
 build.py            # static site generator (Python 3 + Pillow), writes docs/
 drawings.py         # photo -> ink drawing (needs numpy + torch), run by hand
