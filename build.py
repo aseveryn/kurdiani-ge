@@ -1007,6 +1007,8 @@ def render_project_page(p, lang, nxt):
         desc_html = paras
 
     og_image = f"{DOMAIN}/img/{slug}/cover-1280.jpg" if p["cover"] else None
+    if p["cover"]:          # only this link uses it, so it has to be made here
+        derivative(p["cover"], os.path.join(DOCS, "img", slug, "cover-1280.jpg"), 1280)
     path = f"{slug}/"
     # a written description makes a far better search snippet than the
     # generic template, so prefer it when there is one

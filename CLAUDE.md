@@ -80,6 +80,7 @@ archive/projects/   # projects taken off the site at the owner's wish, complete
                     # (photos, videos, drawing, texts); not built, not served
 assets/             # css / js / fonts, copied verbatim into the build
 build.py            # static site generator (Python 3 + Pillow), writes docs/
+archive/photos/     # earlier pictures of projects that are still on the site
 drawings.py         # photo -> ink drawing (needs numpy + torch), run by hand
 docs/               # GENERATED output, served by GitHub Pages — do not edit by hand
 ```

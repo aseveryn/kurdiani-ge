@@ -21,3 +21,12 @@ its place now. The text about
 foreign clients (`content/home/intro.*.html`) linked to the two villas in
 Krtsanisi, and the long drawing above the services linked to the hotel in
 Bakuriani. The drawing is now its own file, `content/home/elevation.png`.
+
+## photos/
+
+`photos/<slug>/` holds the earlier pictures of projects that are still on the site
+(2026-12-26: Savaneti, Aleksidze with its drone clip, the Yezidi centre, the
+polyclinic, the old cover of the Sagarejo house). The pictures shown now were made
+from them in `~/projects/sagarejo-house/kurdiani-photos/`. To go back: copy them to
+`content/projects/<slug>/images/`, set `lead:` and `cover.jpg`, run `drawings.py <slug>`
+and `build.py`.
