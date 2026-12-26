@@ -164,6 +164,7 @@ footer :focus-visible{outline-color:var(--bone)}
  .facts{grid-template-columns:1fr 1fr}
  .prev,.next{top:auto;bottom:calc(84px + env(safe-area-inset-bottom))}
 }
+@media(min-aspect-ratio:1/1){.stage h1:where(:not(:lang(ka))){font-size:clamp(3rem,1.4rem + 4.7vw,6.6rem)}}
 @media(max-height:480px) and (min-aspect-ratio:1/1){.head p{display:none}.stage h1{font-size:2.7rem}.stage .head{bottom:92px;width:60vw}.go{left:var(--edge);translate:0}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01s!important;animation-delay:0s!important;transition-duration:.01s!important}}
 @media print{.bar,.sw,.ctl,.go,.walk,.view,.plan,video,.end[data-t=eve]{display:none!important}.stage{height:auto;aspect-ratio:16/9}.end[data-t=day]{opacity:1!important}.stage::after{opacity:1!important}.head{color:#f6f0ea!important}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}.ch,.storey{break-inside:avoid;padding-bottom:12mm}}
