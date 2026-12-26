@@ -95,9 +95,18 @@ build.py plus the matching `content/**/*.<lang>.html` files.
 build.py): no RU in the menu or in the language lists, and no page turns to
 Russian by itself. The Russian pages are still built, keep their addresses and
 stay in the sitemap. Only the Kutaisi land page, for investors, offers all
-three. The lists of the pages made elsewhere are rewritten by `language_list`
+three. The lists of the pages made elsewhere are rewritten by `languages()`
 during the build, so their sources need no change. To bring Russian back:
 `HIDDEN_LANGS = set()`, then rebuild.
+
+**On arrival** visitors in Georgia get Georgian, everybody else English
+(`language_entry` in build.py, a small script in every `<head>`). GitHub Pages
+does not tell the country, so the time zone of the device decides, or a browser
+set to Georgian; a language chosen in a menu is remembered (`lang` in the
+browser's storage) and goes first. Addresses that name a language (`/en/`,
+`?lang=`) and steps from page to page are never changed. Search engines are
+left alone on purpose: Google comes from America and would lose the Georgian
+pages. `x-default` is English for the same reason.
 
 Anything untranslated **falls back to English** — a project with no
 `title_ka` shows its English title rather than breaking the build. UI

@@ -124,6 +124,10 @@ DEFAULT_LANG = "ka"
 # language. To bring Russian back everywhere: HIDDEN_LANGS = set()
 HIDDEN_LANGS = {"ru"}
 
+# Who sees what on arrival (owner's wish, 2026-12-26): visitors in Georgia get
+# Georgian, everybody else gets this. See language_entry
+OTHERS_LANG = "en"
+
 STRINGS = {
     "en": {
         "scene_alt": "Ujarma, a resort in Kakheti, designed by Kurdiani Architects",
@@ -674,6 +678,34 @@ def url_for(lang, path=""):
     return f"{prefix}/{path}"
 
 
+def language_entry(to=None, kept=""):
+    """Script for <head>: the language a visitor arrives in.
+
+    GitHub Pages does not tell the country, so the clock of the device decides
+    (time zone Asia/Tbilisi), or a browser set to Georgian. What was chosen in a
+    menu or a list is remembered and goes first. It acts only on arrival at an
+    address that names no language: never on /en/ or ?lang=, never on the way
+    from one page of the site to another. Search engines are left alone, because
+    Google comes from America and would lose the Georgian pages.
+    to: language -> address, for a page with an address per language.
+    kept: the storage name such a choice has on a page with one address for all."""
+    return ("<script>(()=>{const A=%s,K=%s,L=location,T=f=>{try{return f()}catch{}},"
+            "keep=v=>T(()=>localStorage.setItem('lang',v));"
+            "addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[hreflang]');if(a)keep(a.hreflang)},true);"
+            "addEventListener('change',e=>{if(e.target.id==='lang')keep(e.target.value)},true);"
+            # Analytics should still learn where a visitor came from before being sent on
+            "const r=T(()=>sessionStorage.getItem('came-from'));if(r){T(()=>sessionStorage.removeItem('came-from'));"
+            "window.dataLayer=window.dataLayer||[];(function(){dataLayer.push(arguments)})('set',{page_referrer:r})}"
+            "if(!A||new URLSearchParams(L.search).has('lang')||!K&&document.referrer.startsWith(L.origin+'/')"
+            "||/(google|bing|yandex|apple|duckduck|baidu|petal|ahrefs|semrush)(bot|spider)|Google-InspectionTool|Lighthouse|crawler/i.test(navigator.userAgent))return;"
+            "let l=T(()=>localStorage.getItem('lang'));"
+            "if(!A[l])l=T(()=>Intl.DateTimeFormat().resolvedOptions().timeZone)==='Asia/Tbilisi'||/^ka\\b/i.test(navigator.language)?'ka':%s;"
+            "if(K){try{localStorage.setItem(K,l)}catch{const u=new URL(L);u.searchParams.set('lang',l);history.replaceState(null,'',u)}}"
+            "else if(A[l]!==L.pathname){document.documentElement.style.visibility='hidden';window['ga-disable-%s']=true;"
+            "T(()=>sessionStorage.setItem('came-from',document.referrer));L.replace(A[l]+L.search+L.hash)}"
+            "})()</script>") % (json.dumps(to), json.dumps(kept), json.dumps(OTHERS_LANG), GA_MEASUREMENT_ID)
+
+
 def head(lang, title, path, og_image=None, description=None, og_type="website",
          jsonld=None, alternates=True, preload=""):
     """path is the page path without language prefix ('' = home)."""
@@ -691,7 +723,9 @@ def head(lang, title, path, og_image=None, description=None, og_type="website",
             for l in LANGS
         )
         alts += (f'\n  <link rel="alternate" hreflang="x-default" '
-                 f'href="{DOMAIN}{url_for(DEFAULT_LANG, path)}">')
+                 f'href="{DOMAIN}{url_for(OTHERS_LANG, path)}">')
+    entry = language_entry({l["code"]: url_for(l["code"], path) for l in LANGS if l["code"] not in HIDDEN_LANGS}
+                           if alternates and lang == DEFAULT_LANG else None)
 
     other_locales = "\n".join(
         f'  <meta property="og:locale:alternate" content="{t(l["code"], "locale")}">'
@@ -714,6 +748,7 @@ def head(lang, title, path, og_image=None, description=None, og_type="website",
 <html lang="{lang}">
 <head>
   <meta charset="utf-8">
+  {entry}
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{html.escape(title)}</title>
   <meta name="description" content="{html.escape(desc)}">
@@ -831,12 +866,11 @@ def lang_links(lang, path, cls=""):
     )
 
 
-def language_list(file, hide=True, kept=""):
-    """The <select> of a page made elsewhere: the order of LANGS, the page's own
-    language chosen, HIDDEN_LANGS left out. An address that asks for a hidden
-    language still opens in it, so the list has to be able to name it.
-    kept: where a page with one address for all languages remembers the choice;
-    such a page must not turn to a hidden language by itself."""
+def languages(file, hide=True, to=None, kept=""):
+    """Languages of a page made elsewhere. Its <select>: the order of LANGS, the
+    page's own language chosen, HIDDEN_LANGS left out. An address that asks for a
+    hidden language still opens in it, so the list has to be able to name it.
+    And the language on arrival: see language_entry for to and kept."""
     with open(file, encoding="utf-8", newline="") as f:
         text = f.read()
     own = re.search(r'<html[^>]*\blang="?(\w+)', text)[1]
@@ -856,12 +890,16 @@ def language_list(file, hide=True, kept=""):
         rest = json.dumps({c: names[c] for c in sorted(hidden) if c != own}, ensure_ascii=False)
         script = ("<script>(()=>{const H=%s,u=new URL(location),s=document.getElementById('lang');let l=u.searchParams.get('lang');"
                   "if(H[l]){const o=new Option(H[l],l);o.hidden=true;s.add(o)}" % rest)
-        if kept:
-            script += ("else if(!l){try{l=localStorage.getItem('%s')}catch{}if(H[(l||navigator.language||'').slice(0,2)])"
-                       "{u.searchParams.set('lang','en');history.replaceState(null,'',u)}}" % kept)
         script += "})()</script>"
     with open(file, "w", encoding="utf-8", newline="") as f:
-        f.write(text.replace(start + body + end, start + options + end + script))
+        text = text.replace(start + body + end, start + options + end + script)
+        text, n = re.subn(r'<meta charset="utf-8">', lambda m: m[0] + language_entry(to, kept), text, count=1)
+        if not n:
+            sys.exit(f"{file}: no place for the language script")
+        others = re.search(rf'<link rel="alternate" hreflang="{OTHERS_LANG}" href="([^"]*)">', text)
+        if others:
+            text = re.sub(r'(<link rel="alternate" hreflang="x-default" href=")[^"]*', lambda m: m[1] + others[1], text)
+        f.write(text)
 
 
 CLOSE_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg>'
@@ -1475,6 +1513,7 @@ def render_redirect(path, target="/"):
 <html lang="{DEFAULT_LANG}">
 <head>
   <meta charset="utf-8">
+  <meta name="referrer" content="no-referrer">
   <meta http-equiv="refresh" content="0; url={target}">
   <link rel="canonical" href="{DOMAIN}{target}">
   <meta name="robots" content="noindex">
@@ -1519,8 +1558,9 @@ def main():
     if os.path.isdir(kdst):
         shutil.rmtree(kdst)
     shutil.copytree(os.path.join(CONTENT, "kutaisi-project"), kdst)
-    for part in KUTAISI_PATHS.values():
-        language_list(os.path.join(DOCS, *part.strip("/").split("/"), "index.html"), hide=False)
+    for lang, part in KUTAISI_PATHS.items():      # the plain address is the English one
+        languages(os.path.join(DOCS, *part.strip("/").split("/"), "index.html"), hide=False,
+                  to=KUTAISI_PATHS if lang == "en" else None)
 
     # self-contained presentations, served as they are but for the list of
     # languages. The Sagarejo villa and the
@@ -1531,8 +1571,9 @@ def main():
         if os.path.isdir(sdst):
             shutil.rmtree(sdst)
         shutil.copytree(os.path.join(CONTENT, name), sdst)
+    offered = [l["code"] for l in LANGS if l["code"] not in HIDDEN_LANGS]
     for page, kept in (("sagarejo-villa", "villa-lang"), ("ujarma", "ujarma-lang"), ("ujarma/walk", "ujarma-lang")):
-        language_list(os.path.join(DOCS, *page.split("/"), "index.html"), kept=kept)
+        languages(os.path.join(DOCS, *page.split("/"), "index.html"), to={c: 1 for c in offered}, kept=kept)
 
     projects = load_projects()
     if not projects:
@@ -1558,7 +1599,8 @@ def main():
             page = os.path.join(DOCS, *url_for(lang_def["code"], p["slug"]).strip("/").split("/"), "index.html")
             os.makedirs(os.path.dirname(page), exist_ok=True)
             shutil.copy2(os.path.join(src, f'index.{lang_def["code"]}.html'), page)
-            language_list(page)
+            languages(page, to={c: url_for(c, p["slug"] + "/") for c in offered}
+                      if lang_def["code"] == DEFAULT_LANG else None)
 
     # entries with a link: have a tile but no project page of their own
     paged = [p for p in projects if not p["link"] and not p["own"]]
@@ -1599,7 +1641,7 @@ def main():
                 )
             sitemap.append(
                 f'    <xhtml:link rel="alternate" hreflang="x-default"'
-                f' href="{DOMAIN}{url_for(DEFAULT_LANG, path)}"/>'
+                f' href="{DOMAIN}{url_for(OTHERS_LANG, path)}"/>'
             )
             sitemap.append(f"    <priority>{'1.0' if path == '' else '0.8'}</priority>")
             sitemap.append("  </url>")
@@ -1616,7 +1658,7 @@ def main():
             )
         sitemap.append(
             f'    <xhtml:link rel="alternate" hreflang="x-default"'
-            f' href="{DOMAIN}{KUTAISI_PATHS[DEFAULT_LANG]}"/>'
+            f' href="{DOMAIN}{KUTAISI_PATHS[OTHERS_LANG]}"/>'
         )
         sitemap.append("    <priority>0.9</priority>")
         sitemap.append("  </url>")
