@@ -6,7 +6,8 @@ category: hotel
 desc_ru: Выполнен для набережной Кобулети.
 desc_ka: შესრულდა ქობულეთის სანაპიროსთვის.
 desc: Designed for the Kobuleti seafront.
+lead: 01
+focus: 50% 8%
 year: 2006
 order: 5
-layout: video:1 grid:1-9
 ---

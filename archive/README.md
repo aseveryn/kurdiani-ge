@@ -25,8 +25,9 @@ Bakuriani. The drawing is now its own file, `content/home/elevation.png`.
 ## photos/
 
 `photos/<slug>/` holds the earlier pictures of projects that are still on the site
-(2026-12-26: Savaneti, Aleksidze with its drone clip, the Yezidi centre, the
-polyclinic, the old cover of the Sagarejo house). The pictures shown now were made
+(2026-12-26: Savaneti, Aleksidze, the Yezidi centre, the polyclinic, Argo, CGC and
+Tornado, the clips of Aleksidze, CGC and Tornado, the old cover of the Sagarejo
+house). The pictures shown now were made
 from them in `~/projects/sagarejo-house/kurdiani-photos/`. To go back: copy them to
 `content/projects/<slug>/images/`, set `lead:` and `cover.jpg`, run `drawings.py <slug>`
 and `build.py`.

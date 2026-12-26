@@ -7,6 +7,7 @@ desc_ru: Здание срезано с учётом норматива макс
 desc_ka: შენობა წაკვეთილია „ქუჩის მაქსიმალური სიმაღლის ნორმატივის“ გათვალისწინებით. მთავარ ფასადზე ყველა ბინა შეტრიალებულია სამხრეთისკენ და მთაწმინდის ხედისკენ. ტონირებული მინის ეკრანები გამოყენებულია დასავლეთის მზის მოსაცილებლად; ქვედა 4 სართულს მეზობელი სახლის ჩრდილი ეცემა, ამიტომ მათ ტონირებული მინის ეკრანები არ აქვთ.
 desc: The building steps back in line with the street’s maximum-height regulation. On the main facade every apartment is turned towards the south and the view of Mtatsminda. Tinted-glass screens shield the apartments from the western sun; the lower four floors sit in the shadow of the neighbouring house, so they carry no screens.
 lead: 01
+focus: 50% 14%
 year: 2015–2018
 order: 6
 ---
