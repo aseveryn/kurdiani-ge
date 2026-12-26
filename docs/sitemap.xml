@@ -3,312 +3,312 @@
   <url>
     <loc>https://kurdiani.ge/</loc>
     <xhtml:link rel="alternate" hreflang="ka" href="https://kurdiani.ge/"/>
-    <xhtml:link rel="alternate" hreflang="ru" href="https://kurdiani.ge/ru/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://kurdiani.ge/en/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://kurdiani.ge/"/>
-    <priority>1.0</priority>
-  </url>
-  <url>
-    <loc>https://kurdiani.ge/ru/</loc>
-    <xhtml:link rel="alternate" hreflang="ka" href="https://kurdiani.ge/"/>
     <xhtml:link rel="alternate" hreflang="ru" href="https://kurdiani.ge/ru/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://kurdiani.ge/en/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kurdiani.ge/"/>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>https://kurdiani.ge/en/</loc>
     <xhtml:link rel="alternate" hreflang="ka" href="https://kurdiani.ge/"/>
-    <xhtml:link rel="alternate" hreflang="ru" href="https://kurdiani.ge/ru/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://kurdiani.ge/en/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://kurdiani.ge/ru/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kurdiani.ge/"/>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://kurdiani.ge/ru/</loc>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://kurdiani.ge/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kurdiani.ge/en/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://kurdiani.ge/ru/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kurdiani.ge/"/>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>https://kurdiani.ge/projects/</loc>
     <xhtml:link rel="alternate" hreflang="ka" href="https://kurdiani.ge/projects/"/>
-    <xhtml:link rel="alternate" hreflang="ru" href="https://kurdiani.ge/ru/projects/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://kurdiani.ge/en/projects/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://kurdiani.ge/projects/"/>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://kurdiani.ge/ru/projects/</loc>
-    <xhtml:link rel="alternate" hreflang="ka" href="https://kurdiani.ge/projects/"/>
     <xhtml:link rel="alternate" hreflang="ru" href="https://kurdiani.ge/ru/projects/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://kurdiani.ge/en/projects/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kurdiani.ge/projects/"/>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://kurdiani.ge/en/projects/</loc>
     <xhtml:link rel="alternate" hreflang="ka" href="https://kurdiani.ge/projects/"/>
-    <xhtml:link rel="alternate" hreflang="ru" href="https://kurdiani.ge/ru/projects/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://kurdiani.ge/en/projects/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://kurdiani.ge/ru/projects/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kurdiani.ge/projects/"/>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://kurdiani.ge/ru/projects/</loc>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://kurdiani.ge/projects/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kurdiani.ge/en/projects/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://kurdiani.ge/ru/projects/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kurdiani.ge/projects/"/>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://kurdiani.ge/about/</loc>
     <xhtml:link rel="alternate" hreflang="ka" href="https://kurdiani.ge/about/"/>
-    <xhtml:link rel="alternate" hreflang="ru" href="https://kurdiani.ge/ru/about/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://kurdiani.ge/en/about/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://kurdiani.ge/about/"/>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://kurdiani.ge/ru/about/</loc>
-    <xhtml:link rel="alternate" hreflang="ka" href="https://kurdiani.ge/about/"/>
     <xhtml:link rel="alternate" hreflang="ru" href="https://kurdiani.ge/ru/about/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://kurdiani.ge/en/about/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kurdiani.ge/about/"/>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://kurdiani.ge/en/about/</loc>
     <xhtml:link rel="alternate" hreflang="ka" href="https://kurdiani.ge/about/"/>
-    <xhtml:link rel="alternate" hreflang="ru" href="https://kurdiani.ge/ru/about/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://kurdiani.ge/en/about/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://kurdiani.ge/ru/about/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kurdiani.ge/about/"/>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://kurdiani.ge/ru/about/</loc>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://kurdiani.ge/about/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kurdiani.ge/en/about/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://kurdiani.ge/ru/about/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kurdiani.ge/about/"/>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://kurdiani.ge/orthodox-church-project/</loc>
     <xhtml:link rel="alternate" hreflang="ka" href="https://kurdiani.ge/orthodox-church-project/"/>
-    <xhtml:link rel="alternate" hreflang="ru" href="https://kurdiani.ge/ru/orthodox-church-project/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://kurdiani.ge/en/orthodox-church-project/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://kurdiani.ge/orthodox-church-project/"/>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://kurdiani.ge/ru/orthodox-church-project/</loc>
-    <xhtml:link rel="alternate" hreflang="ka" href="https://kurdiani.ge/orthodox-church-project/"/>
     <xhtml:link rel="alternate" hreflang="ru" href="https://kurdiani.ge/ru/orthodox-church-project/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://kurdiani.ge/en/orthodox-church-project/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kurdiani.ge/orthodox-church-project/"/>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://kurdiani.ge/en/orthodox-church-project/</loc>
     <xhtml:link rel="alternate" hreflang="ka" href="https://kurdiani.ge/orthodox-church-project/"/>
-    <xhtml:link rel="alternate" hreflang="ru" href="https://kurdiani.ge/ru/orthodox-church-project/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://kurdiani.ge/en/orthodox-church-project/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://kurdiani.ge/ru/orthodox-church-project/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kurdiani.ge/orthodox-church-project/"/>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://kurdiani.ge/ru/orthodox-church-project/</loc>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://kurdiani.ge/orthodox-church-project/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kurdiani.ge/en/orthodox-church-project/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://kurdiani.ge/ru/orthodox-church-project/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kurdiani.ge/orthodox-church-project/"/>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://kurdiani.ge/resort-complex-at-kutaisi-airport/</loc>
     <xhtml:link rel="alternate" hreflang="ka" href="https://kurdiani.ge/resort-complex-at-kutaisi-airport/"/>
-    <xhtml:link rel="alternate" hreflang="ru" href="https://kurdiani.ge/ru/resort-complex-at-kutaisi-airport/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://kurdiani.ge/en/resort-complex-at-kutaisi-airport/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://kurdiani.ge/resort-complex-at-kutaisi-airport/"/>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://kurdiani.ge/ru/resort-complex-at-kutaisi-airport/</loc>
-    <xhtml:link rel="alternate" hreflang="ka" href="https://kurdiani.ge/resort-complex-at-kutaisi-airport/"/>
     <xhtml:link rel="alternate" hreflang="ru" href="https://kurdiani.ge/ru/resort-complex-at-kutaisi-airport/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://kurdiani.ge/en/resort-complex-at-kutaisi-airport/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kurdiani.ge/resort-complex-at-kutaisi-airport/"/>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://kurdiani.ge/en/resort-complex-at-kutaisi-airport/</loc>
     <xhtml:link rel="alternate" hreflang="ka" href="https://kurdiani.ge/resort-complex-at-kutaisi-airport/"/>
-    <xhtml:link rel="alternate" hreflang="ru" href="https://kurdiani.ge/ru/resort-complex-at-kutaisi-airport/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://kurdiani.ge/en/resort-complex-at-kutaisi-airport/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://kurdiani.ge/ru/resort-complex-at-kutaisi-airport/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kurdiani.ge/resort-complex-at-kutaisi-airport/"/>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://kurdiani.ge/ru/resort-complex-at-kutaisi-airport/</loc>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://kurdiani.ge/resort-complex-at-kutaisi-airport/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kurdiani.ge/en/resort-complex-at-kutaisi-airport/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://kurdiani.ge/ru/resort-complex-at-kutaisi-airport/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kurdiani.ge/resort-complex-at-kutaisi-airport/"/>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://kurdiani.ge/allergy-immunology-polyclinic-tbilisi-georgia/</loc>
     <xhtml:link rel="alternate" hreflang="ka" href="https://kurdiani.ge/allergy-immunology-polyclinic-tbilisi-georgia/"/>
-    <xhtml:link rel="alternate" hreflang="ru" href="https://kurdiani.ge/ru/allergy-immunology-polyclinic-tbilisi-georgia/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://kurdiani.ge/en/allergy-immunology-polyclinic-tbilisi-georgia/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://kurdiani.ge/allergy-immunology-polyclinic-tbilisi-georgia/"/>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://kurdiani.ge/ru/allergy-immunology-polyclinic-tbilisi-georgia/</loc>
-    <xhtml:link rel="alternate" hreflang="ka" href="https://kurdiani.ge/allergy-immunology-polyclinic-tbilisi-georgia/"/>
     <xhtml:link rel="alternate" hreflang="ru" href="https://kurdiani.ge/ru/allergy-immunology-polyclinic-tbilisi-georgia/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://kurdiani.ge/en/allergy-immunology-polyclinic-tbilisi-georgia/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kurdiani.ge/allergy-immunology-polyclinic-tbilisi-georgia/"/>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://kurdiani.ge/en/allergy-immunology-polyclinic-tbilisi-georgia/</loc>
     <xhtml:link rel="alternate" hreflang="ka" href="https://kurdiani.ge/allergy-immunology-polyclinic-tbilisi-georgia/"/>
-    <xhtml:link rel="alternate" hreflang="ru" href="https://kurdiani.ge/ru/allergy-immunology-polyclinic-tbilisi-georgia/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://kurdiani.ge/en/allergy-immunology-polyclinic-tbilisi-georgia/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://kurdiani.ge/ru/allergy-immunology-polyclinic-tbilisi-georgia/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kurdiani.ge/allergy-immunology-polyclinic-tbilisi-georgia/"/>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://kurdiani.ge/ru/allergy-immunology-polyclinic-tbilisi-georgia/</loc>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://kurdiani.ge/allergy-immunology-polyclinic-tbilisi-georgia/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kurdiani.ge/en/allergy-immunology-polyclinic-tbilisi-georgia/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://kurdiani.ge/ru/allergy-immunology-polyclinic-tbilisi-georgia/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kurdiani.ge/allergy-immunology-polyclinic-tbilisi-georgia/"/>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://kurdiani.ge/condominium-on-aleksidze-str-tbilisi-georgia/</loc>
     <xhtml:link rel="alternate" hreflang="ka" href="https://kurdiani.ge/condominium-on-aleksidze-str-tbilisi-georgia/"/>
-    <xhtml:link rel="alternate" hreflang="ru" href="https://kurdiani.ge/ru/condominium-on-aleksidze-str-tbilisi-georgia/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://kurdiani.ge/en/condominium-on-aleksidze-str-tbilisi-georgia/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://kurdiani.ge/condominium-on-aleksidze-str-tbilisi-georgia/"/>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://kurdiani.ge/ru/condominium-on-aleksidze-str-tbilisi-georgia/</loc>
-    <xhtml:link rel="alternate" hreflang="ka" href="https://kurdiani.ge/condominium-on-aleksidze-str-tbilisi-georgia/"/>
     <xhtml:link rel="alternate" hreflang="ru" href="https://kurdiani.ge/ru/condominium-on-aleksidze-str-tbilisi-georgia/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://kurdiani.ge/en/condominium-on-aleksidze-str-tbilisi-georgia/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kurdiani.ge/condominium-on-aleksidze-str-tbilisi-georgia/"/>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://kurdiani.ge/en/condominium-on-aleksidze-str-tbilisi-georgia/</loc>
     <xhtml:link rel="alternate" hreflang="ka" href="https://kurdiani.ge/condominium-on-aleksidze-str-tbilisi-georgia/"/>
-    <xhtml:link rel="alternate" hreflang="ru" href="https://kurdiani.ge/ru/condominium-on-aleksidze-str-tbilisi-georgia/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://kurdiani.ge/en/condominium-on-aleksidze-str-tbilisi-georgia/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://kurdiani.ge/ru/condominium-on-aleksidze-str-tbilisi-georgia/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kurdiani.ge/condominium-on-aleksidze-str-tbilisi-georgia/"/>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://kurdiani.ge/ru/condominium-on-aleksidze-str-tbilisi-georgia/</loc>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://kurdiani.ge/condominium-on-aleksidze-str-tbilisi-georgia/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kurdiani.ge/en/condominium-on-aleksidze-str-tbilisi-georgia/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://kurdiani.ge/ru/condominium-on-aleksidze-str-tbilisi-georgia/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kurdiani.ge/condominium-on-aleksidze-str-tbilisi-georgia/"/>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://kurdiani.ge/hotel-savaneti-in-ikalto-georgia/</loc>
     <xhtml:link rel="alternate" hreflang="ka" href="https://kurdiani.ge/hotel-savaneti-in-ikalto-georgia/"/>
-    <xhtml:link rel="alternate" hreflang="ru" href="https://kurdiani.ge/ru/hotel-savaneti-in-ikalto-georgia/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://kurdiani.ge/en/hotel-savaneti-in-ikalto-georgia/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://kurdiani.ge/hotel-savaneti-in-ikalto-georgia/"/>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://kurdiani.ge/ru/hotel-savaneti-in-ikalto-georgia/</loc>
-    <xhtml:link rel="alternate" hreflang="ka" href="https://kurdiani.ge/hotel-savaneti-in-ikalto-georgia/"/>
     <xhtml:link rel="alternate" hreflang="ru" href="https://kurdiani.ge/ru/hotel-savaneti-in-ikalto-georgia/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://kurdiani.ge/en/hotel-savaneti-in-ikalto-georgia/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kurdiani.ge/hotel-savaneti-in-ikalto-georgia/"/>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://kurdiani.ge/en/hotel-savaneti-in-ikalto-georgia/</loc>
     <xhtml:link rel="alternate" hreflang="ka" href="https://kurdiani.ge/hotel-savaneti-in-ikalto-georgia/"/>
-    <xhtml:link rel="alternate" hreflang="ru" href="https://kurdiani.ge/ru/hotel-savaneti-in-ikalto-georgia/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://kurdiani.ge/en/hotel-savaneti-in-ikalto-georgia/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://kurdiani.ge/ru/hotel-savaneti-in-ikalto-georgia/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kurdiani.ge/hotel-savaneti-in-ikalto-georgia/"/>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://kurdiani.ge/ru/hotel-savaneti-in-ikalto-georgia/</loc>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://kurdiani.ge/hotel-savaneti-in-ikalto-georgia/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kurdiani.ge/en/hotel-savaneti-in-ikalto-georgia/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://kurdiani.ge/ru/hotel-savaneti-in-ikalto-georgia/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kurdiani.ge/hotel-savaneti-in-ikalto-georgia/"/>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://kurdiani.ge/restaurant-argo-in-zugdidi/</loc>
     <xhtml:link rel="alternate" hreflang="ka" href="https://kurdiani.ge/restaurant-argo-in-zugdidi/"/>
-    <xhtml:link rel="alternate" hreflang="ru" href="https://kurdiani.ge/ru/restaurant-argo-in-zugdidi/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://kurdiani.ge/en/restaurant-argo-in-zugdidi/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://kurdiani.ge/restaurant-argo-in-zugdidi/"/>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://kurdiani.ge/ru/restaurant-argo-in-zugdidi/</loc>
-    <xhtml:link rel="alternate" hreflang="ka" href="https://kurdiani.ge/restaurant-argo-in-zugdidi/"/>
     <xhtml:link rel="alternate" hreflang="ru" href="https://kurdiani.ge/ru/restaurant-argo-in-zugdidi/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://kurdiani.ge/en/restaurant-argo-in-zugdidi/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kurdiani.ge/restaurant-argo-in-zugdidi/"/>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://kurdiani.ge/en/restaurant-argo-in-zugdidi/</loc>
     <xhtml:link rel="alternate" hreflang="ka" href="https://kurdiani.ge/restaurant-argo-in-zugdidi/"/>
-    <xhtml:link rel="alternate" hreflang="ru" href="https://kurdiani.ge/ru/restaurant-argo-in-zugdidi/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://kurdiani.ge/en/restaurant-argo-in-zugdidi/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://kurdiani.ge/ru/restaurant-argo-in-zugdidi/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kurdiani.ge/restaurant-argo-in-zugdidi/"/>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://kurdiani.ge/ru/restaurant-argo-in-zugdidi/</loc>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://kurdiani.ge/restaurant-argo-in-zugdidi/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kurdiani.ge/en/restaurant-argo-in-zugdidi/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://kurdiani.ge/ru/restaurant-argo-in-zugdidi/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kurdiani.ge/restaurant-argo-in-zugdidi/"/>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://kurdiani.ge/yezidi-cultural-center-in-tbilisi/</loc>
     <xhtml:link rel="alternate" hreflang="ka" href="https://kurdiani.ge/yezidi-cultural-center-in-tbilisi/"/>
-    <xhtml:link rel="alternate" hreflang="ru" href="https://kurdiani.ge/ru/yezidi-cultural-center-in-tbilisi/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://kurdiani.ge/en/yezidi-cultural-center-in-tbilisi/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://kurdiani.ge/yezidi-cultural-center-in-tbilisi/"/>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://kurdiani.ge/ru/yezidi-cultural-center-in-tbilisi/</loc>
-    <xhtml:link rel="alternate" hreflang="ka" href="https://kurdiani.ge/yezidi-cultural-center-in-tbilisi/"/>
     <xhtml:link rel="alternate" hreflang="ru" href="https://kurdiani.ge/ru/yezidi-cultural-center-in-tbilisi/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://kurdiani.ge/en/yezidi-cultural-center-in-tbilisi/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kurdiani.ge/yezidi-cultural-center-in-tbilisi/"/>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://kurdiani.ge/en/yezidi-cultural-center-in-tbilisi/</loc>
     <xhtml:link rel="alternate" hreflang="ka" href="https://kurdiani.ge/yezidi-cultural-center-in-tbilisi/"/>
-    <xhtml:link rel="alternate" hreflang="ru" href="https://kurdiani.ge/ru/yezidi-cultural-center-in-tbilisi/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://kurdiani.ge/en/yezidi-cultural-center-in-tbilisi/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://kurdiani.ge/ru/yezidi-cultural-center-in-tbilisi/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kurdiani.ge/yezidi-cultural-center-in-tbilisi/"/>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://kurdiani.ge/ru/yezidi-cultural-center-in-tbilisi/</loc>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://kurdiani.ge/yezidi-cultural-center-in-tbilisi/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kurdiani.ge/en/yezidi-cultural-center-in-tbilisi/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://kurdiani.ge/ru/yezidi-cultural-center-in-tbilisi/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kurdiani.ge/yezidi-cultural-center-in-tbilisi/"/>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://kurdiani.ge/cgc-office-in-rustavi-georgia/</loc>
     <xhtml:link rel="alternate" hreflang="ka" href="https://kurdiani.ge/cgc-office-in-rustavi-georgia/"/>
-    <xhtml:link rel="alternate" hreflang="ru" href="https://kurdiani.ge/ru/cgc-office-in-rustavi-georgia/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://kurdiani.ge/en/cgc-office-in-rustavi-georgia/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://kurdiani.ge/cgc-office-in-rustavi-georgia/"/>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://kurdiani.ge/ru/cgc-office-in-rustavi-georgia/</loc>
-    <xhtml:link rel="alternate" hreflang="ka" href="https://kurdiani.ge/cgc-office-in-rustavi-georgia/"/>
     <xhtml:link rel="alternate" hreflang="ru" href="https://kurdiani.ge/ru/cgc-office-in-rustavi-georgia/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://kurdiani.ge/en/cgc-office-in-rustavi-georgia/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kurdiani.ge/cgc-office-in-rustavi-georgia/"/>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://kurdiani.ge/en/cgc-office-in-rustavi-georgia/</loc>
     <xhtml:link rel="alternate" hreflang="ka" href="https://kurdiani.ge/cgc-office-in-rustavi-georgia/"/>
-    <xhtml:link rel="alternate" hreflang="ru" href="https://kurdiani.ge/ru/cgc-office-in-rustavi-georgia/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://kurdiani.ge/en/cgc-office-in-rustavi-georgia/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://kurdiani.ge/ru/cgc-office-in-rustavi-georgia/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kurdiani.ge/cgc-office-in-rustavi-georgia/"/>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://kurdiani.ge/ru/cgc-office-in-rustavi-georgia/</loc>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://kurdiani.ge/cgc-office-in-rustavi-georgia/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kurdiani.ge/en/cgc-office-in-rustavi-georgia/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://kurdiani.ge/ru/cgc-office-in-rustavi-georgia/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kurdiani.ge/cgc-office-in-rustavi-georgia/"/>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://kurdiani.ge/hotel-tornado-project/</loc>
     <xhtml:link rel="alternate" hreflang="ka" href="https://kurdiani.ge/hotel-tornado-project/"/>
-    <xhtml:link rel="alternate" hreflang="ru" href="https://kurdiani.ge/ru/hotel-tornado-project/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://kurdiani.ge/en/hotel-tornado-project/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://kurdiani.ge/hotel-tornado-project/"/>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://kurdiani.ge/ru/hotel-tornado-project/</loc>
-    <xhtml:link rel="alternate" hreflang="ka" href="https://kurdiani.ge/hotel-tornado-project/"/>
     <xhtml:link rel="alternate" hreflang="ru" href="https://kurdiani.ge/ru/hotel-tornado-project/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://kurdiani.ge/en/hotel-tornado-project/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kurdiani.ge/hotel-tornado-project/"/>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://kurdiani.ge/en/hotel-tornado-project/</loc>
     <xhtml:link rel="alternate" hreflang="ka" href="https://kurdiani.ge/hotel-tornado-project/"/>
-    <xhtml:link rel="alternate" hreflang="ru" href="https://kurdiani.ge/ru/hotel-tornado-project/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://kurdiani.ge/en/hotel-tornado-project/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://kurdiani.ge/ru/hotel-tornado-project/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kurdiani.ge/hotel-tornado-project/"/>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://kurdiani.ge/ru/hotel-tornado-project/</loc>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://kurdiani.ge/hotel-tornado-project/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kurdiani.ge/en/hotel-tornado-project/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://kurdiani.ge/ru/hotel-tornado-project/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kurdiani.ge/hotel-tornado-project/"/>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://kurdiani.ge/kutaisi-project/ge/</loc>
     <xhtml:link rel="alternate" hreflang="ka" href="https://kurdiani.ge/kutaisi-project/ge/"/>
-    <xhtml:link rel="alternate" hreflang="ru" href="https://kurdiani.ge/kutaisi-project/ru/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://kurdiani.ge/kutaisi-project/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://kurdiani.ge/kutaisi-project/ge/"/>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://kurdiani.ge/kutaisi-project/ru/</loc>
-    <xhtml:link rel="alternate" hreflang="ka" href="https://kurdiani.ge/kutaisi-project/ge/"/>
     <xhtml:link rel="alternate" hreflang="ru" href="https://kurdiani.ge/kutaisi-project/ru/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://kurdiani.ge/kutaisi-project/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kurdiani.ge/kutaisi-project/ge/"/>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://kurdiani.ge/kutaisi-project/</loc>
     <xhtml:link rel="alternate" hreflang="ka" href="https://kurdiani.ge/kutaisi-project/ge/"/>
-    <xhtml:link rel="alternate" hreflang="ru" href="https://kurdiani.ge/kutaisi-project/ru/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://kurdiani.ge/kutaisi-project/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://kurdiani.ge/kutaisi-project/ru/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kurdiani.ge/kutaisi-project/ge/"/>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://kurdiani.ge/kutaisi-project/ru/</loc>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://kurdiani.ge/kutaisi-project/ge/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kurdiani.ge/kutaisi-project/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://kurdiani.ge/kutaisi-project/ru/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kurdiani.ge/kutaisi-project/ge/"/>
     <priority>0.9</priority>
   </url>

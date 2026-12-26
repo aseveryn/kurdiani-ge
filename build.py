@@ -113,10 +113,16 @@ SLUG_REDIRECTS = {
 # Georgian is the default language and lives at the site root.
 LANGS = [
     {"code": "ka", "label": "GE", "prefix": ""},
-    {"code": "ru", "label": "RU", "prefix": "/ru"},
     {"code": "en", "label": "EN", "prefix": "/en"},
+    {"code": "ru", "label": "RU", "prefix": "/ru"},
 ]
 DEFAULT_LANG = "ka"
+
+# Languages nobody is offered (owner's wish, 2026-12-26): no link in the menu, no
+# line in the language lists. Their pages stay at their addresses, in the sitemap
+# and in hreflang. The Kutaisi land page is for investors and keeps every
+# language. To bring Russian back everywhere: HIDDEN_LANGS = set()
+HIDDEN_LANGS = {"ru"}
 
 STRINGS = {
     "en": {
@@ -816,13 +822,46 @@ def contact_links(lang, cls=""):
 
 
 def lang_links(lang, path, cls=""):
-    """GE / RU / EN links pointing at the same page in each language."""
+    """GE / EN / RU links pointing at the same page in each language."""
     c = f' class="{cls}"' if cls else ""
     return "".join(
         f'<a{c} href="{url_for(l["code"], path)}" hreflang="{l["code"]}"'
         + (' aria-current="true"' if l["code"] == lang else "") + f'>{l["label"]}</a>'
-        for l in LANGS
+        for l in LANGS if l["code"] not in HIDDEN_LANGS
     )
+
+
+def language_list(file, hide=True, kept=""):
+    """The <select> of a page made elsewhere: the order of LANGS, the page's own
+    language chosen, HIDDEN_LANGS left out. An address that asks for a hidden
+    language still opens in it, so the list has to be able to name it.
+    kept: where a page with one address for all languages remembers the choice;
+    such a page must not turn to a hidden language by itself."""
+    with open(file, encoding="utf-8", newline="") as f:
+        text = f.read()
+    own = re.search(r'<html[^>]*\blang="?(\w+)', text)[1]
+    found = re.findall(r'(<select id="lang"[^>]*>)(.*?)(</select>)', text, re.S)
+    if len(found) != 1:
+        sys.exit(f"{file}: expected one language list, found {len(found)}")
+    start, body, end = found[0]
+    names = dict(re.findall(r'<option value="(\w+)"[^>]*>([^<]*)</option>', body))
+    if set(names) != {l["code"] for l in LANGS}:
+        sys.exit(f"{file}: unexpected languages in the list: {sorted(names)}")
+    hidden = HIDDEN_LANGS if hide else set()
+    options = "".join(
+        f'<option value="{c}"{" selected" if c == own else ""}{" hidden" if c in hidden else ""}>{names[c]}</option>'
+        for c in (l["code"] for l in LANGS) if c not in hidden or c == own)
+    script = ""
+    if hidden:
+        rest = json.dumps({c: names[c] for c in sorted(hidden) if c != own}, ensure_ascii=False)
+        script = ("<script>(()=>{const H=%s,u=new URL(location),s=document.getElementById('lang');let l=u.searchParams.get('lang');"
+                  "if(H[l]){const o=new Option(H[l],l);o.hidden=true;s.add(o)}" % rest)
+        if kept:
+            script += ("else if(!l){try{l=localStorage.getItem('%s')}catch{}if(H[(l||navigator.language||'').slice(0,2)])"
+                       "{u.searchParams.set('lang','en');history.replaceState(null,'',u)}}" % kept)
+        script += "})()</script>"
+    with open(file, "w", encoding="utf-8", newline="") as f:
+        f.write(text.replace(start + body + end, start + options + end + script))
 
 
 CLOSE_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg>'
@@ -1475,13 +1514,16 @@ def main():
     ASSET_TAGS["css"] = fingerprint(os.path.join(DOCS, "css", "main.css"))
     ASSET_TAGS["js"] = fingerprint(os.path.join(DOCS, "js", "site.js"))
 
-    # the Kutaisi land page, served verbatim (see KUTAISI_PATHS)
+    # the Kutaisi land page (see KUTAISI_PATHS), in every language
     kdst = os.path.join(DOCS, "kutaisi-project")
     if os.path.isdir(kdst):
         shutil.rmtree(kdst)
     shutil.copytree(os.path.join(CONTENT, "kutaisi-project"), kdst)
+    for part in KUTAISI_PATHS.values():
+        language_list(os.path.join(DOCS, *part.strip("/").split("/"), "index.html"), hide=False)
 
-    # self-contained presentations, served verbatim. The Sagarejo villa and the
+    # self-contained presentations, served as they are but for the list of
+    # languages. The Sagarejo villa and the
     # Ujarma resort have project tiles (see sync_sagarejo.py, sync_ujarma.py);
     # the second villa is unlisted (see sync_sagarejo2.py)
     for name in ("sagarejo-villa", "sagarejo-villa2", "ujarma"):
@@ -1489,6 +1531,8 @@ def main():
         if os.path.isdir(sdst):
             shutil.rmtree(sdst)
         shutil.copytree(os.path.join(CONTENT, name), sdst)
+    for page, kept in (("sagarejo-villa", "villa-lang"), ("ujarma", "ujarma-lang"), ("ujarma/walk", "ujarma-lang")):
+        language_list(os.path.join(DOCS, *page.split("/"), "index.html"), kept=kept)
 
     projects = load_projects()
     if not projects:
@@ -1514,6 +1558,7 @@ def main():
             page = os.path.join(DOCS, *url_for(lang_def["code"], p["slug"]).strip("/").split("/"), "index.html")
             os.makedirs(os.path.dirname(page), exist_ok=True)
             shutil.copy2(os.path.join(src, f'index.{lang_def["code"]}.html'), page)
+            language_list(page)
 
     # entries with a link: have a tile but no project page of their own
     paged = [p for p in projects if not p["link"] and not p["own"]]
