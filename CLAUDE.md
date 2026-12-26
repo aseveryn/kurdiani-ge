@@ -30,14 +30,16 @@ content/
     about.<lang>.html   # About page copy, one file per language
     portrait.jpg        # studio portrait
   footer.<lang>.html    # footer contact block, one file per language
-  kutaisi-project/  # self-contained Kutaisi land-sale page, sourced from the
-                    # separate ~/projects/kutaisi-land repo. Refresh it with
-                    # `python3 sync_kutaisi.py` (rewrites URLs + injects the
-                    # analytics beacon + adds the back arrow and the phone layout), then rebuild. Language folders are
-                    # /, ge/, ru/ — hence KUTAISI_PATHS in build.py. The brass
-                    # "Kutaisi Project" header pill links to it. The source
-                    # repo's own GitHub Pages is disabled — this is the only
-                    # live copy.
+  kutaisi-project/  # self-contained Kutaisi land-sale page (film, scroll map,
+                    # countdown, three languages), copied from
+                    # ~/projects/sagarejo-house/kutaisi-land/site with
+                    # `python3 sync_kutaisi.py`, then rebuild. The sync writes one
+                    # edition per language folder (/, ge/, ru/ - hence
+                    # KUTAISI_PATHS in build.py) with shared files and full
+                    # paths, and adds the back arrow and the analytics. The
+                    # "Kutaisi Project" header link leads to it. The first page
+                    # (until 2026-12-26, from ~/projects/kutaisi-land through
+                    # flatten_kutaisi.py) is in git
   sagarejo-villa/   # self-contained 3D presentation of the Sagarejo house,
                     # copied from ~/projects/sagarejo-house/site. Refresh it
                     # with `python3 sync_sagarejo.py`, then rebuild. Served at

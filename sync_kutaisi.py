@@ -1,201 +1,152 @@
 #!/usr/bin/env python3
-"""Sync the Kutaisi land page from ~/projects/kutaisi-land.
+"""Sync the Kutaisi land page from ~/projects/sagarejo-house/kutaisi-land.
 
-The source repo no longer serves anything itself (its GitHub Pages is
-disabled); kurdiani.ge/kutaisi-project/ is the only live copy.
+Works like sync_ujarma.py: the project's site/ folder is copied into
+content/kutaisi-project/. Since 2026-12-26 this is the page with the film, the map
+and the countdown; the first one (from the separate ~/projects/kutaisi-land repo,
+unpacked by flatten_kutaisi.py) is in git before that commit.
 
-The source pages are self-extracting bundles: ~2.6 MB each, everything
-base64-inlined, nothing rendered until a JS runtime unpacks it. That is the
-right shape for a portable artifact and the wrong one for a hosted page, so
-each HTML file is flattened here into plain HTML plus shared assets (see
-flatten_kutaisi.py). The bundle stays the editable source; only the published
-copy is flattened.
-
-Also on the way in: aseveryn.github.io meta URLs are rewritten to kurdiani.ge,
-the Cloudflare beacon is injected, an arrow back to the main site is put in
-front of the top bar, and the layout is made to fit phones (PHONE_CSS): the
-source was drawn for wide screens and ran to 580-700px on a 390px phone. Everything else (og.jpg, briefs/, …) is
-copied verbatim.
+The project has one page that changes its language in place. Here every language
+keeps the address it always had (/, ge/, ru/: KUTAISI_PATHS in build.py), with its
+own words already in the HTML, so that search engines and shared links get the
+right one. The files behind them are shared, hence the full paths; data-root tells
+the page's scripts that the address decides the language.
 
 Run `python3 build.py` afterwards to publish the copy into docs/.
 """
+import hashlib
+import html
+import json
 import os
 import re
 import shutil
 
-from build import CF_BEACON_TOKEN, ga_snippet  # single source of truth for the IDs
-from flatten_kutaisi import flatten
+from build import CF_BEACON_TOKEN, DOMAIN, KUTAISI_PATHS, ga_snippet
 
-SRC = os.path.expanduser("~/projects/kutaisi-land")
-DST = os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                   "content", "kutaisi-project")
-SKIP = {".git", ".gitignore", ".DS_Store"}
+HERE = os.path.dirname(os.path.abspath(__file__))
+SRC = os.path.expanduser("~/projects/sagarejo-house/kutaisi-land")
+SITE = os.path.join(SRC, "site")
+DST = os.path.join(HERE, "content", "kutaisi-project")
+NEW = DST + ".new"               # swapped in at the end: a sync that stops half-way changes nothing
+ROOT = KUTAISI_PATHS["en"]       # /kutaisi-project/
 
 BEACON = ("<!-- Cloudflare Web Analytics --><script type='module' "
           "src='https://static.cloudflareinsights.com/beacon.min.js' "
           f"data-cf-beacon='{{\"token\": \"{CF_BEACON_TOKEN}\"}}'>"
           "</script><!-- End Cloudflare Web Analytics -->")
 
-# The way back to the main site. The page's own section links and language
-# switch add steps to the browser history, so the script counts them (d) and
-# steps over all of them at once: the visitor lands on the very spot they left.
-# Without a page of ours to return to, the plain link opens the homepage. On
-# phones the top bar was already wider than the screen; it is tightened here so
-# that the arrow and the contact button both fit.
+# The way back, as on Ujarma's page: a visitor who came from our pages returns to
+# the very spot they left, anyone else gets the homepage in their language.
 BACK_CSS = """<style>
 @view-transition{navigation:auto}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.28s}
 @media(prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
-#back{display:grid;place-items:center;flex:none;width:34px;height:34px;margin-right:-4px;background:var(--color-text);color:var(--color-bg)!important}
-#back svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8}
-#back:focus-visible{outline:2px solid var(--color-accent);outline-offset:2px}
-@media(hover:hover){#back:hover{background:var(--color-accent)}}
-@media(max-width:700px){
-header>div{padding:10px 14px!important;gap:14px!important}
-header nav{display:none!important}
-#back{width:38px;height:38px;margin-right:0}
-header>div>div{margin-left:auto}
-}
-@media(max-width:440px){
-header>div{gap:10px!important}
-header>div>div{gap:7px!important}
-header>div>a:not(#back):not(.btn){font-size:12.5px!important;gap:6px!important}
-header .btn{padding-left:11px;padding-right:11px;font-size:12.5px}
-}
-@media(max-width:374px){header>div>a:not(#back):not(.btn) svg{display:none}header>div{padding:10px!important;gap:8px!important}header>div>a:not(#back):not(.btn),header .btn{font-size:11.5px!important}header .btn{padding-left:8px;padding-right:8px}header>div>div{font-size:11px!important}}
+#back{position:fixed;z-index:20;top:14px;left:var(--edge);display:grid;place-items:center;width:calc(1rem + 30px);height:calc(1rem + 30px);background:rgb(27 17 22/.94);color:var(--ivory);transition:translate .35s var(--out),background .2s}
+#back svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6}
+#back:focus-visible{outline-color:var(--ivory);outline-offset:-4px}
+html:has(.bar.off:not(:focus-within)) #back:not(:focus-visible){translate:0 -80px}
+@media(hover:hover){#back:hover{background:#46343b}}
+@media(max-width:345px){#back{width:40px}:lang(ka) .bar{font-size:.86rem}.bar select{padding-left:11px!important;padding-right:30px!important}.bar .to{padding-left:13px!important;padding-right:13px!important}}
+@media print{#back{display:none}}
 </style>
 """
-BACK = """
-      <a id="back" href="{home}" title="Kurdiani Architects" aria-label="{label}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M14 8H2.5M7 3 2 8l5 5"/></svg></a>"""
-BACK_JS = """<script>
+BACK = """<a id="back" href="/" title="Kurdiani Architects" aria-label="Kurdiani Architects"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M14 8H2.5M7 3 2 8l5 5"/></svg></a>
+<script>
 (function () {
-  var a = document.getElementById('back'), H = history, M = sessionStorage, R = document.referrer, O = location.origin + '/', K = O + 'kutaisi-project/', d;
-  try {
-    if (H.state && H.state.d >= 0) d = H.state.d;
-    else if (R.indexOf(K) === 0 && M.kpFrom) d = +M.kpD + 1;
-    else { d = 0; if (R.indexOf(O) === 0 && R.indexOf(K) !== 0) M.kpFrom = R; else M.removeItem('kpFrom'); }
-    var mark = function () { H.replaceState({ d: d }, ''); M.kpD = d; };
-    mark();
-    addEventListener('hashchange', function () { d = H.state && H.state.d >= 0 ? H.state.d : d + 1; mark(); });
-    addEventListener('pageshow', function () { M.kpD = d; });
-    if (!M.kpFrom) return;
-    a.href = M.kpFrom;
-    a.addEventListener('click', function (e) {
-      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || H.length < d + 2) return;
-      e.preventDefault(); H.go(-d - 1);
-    });
-  } catch (e) {}
+  var a = document.getElementById('back'), n = history.length, from = document.referrer;
+  if (from.indexOf(location.origin + '/') !== 0 || from.indexOf(location.origin + '/kutaisi-project') === 0) {
+    a.addEventListener('click', function () { var l = document.documentElement.lang; a.href = l === 'ka' ? '/' : '/' + l + '/'; });
+    return;
+  }
+  a.href = from;
+  a.addEventListener('click', function (e) {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || n < 2 || history.length !== n) return;
+    e.preventDefault(); history.back();
+  });
 })();
 </script>
 """
-# The source styles everything inline, so these rules find their targets by the
-# inline text itself. NEEDS is checked on every sync: if the source changes its
-# wording, the sync stops instead of quietly losing the phone layout.
-NEEDS = ("max-width:1240px", "minmax(360px", "minmax(320px", "minmax(160px", "min-width:300px", "height:280px", "<thead")
-PHONE_CSS = """<style>
-@media(max-width:700px){
-[style*="max-width:1240px"]:not([style*="padding:14px"]){padding-left:22px!important;padding-right:22px!important}
-[style*="minmax(360px"],[style*="minmax(320px"]{grid-template-columns:minmax(0,1fr)!important}
-[style*="min-width:300px"]{min-width:0!important}
-h1{font-size:min(40px,10vw)!important}
-[style*="height:280px"],[style*="height:280px"]+div{gap:12px!important}
-[style*="height:280px"] span{font-size:min(15px,3.7vw)!important;white-space:nowrap}
-.stack,.stack tbody,.stack tr{display:block}
-.stack thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.stack tr{padding:14px 0;border-bottom:1px solid var(--color-divider)}
-.stack td{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:14px;padding:3px 0!important;border:0!important}
-.stack td:first-child{display:block;padding-bottom:6px!important;font-size:17px}
-.stack td[data-l]::before{content:attr(data-l);color:color-mix(in srgb,var(--color-text) 60%,transparent);font-weight:400}
-.stack tr[style*="background"]{margin:0 -22px;padding-left:22px;padding-right:22px}
-}
-/* five figures, two across: the last one, this plot, takes the full row */
-@media(min-width:361px) and (max-width:700px){
-[style*="minmax(160px"]{grid-template-columns:repeat(2,minmax(0,1fr))!important}
-[style*="minmax(160px"]>:last-child{grid-column:1/-1}
-}
-@media(max-width:374px){table td{font-size:13.5px;overflow-wrap:anywhere;hyphens:auto}}
-</style>
+
+with open(os.path.join(SITE, "texts.js"), encoding="utf-8") as f:
+    T = json.loads(re.fullmatch(r"const T=(.*);\n", f.read(), re.S)[1])
+with open(os.path.join(SITE, "index.html"), encoding="utf-8") as f:
+    PAGE = f.read()
+
+
+def words(text, lang):
+    """the page in one language: every marked place gets its words, as page.js does it"""
+    say = lambda k: html.escape(T[k][lang])
+    text = re.sub(r'(data-k="([^"]+)"[^>]*>)[^<]*', lambda m: m[1] + say(m[2]), text)
+    text = re.sub(r'(data-l="([^"]+)" aria-label=")[^"]*', lambda m: m[1] + say(m[2]), text)
+    text = re.sub(r'alt="[^"]*" data-alt="([^"]+)"', lambda m: f'alt="{say(m[1])}" data-alt="{m[1]}"', text)
+    text = re.sub(r"<title>[^<]*", lambda m: "<title>" + say("title"), text)
+    text = re.sub(r'(<meta name="description" content=")[^"]*', lambda m: m[1] + say("sub"), text)
+    return text.replace('<html lang="en">', f'<html lang="{lang}" data-root="{ROOT}">')
+
+
+def rooted(text):
+    """full paths, and a mark that changes with the file, so nobody gets a new page with an old script"""
+    text = re.sub(r'(?<=[" ])((?:pics|film|clips|fonts|briefs)/[\w.-]+)', ROOT + r"\1", text)
+
+    def marked(m):
+        with open(os.path.join(SITE, m[2]), "rb") as f:
+            return f'{m[1]}{ROOT}{m[2]}?v={hashlib.md5(f.read()).hexdigest()[:8]}"'
+    return re.sub(r'((?:href|src)=")([\w-]+\.(?:css|js))"', marked, text)
+
+
+def dress(text, lang):
+    """what every page of the site carries, and the arrow back to it"""
+    url = DOMAIN + KUTAISI_PATHS[lang]
+    title, desc = (html.escape(T[k][lang]) for k in ("title", "sub"))
+    others = "".join(f'<link rel="alternate" hreflang="{l}" href="{DOMAIN}{p}">\n' for l, p in KUTAISI_PATHS.items())
+    head = f"""<link rel="canonical" href="{url}">
+{others}<link rel="alternate" hreflang="x-default" href="{DOMAIN}{KUTAISI_PATHS['ka']}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{title}">
+<meta property="og:description" content="{desc}">
+<meta property="og:url" content="{url}">
+<meta property="og:image" content="{DOMAIN}{ROOT}og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+{ga_snippet()}
 """
+    bar = '<nav class="bar">'
+    assert text.count("</head>") == 1 and text.count("</body>") == 1 and text.count(bar) == 1
+    return (text.replace("</head>", head + BACK_CSS + "</head>").replace(bar, BACK + bar)
+            .replace("</body>", BEACON + "\n</body>"))
 
 
-def stack(m):
-    """A table with a heading row: give every cell its column's name, so that a
-    phone can show each row as a small labelled entry."""
-    table = m.group(0)
-    if "<thead" not in table:
-        return table
-    names = [re.sub(r"<[^>]+>", "", h).strip() for h in re.findall(r"<th\b[^>]*>(.*?)</th>", table, re.S)]
-
-    def row(tr):
-        left = iter(names)
-        next(left)                                   # the first cell is the entry's title
-        head, *cells = re.split(r"(?=<td\b)", tr.group(0))[1:]
-        assert len(cells) == len(names) - 1, tr.group(0)
-        return "".join([tr.group(0)[:tr.group(0).index("<td")], head]
-                       + [c.replace("<td", f'<td data-l="{name}"', 1) for c, name in zip(cells, left)])
-    body = table.index("<tbody")
-    table = table[:body] + re.sub(r"<tr\b.*?</tr>", row, table[body:], flags=re.S)
-    return table.replace('<table class="table"', '<table class="table stack"', 1)
+# only what the page shows: the project also keeps views and a font it no longer uses
+SHOWN = set(re.findall(r'data-n="([a-z]+)"', PAGE)) | {"top"}
 
 
-EDITIONS = {"": ("/en/", "Back to Kurdiani Architects"),
-            "ge": ("/", "უკან — Kurdiani Architects"),
-            "ru": ("/ru/", "Назад — Kurdiani Architects")}
+def skip(folder, names):
+    out = {".DS_Store"}
+    if folder == SITE:
+        out.add("index.html")
+    if os.path.basename(folder) == "pics":
+        out |= {n for n in names if n.split("-")[0] not in SHOWN or n.startswith("top-eve")}
+    if os.path.basename(folder) == "fonts":
+        out |= {n for n in names if n.startswith("Jost")}
+    return out & set(names)
 
-# built next to the old copy and swapped in at the end, so that a sync that
-# stops half-way leaves the published page as it was
-NEW = DST + ".new"
+
 if os.path.isdir(NEW):
     shutil.rmtree(NEW)
-
-written = {}
-for root, dirs, files in os.walk(SRC):
-    dirs[:] = [d for d in dirs if d not in SKIP]
-    for name in files:
-        if name in SKIP:
-            continue
-        src = os.path.join(root, name)
-        rel = os.path.relpath(src, SRC)
-        dst = os.path.join(NEW, rel)
-        os.makedirs(os.path.dirname(dst), exist_ok=True)
-        if name.endswith(".html"):
-            # language editions sit one level down and reach up for the assets
-            sub = os.path.dirname(rel)
-            depth = len(sub.split(os.sep)) if sub else 0
-            text, assets = flatten(open(src, encoding="utf-8").read(), "../" * depth)
-            text = text.replace("aseveryn.github.io/kutaisi-land",
-                                "kurdiani.ge/kutaisi-project")
-            assert text.count("</body>") == 1, src
-            home, label = EDITIONS[sub]
-            text, n = re.subn(r"(<header [^>]*>\s*<div [^>]*>)",
-                              lambda m: m.group(1) + BACK.format(home=home, label=label), text)
-            assert n == 1, src
-            assert text.count("</head>") == 1, src
-            assert all(x in text for x in NEEDS), src
-            text = re.sub(r"<table\b.*?</table>", stack, text, flags=re.S)
-            assert text.count('class="table stack"') == 1, src
-            text = text.replace("</head>", BACK_CSS + PHONE_CSS + "</head>")
-            text = text.replace("</body>", BACK_JS + BEACON + "\n</body>")
-            if ga_snippet():
-                assert text.count("</head>") == 1, src
-                text = text.replace("</head>", ga_snippet() + "\n</head>")
-            open(dst, "w", encoding="utf-8").write(text)
-            print(f"flattened  {rel}  ({len(text)//1024} KB)")
-            for arel, data in assets.items():          # shared; identical bytes
-                if arel in written:
-                    continue
-                apath = os.path.join(NEW, arel)
-                os.makedirs(os.path.dirname(apath), exist_ok=True)
-                open(apath, "wb").write(data)
-                written[arel] = len(data)
-        else:
-            shutil.copy2(src, dst)
-            print(f"copied     {rel}")
-
+shutil.copytree(SITE, NEW, ignore=skip)
+shutil.copy2(os.path.join(SRC, "og.jpg"), os.path.join(NEW, "og.jpg"))
+for lang, path in KUTAISI_PATHS.items():
+    text = dress(rooted(words(PAGE, lang)), lang)
+    for f in set(re.findall(rf'{ROOT}([\w/.-]+\.\w+)', text)):
+        assert os.path.isfile(os.path.join(NEW, f)), f"{lang}: {f} is missing"
+    out = os.path.join(NEW, path[len(ROOT):], "index.html")
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    with open(out, "w", encoding="utf-8") as f:
+        f.write(text)
 if os.path.isdir(DST):
     shutil.rmtree(DST)
 os.rename(NEW, DST)
 
-total = sum(written.values())
-print(f"\nassets: {len(written)} files, {total/1024/1024:.2f} MB "
-      f"(fetched on demand; 7 of 8 images lazy-loaded)")
+size = sum(os.path.getsize(os.path.join(r, f)) for r, _, fs in os.walk(DST) for f in fs)
+print(f"copied {SITE} -> content/kutaisi-project/ ({size / 1e6:.1f} MB)")
