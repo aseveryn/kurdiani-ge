@@ -132,7 +132,7 @@ STRINGS = {
         "scene_alt": "Ujarma, a resort in Kakheti, architect Paata Kurdiani",
         "elevation_alt": "Hotel Project in Bakuriani",
         "hero_title": "From the first sketch to the finished building",
-        "hero_line": "Paata and Keti Kurdiani, architects in Tbilisi. Houses, hotels, interiors and construction.",
+        "hero_line": "Paata and Keti Kurdiani, architects in Tbilisi. Apartment buildings, hotels, interiors and construction.",
         "studio_title": "An architecture studio in Tbilisi",
         "day": "Day",
         "evening": "Evening",
@@ -189,7 +189,7 @@ STRINGS = {
         "prev": "Previous project",
         "next": "Next project",
         "site_description": (
-            "Paata and Keti Kurdiani, architects in Tbilisi. Private houses, hotels, restaurants, "
+            "Paata and Keti Kurdiani, architects in Tbilisi. Apartment buildings, hotels, restaurants, "
             "interiors and reconstruction, from the first sketch to the finished building."
         ),
         "about_description": (
@@ -201,7 +201,7 @@ STRINGS = {
         "scene_alt": "უჯარმა, კურორტი კახეთში, არქიტექტორი პაატა ქურდიანი",
         "elevation_alt": "სასტუმროს პროექტი, ბაკურიანი",
         "hero_title": "პირველი ესკიზიდან დასრულებულ შენობამდე",
-        "hero_line": "პაატა და ქეთი ქურდიანი, არქიტექტორები თბილისში. სახლები, სასტუმროები, ინტერიერები და მშენებლობა.",
+        "hero_line": "პაატა და ქეთი ქურდიანი, არქიტექტორები თბილისში. საცხოვრებელი კორპუსები, სასტუმროები, ინტერიერები და მშენებლობა.",
         "studio_title": "არქიტექტურული სტუდია თბილისში",
         "day": "დღე",
         "evening": "საღამო",
@@ -258,7 +258,7 @@ STRINGS = {
         "prev": "წინა პროექტი",
         "next": "შემდეგი პროექტი",
         "site_description": (
-            "პაატა და ქეთი ქურდიანი, არქიტექტორები თბილისში. კერძო სახლები, სასტუმროები, რესტორნები, "
+            "პაატა და ქეთი ქურდიანი, არქიტექტორები თბილისში. საცხოვრებელი კორპუსები, სასტუმროები, რესტორნები, "
             "ინტერიერები და რეკონსტრუქცია — პირველი ესკიზიდან დასრულებულ შენობამდე."
         ),
         "about_description": (
@@ -270,7 +270,7 @@ STRINGS = {
         "scene_alt": "Уджарма, курорт в Кахетии, архитектор Паата Курдиани",
         "elevation_alt": "Проект гостиницы, Бакуриани",
         "hero_title": "От первого эскиза до готового здания",
-        "hero_line": "Паата и Кети Курдиани, архитекторы в Тбилиси. Дома, гостиницы, интерьеры и строительство.",
+        "hero_line": "Паата и Кети Курдиани, архитекторы в Тбилиси. Жилые комплексы, гостиницы, интерьеры и строительство.",
         "studio_title": "Архитектурное бюро в Тбилиси",
         "day": "День",
         "evening": "Вечер",
@@ -327,7 +327,7 @@ STRINGS = {
         "prev": "Предыдущий проект",
         "next": "Следующий проект",
         "site_description": (
-            "Паата и Кети Курдиани, архитекторы в Тбилиси. Частные дома, гостиницы, рестораны, "
+            "Паата и Кети Курдиани, архитекторы в Тбилиси. Жилые комплексы, гостиницы, рестораны, "
             "интерьеры и реконструкция — от первого эскиза до готового здания."
         ),
         "about_description": (
