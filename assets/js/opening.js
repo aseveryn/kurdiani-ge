@@ -20,7 +20,7 @@
   function over() { return hero.dataset.at === (sky ? 'church' : 'end'); }
   function tick(now) {
     if (over()) { on = false; button.classList.remove('skips'); return; }
-    if (hero.dataset.at !== at) { at = hero.dataset.at; since = now; gone = 0; }
+    if (hero.dataset.at !== at) { at = hero.dataset.at; since = now; gone = film.currentTime; }   // seen again, the film still stands at its end
     // a film that waits or is paused does not count
     if (at === 'film') { seen += Math.max(0, film.currentTime - gone); gone = film.currentTime; }
     else seen += Math.min(.25, (now - last) / 1000);

@@ -127,7 +127,7 @@ OTHERS_LANG = "en"
 
 STRINGS = {
     "en": {
-        "scene_alt": "Ujarma, a resort in Kakheti, designed by Kurdiani Architects",
+        "scene_alt": "Ujarma, a resort in Kakheti, architect Paata Kurdiani",
         "elevation_alt": "Hotel Project in Bakuriani",
         "hero_title": "From the first sketch to the finished building",
         "hero_line": "Paata and Keti Kurdiani, architects in Tbilisi. Houses, hotels, interiors and construction.",
@@ -143,7 +143,7 @@ STRINGS = {
         "all_projects": "All projects",
         "home": "Home",
         "projects_title": "Projects in Tbilisi and across Georgia — Kurdiani Architects",
-        "projects_desc": "The complete portfolio of Kurdiani Architects: houses and villas, hotels, restaurants, offices, interiors and public buildings in Tbilisi and across Georgia.",
+        "projects_desc": "Selected projects by Kurdiani Architects: hotels, restaurants, offices, homes and public buildings in Tbilisi and across Georgia.",
         "cat_residential": "Residential",
         "cat_hotel": "Hotel",
         "cat_restaurant": "Restaurant",
@@ -193,7 +193,7 @@ STRINGS = {
         ),
     },
     "ka": {
-        "scene_alt": "უჯარმა, კურორტი კახეთში, ქურდიანი არქიტექტორები",
+        "scene_alt": "უჯარმა, კურორტი კახეთში, არქიტექტორი პაატა ქურდიანი",
         "elevation_alt": "სასტუმროს პროექტი, ბაკურიანი",
         "hero_title": "პირველი ესკიზიდან დასრულებულ შენობამდე",
         "hero_line": "პაატა და ქეთი ქურდიანი, არქიტექტორები თბილისში. სახლები, სასტუმროები, ინტერიერები და მშენებლობა.",
@@ -209,7 +209,7 @@ STRINGS = {
         "all_projects": "ყველა პროექტი",
         "home": "მთავარი",
         "projects_title": "პროექტები თბილისსა და საქართველოში — ქურდიანი არქიტექტორები",
-        "projects_desc": "ქურდიანი არქიტექტორების სრული პორტფოლიო: სახლები და ვილები, სასტუმროები, რესტორნები, ოფისები, ინტერიერები და საზოგადოებრივი შენობები თბილისსა და საქართველოში.",
+        "projects_desc": "ქურდიანი არქიტექტორების შერჩეული პროექტები: სასტუმროები, რესტორნები, ოფისები, საცხოვრებელი სახლები და საზოგადოებრივი შენობები თბილისსა და საქართველოში.",
         "cat_residential": "საცხოვრებელი",
         "cat_hotel": "სასტუმრო",
         "cat_restaurant": "რესტორანი",
@@ -259,7 +259,7 @@ STRINGS = {
         ),
     },
     "ru": {
-        "scene_alt": "Уджарма, курорт в Кахетии, Kurdiani Architects",
+        "scene_alt": "Уджарма, курорт в Кахетии, архитектор Паата Курдиани",
         "elevation_alt": "Проект гостиницы, Бакуриани",
         "hero_title": "От первого эскиза до готового здания",
         "hero_line": "Паата и Кети Курдиани, архитекторы в Тбилиси. Дома, гостиницы, интерьеры и строительство.",
@@ -275,7 +275,7 @@ STRINGS = {
         "all_projects": "Все проекты",
         "home": "Главная",
         "projects_title": "Проекты в Тбилиси и по всей Грузии — Kurdiani Architects",
-        "projects_desc": "Полное портфолио Kurdiani Architects: дома и виллы, гостиницы, рестораны, офисы, интерьеры и общественные здания в Тбилиси и по всей Грузии.",
+        "projects_desc": "Избранные проекты Kurdiani Architects: гостиницы, рестораны, офисы, жилые дома и общественные здания в Тбилиси и по всей Грузии.",
         "cat_residential": "Жильё",
         "cat_hotel": "Гостиница",
         "cat_restaurant": "Ресторан",

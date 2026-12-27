@@ -13,9 +13,9 @@ async function finish(){                                              /* the las
 }
 async function start(){
   done=held=false;
-  if(at()==='end'){at('film');await sleep(400)}                        /* again: the photo leaves first, by day */
+  if(at()==='end'){at('film');await sleep(400);if(done)return}         /* again: the photo leaves first, by day; skipped meanwhile, it stays the photo */
   turn(hero,'day');
-  try{film.currentTime=0;await film.play();at('film');say()}catch{finish()}                /* autoplay refused, as in a phone's low power mode: straight to the photo */
+  try{film.currentTime=0;await film.play();if(done)return film.pause();at('film');say()}catch{finish()}                /* autoplay refused, as in a phone's low power mode: straight to the photo */
 }
 btn.addEventListener('click',()=>{
   if(done)return start();

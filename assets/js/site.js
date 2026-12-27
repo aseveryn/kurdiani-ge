@@ -302,7 +302,19 @@
     }
     if (calm || !root.classList.contains('draws')) return plain();
     try { press = new Press(cv); } catch (e) { return plain(); }
-    press.onlost = function () { sc.classList.add('lost'); };
+    // a phone may take the graphics away from a page left open: then the two photographs go on alone
+    var night = null;
+    function byPhoto() {
+      var to = night && G.dusk > cut() ? 'evening' : 'day';   // bone words only over the evening
+      sc.dataset.time = to; say(to === 'evening' ? 1 : 0);
+    }
+    press.onlost = function () {
+      sc.classList.add('lost'); stage = 'go'; G.build = 1; emblem.style.setProperty('--built', 1);
+      var el = $('.scene-dusk', sc);
+      $$('[data-srcset]', el).forEach(function (s) { s.srcset = s.dataset.srcset; });
+      settled($('img', el)).then(function (im) { night = im; onscroll(); }, function () {});
+      onscroll();
+    };
 
     // turning a phone swaps the photo a moment after the resize: wait for the one that fits
     function matching(im) {
@@ -328,7 +340,7 @@
         tex.P = press.texture(r[0]); tex.O = press.texture(r[1], true); dirty = true;
         live.add(frame); wake();
         // evening is fetched once the morning is on screen
-        setTimeout(function () { picture(d.dusk).then(function (im) { if (set === kind) { tex.D = press.texture(im); dirty = true; wake(); } }).catch(function () {}); }, 900);
+        setTimeout(function () { picture(d.dusk).then(function (im) { if (set === kind) { tex.D = press.texture(im); dirty = true; live.add(frame); wake(); } }).catch(function () {}); }, 900);
       });
     }
     var fit, box;
@@ -343,6 +355,7 @@
       onward.style.setProperty('--y', Math.min(1, y / .9).toFixed(4)); onward.classList.toggle('full', y >= .9);
       G.dusk = ramp(y, .04, .90);
       if (stage !== 'draw' && G.build) mark(G.dusk > cut() ? 'evening' : 'day');
+      if (press.lost) return byPhoto();
       live.add(frame); wake();
     }
     addEventListener('scroll', onscroll, { passive: true });
@@ -354,6 +367,7 @@
     });
 
     function frame(dt) {
+      if (press.lost) return false;
       if (stage === 'wait') return;
       var L = S.line, B = S.build, N = S.dusk;
       if (stage === 'draw') {   // lines, a breath, then the house
@@ -441,8 +455,10 @@
   });
 
   // ===== lightbox ===========================================================
-  var slides = $$('[data-lightbox]');
-  if (!slides.length) return;
+  // the film of a story ends on a photograph the page already shows: it counts once
+  var shown = $$('[data-lightbox]'), slides = [], place = {};
+  if (!shown.length) return;
+  shown.forEach(function (el) { var u = el.getAttribute('data-lightbox'); if (!(u in place)) place[u] = slides.push(el) - 1; });
   var lb = document.createElement('div');
   lb.className = 'lightbox'; lb.hidden = true;
   lb.setAttribute('role', 'dialog'); lb.setAttribute('aria-modal', 'true'); lb.setAttribute('aria-label', T.lightbox);
@@ -466,7 +482,8 @@
     lb.hidden = true; root.classList.remove('locked'); idx = -1;
     if (lastFocus && lastFocus.focus) lastFocus.focus();
   }
-  slides.forEach(function (el, i) {
+  shown.forEach(function (el) {
+    var i = place[el.getAttribute('data-lightbox')];
     el.addEventListener('click', function () { open(i); });
     // the triggers are <img role="button" tabindex="0">, so they need the
     // keyboard activation a real button would give for free

@@ -321,7 +321,7 @@
     var begun = calm;
     new IntersectionObserver(function (es) {
       near = es[es.length - 1].isIntersecting;
-      if (near && !begun) { begun = true; setTimeout(play, 500); }
+      if (near && !begun) { begun = true; setTimeout(function () { if (near) play(); else begun = false; }, 500); }   // not for somebody who only flew past
       else if (rolling && video.src) { if (near) start(); else video.pause(); }
     }, { threshold: .45 }).observe(reel);
   }
