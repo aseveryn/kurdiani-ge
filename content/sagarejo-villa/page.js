@@ -27,39 +27,42 @@ function speak(l,keep){
 $('#lang').addEventListener('change',e=>speak(e.target.value,true));
 
 /* opening: the drawing, the film that starts exactly on it, then the finished picture by day and in the evening */
-const stage=$('.stage'),film=$('video',stage),btn=$('.pp',stage),sw=$('.sw',stage),born=performance.now(),tall=matchMedia('(max-aspect-ratio:1/1)'); let held=false,done=false,timer=0;
+const stage=$('.stage'),film=$('video',stage),btn=$('.pp',stage),sw=$('.sw',stage),born=performance.now(),tall=matchMedia('(max-aspect-ratio:1/1)'); let held=false,done=false;
 const sleep=ms=>new Promise(y=>setTimeout(y,ms)),press=(s,t)=>$$('button',s).forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));
 const picture=t=>$(`.end[data-t=${t}] img`,stage);
-function say(){const k=done?'again':held||film.paused?'play':'pause';btn.dataset.s=k;const s=$('span',btn);s.dataset.k=k;s.textContent=T[k][lang]}
+function say(){const k=done?film.currentTime?'again':'play':held||film.paused?'play':'pause';btn.dataset.s=k;const s=$('span',btn);s.dataset.k=k;s.textContent=T[k][lang]}
 function light(t){stage.dataset.t=t;press(sw,t)}
+/* the evening leaves the line to the first picture */
+function others(){for(const k of['srcset','src'])$$(`[data-${k}]`,stage).forEach(e=>{e.setAttribute(k,e.dataset[k]);e.removeAttribute('data-'+k)})}
 async function finish(){
-  if(done)return; done=true; say(); clearTimeout(timer);
+  if(done)return; done=true; say();
   try{await picture('day').decode()}catch{}
-  light('day'); stage.dataset.at='end'; await sleep(still?0:2600);
-  picture('eve').loading='eager'; try{await picture('eve').decode()}catch{}
+  others(); light('day'); stage.dataset.at='end'; await sleep(still?0:2600);
+  try{await picture('eve').decode()}catch{}
   if(done&&!held&&!still)light('eve');
 }
-async function start(){
-  done=false; held=false; stage.dataset.at='plan';
-  try{film.currentTime=0;await film.play();stage.dataset.at='film';say()}catch{finish()}      /* autoplay refused, as in a phone's low power mode: straight to the picture */
-}
 function load(){film.src=`film/opening-${tall.matches?'tall':'wide'}.mp4`;film.load()}
+async function start(){
+  done=held=false; if(!film.src)load();
+  if(film.readyState>2)stage.dataset.at='plan';else btn.classList.add('wait');      /* not there yet: the picture stays until it plays */
+  try{film.currentTime=0;await film.play();stage.dataset.at='film';say()}catch{finish()}      /* autoplay refused, as in a phone's low power mode: straight to the picture */
+  btn.classList.remove('wait');
+}
 btn.addEventListener('click',()=>{
   if(done)return start();
   if(held||film.paused){held=false;film.play().catch(finish)}else{held=true;film.pause()}
   say();
 });
 sw.addEventListener('click',e=>{const b=e.target.closest('button');if(b){held=true;light(b.dataset.t)}});
-const drawn=f=>setTimeout(f,Math.max(0,3300-(performance.now()-born)));                          /* the drawing needs three seconds to appear */
+const inked=sleep(Math.max(0,2200-(performance.now()-born)));                          /* the drawing needs so long to appear */
 film.addEventListener('ended',finish); stage.addEventListener('skip',()=>{film.pause();finish()});      /* 'skip' comes from the button that kurdiani.ge adds */
- film.addEventListener('error',()=>drawn(finish)); for(const k of['play','pause'])film.addEventListener(k,say);
+film.addEventListener('error',()=>{if(stage.dataset.at==='film')finish()}); for(const k of['play','pause'])film.addEventListener(k,say);
 if(still)finish();
-else{
-  const ok=()=>{clearTimeout(timer);drawn(()=>done||start())};
-  film.addEventListener('canplaythrough',ok,{once:true}); timer=setTimeout(()=>{film.removeEventListener('canplaythrough',ok);finish()},9000);      /* a slow line: the picture instead of a wait */
-  load();
-  tall.addEventListener('change',()=>{load();if(!done)finish()});
+else{      /* the picture is fetched first, then the film. A slow line: once the drawing is there, the picture instead of a wait; the film stays behind the button */
+  const come=picture('day').decode().catch(()=>{}).then(()=>new Promise(y=>{others();film.addEventListener('canplaythrough',()=>y(true),{once:true});film.addEventListener('error',()=>y(false),{once:true});if(!film.src)load()}));
+  inked.then(()=>Promise.race([come,sleep(1200)])).then(ok=>done||(ok?start():finish()));
 }
+tall.addEventListener('change',()=>{if(film.src)load();if(!done)finish()});
 new IntersectionObserver(([e])=>{if(done||held||stage.dataset.at!=='film')return;e.isIntersecting?film.play().catch(()=>{}):film.pause()},{threshold:.2}).observe(stage);
 const bar=$('.bar'); let last=scrollY;
 addEventListener('scroll',()=>{if(Math.abs(scrollY-last)>6){bar.classList.toggle('off',scrollY>last&&scrollY>innerHeight*.4);last=scrollY}},{passive:true});

@@ -47,4 +47,14 @@ html:has(.bar .to) :is(#studio, .studio-home) { border-radius: 0; }
   html:has(.bar .to) .studio-home span { display: none; }
   html:lang(ka):has(.bar .to) .bar .links a:first-child { display: none; }
 }
+/* the end of the page: the way to all projects, © year and studio */
+.closing { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 14px 40px; }
+.closing p { max-width: none; margin: 0; }
+.every a { color: inherit; font-size: 1.1em; line-height: 1.4; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em; }
+.every span { display: inline-block; margin-left: .4em; }
+.rights { font-size: 15px; line-height: 1.45; opacity: .72; }
+.fine .rights { font-size: inherit; opacity: 1; }
+.closing [lang] { display: none; }
+html:lang(ka) .closing [lang=ka], html:lang(en) .closing [lang=en], html:lang(ru) .every [lang=ru], html:lang(ru) .rights [lang=en] { display: inline; }
+@media (max-width: 820px) { .closing { flex-direction: column; gap: 26px; } .mail + .closing { margin-top: 40px; } }
 @media print { #studio { display: none; } }

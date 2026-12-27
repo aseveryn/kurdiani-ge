@@ -19,12 +19,13 @@
   // photo, `dusk` lets the evening fall and the lamps come on. The opening
   // scene carries an exact map of what gets built when, taken from the 3D
   // model; elsewhere height and tone stand in for it. The paper is never blank:
-  // a fifth of every line is there from the start, like pencil under the ink.
+  // a fifth of every line is there from the start, like pencil under the ink;
+  // on the first screen of the home page more than half (`lead`).
   // `shade` darkens the evening sky behind the words, see `cut` below.
   var VS = '#version 300 es\nin vec2 p;out vec2 v;void main(){v=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}';
   var FS = [
     '#version 300 es', 'precision highp float;',
-    'in vec2 v;out vec4 c;uniform sampler2D P,L,D,O;uniform vec4 m;uniform vec3 t;uniform vec2 has;uniform float asp,pen,shade;',
+    'in vec2 v;out vec4 c;uniform sampler2D P,L,D,O;uniform vec4 m;uniform vec3 t;uniform vec2 has;uniform float asp,pen,shade,lead;',
     'const vec3 paper=vec3(.937,.941,.929),ink=vec3(.141,.153,.173);',
     'float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}',
     'float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}',
@@ -36,7 +37,7 @@
     ' float o=has.y>.5?texture(O,u).r:(.70*(1.-u.y)+.30*dot(textureLod(P,u,5.5).rgb,vec3(.33)));',
     ' o=clamp(o*.90+(g-.5)*.16+.05,0.,1.);',
     ' float b=t.y*1.42,w=smoothstep(o,o+.12,b),s=smoothstep(o+.20,o+.42,b);',
-    ' float r=.55*u.x+.25*(1.-u.y)+.2*g,l=(1.-texture(L,u).r)*max(.2,smoothstep(r,r+.22,t.x*1.22));l=min(1.,l*mix(1.,pen,smoothstep(.05,.28,l)));',
+    ' float r=.55*u.x+.25*(1.-u.y)+.2*g,l=(1.-texture(L,u).r)*max(lead,smoothstep(r,r+.22,t.x*1.22));l=min(1.,l*mix(1.,pen,smoothstep(.05,.28,l)));',
     // watercolour: thin pigment, pooled where the front has just passed
     ' vec3 wash=mix(paper,soft,.62)*(1.-.10*g);wash=mix(wash,wash*soft*1.1,.35*w*(1.-w)*4.);',
     ' vec3 k=mix(paper,wash,w);k=mix(k,ink,l*(1.-.35*s));',
@@ -62,7 +63,7 @@
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
     var at = gl.getAttribLocation(pr, 'p');
     gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0);
-    var U = {}; ['P', 'L', 'D', 'O', 'm', 't', 'has', 'asp', 'pen', 'shade'].forEach(function (n) { U[n] = gl.getUniformLocation(pr, n); });
+    var U = {}; ['P', 'L', 'D', 'O', 'm', 't', 'has', 'asp', 'pen', 'shade', 'lead'].forEach(function (n) { U[n] = gl.getUniformLocation(pr, n); });
     ['P', 'L', 'D', 'O'].forEach(function (n, i) { gl.uniform1i(U[n], i); });
     this.gl = gl; this.U = U; this.canvas = canvas; this.lost = false;
     var self = this;
@@ -90,7 +91,7 @@
     gl.uniform4f(U.m, sx, sy, (1 - sx) * fit.x, (1 - sy) * fit.y);
     gl.uniform3f(U.t, line, build, dusk);
     gl.uniform2f(U.has, tex.D ? 1 : 0, tex.O ? 1 : 0);
-    gl.uniform1f(U.asp, r); gl.uniform1f(U.pen, fit.pen || 1); gl.uniform1f(U.shade, shade || 0);
+    gl.uniform1f(U.asp, r); gl.uniform1f(U.pen, fit.pen || 1); gl.uniform1f(U.shade, shade || 0); gl.uniform1f(U.lead, fit.lead || .2);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
 
@@ -263,7 +264,7 @@
   function startScene() {
     var sc = $('.scene'); if (!sc) return;
     var img = $('.scene-photo img', sc), bar = $('.scene-times', sc), tall = matchMedia('(max-aspect-ratio: 4/5)');
-    var S = { line: 0, build: 0, dusk: 0, shade: 0 }, G = { build: 1, dusk: 0 }, stage = 'wait', clock = 0, state = 'day';
+    var S = { line: 0, build: 0, dusk: 0, shade: 0 }, G = { build: 1, dusk: 0 }, stage = 'wait', clock = 0, inked = 0, state = '';   // no light is chosen before the picture is there
     var press = null, tex = {}, set = null, cv = $('canvas', sc), dirty = true, quick = false;
     try { quick = !!sessionStorage.getItem('seen'); sessionStorage.setItem('seen', '1'); } catch (e) {}
 
@@ -288,7 +289,7 @@
     });
     // without WebGL, or with motion turned down, the photographs do it alone
     function plain() {
-      root.classList.remove('draws'); sc.classList.add('plain');
+      root.classList.remove('draws'); sc.classList.add('plain'); mark('day');
       var night = $('.scene-dusk', sc), ink = $('.scene-ink', sc);
       [night, ink].forEach(function (el) { $$('[data-srcset]', el).forEach(function (s) { s.srcset = s.dataset.srcset; }); });
       bar.addEventListener('click', function (e) {
@@ -331,7 +332,8 @@
         if (set !== kind) return;
         Object.keys(tex).forEach(function (k) { press.gl.deleteTexture(tex[k]); });
         tex = { L: press.texture(im, true) }; S.build = 0;
-        fit = fitOf(img, im); dirty = true; sc.classList.add('ready');
+        fit = fitOf(img, im); fit.lead = .55; dirty = true;   // .scene-ink in main.css
+        sc.classList.add('ready');
         if (stage === 'wait') stage = 'draw';
         live.add(frame); wake();
         return Promise.all([matching(im), order]);
@@ -354,7 +356,7 @@
       var y = clamp(scrollY / travel(), 0, 1);
       onward.style.setProperty('--y', Math.min(1, y / .9).toFixed(4)); onward.classList.toggle('full', y >= .9);
       G.dusk = ramp(y, .04, .90);
-      if (stage !== 'draw' && G.build) mark(G.dusk > cut() ? 'evening' : 'day');
+      if (stage === 'go' && G.build) mark(G.dusk > cut() ? 'evening' : 'day');
       if (press.lost) return byPhoto();
       live.add(frame); wake();
     }
@@ -370,10 +372,11 @@
       if (press.lost) return false;
       if (stage === 'wait') return;
       var L = S.line, B = S.build, N = S.dusk;
-      if (stage === 'draw') {   // lines, a breath, then the house
-        clock += dt * (quick ? 1.9 : 1); if (!tex.P) clock = Math.min(clock, 1.75);
-        S.line = ramp(clock, 0, 1.7); if (G.build) S.build = clamp((clock - 1.75) / 3.1, 0, 1);
+      if (stage === 'draw') {   // the lines darken, and the house soon follows them
+        var step = dt * (quick ? 1.9 : 1); inked += step; clock += step; if (!tex.P) clock = Math.min(clock, .6);
+        S.line = ramp(inked, 0, 1.1); if (G.build) S.build = clamp((clock - .6) / 2.3, 0, 1);
         if (G.dusk > .02) clock += dt * 2;
+        if (S.build > .8) mark(G.dusk > cut() ? 'evening' : 'day');
         if (S.build >= 1) { stage = 'go'; onscroll(); }
       } else {
         S.line = Math.min(1, S.line + dt * 1.2);

@@ -18,6 +18,7 @@
 .pp i{width:11px;height:13px;background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%)}
 .pp[data-s=pause] i{clip-path:polygon(0 0,35% 0,35% 100%,0 100%,0 0,65% 0,100% 0,100% 100%,65% 100%,65% 0)}
 .pp[data-s=again] i{width:13px;clip-path:none;background:none;border:2px solid;border-left-color:transparent;border-radius:50%}
+.pp.wait i{width:13px;height:13px;clip-path:none;background:none;border:2px solid;border-left-color:transparent;border-radius:50%;animation:round 1s linear infinite}@keyframes round{to{rotate:1turn}}      /* pressed before the film is there */
 .pp:focus-visible{outline-color:#f6f0ea;outline-offset:-4px;border-radius:99px}
 .hero .sw,.pp{opacity:0;visibility:hidden;transition:opacity .5s,visibility .5s}
 .stage[data-at=end] .sw,.stage[data-at=film] .pp,.stage[data-at=end] .pp{opacity:1;visibility:visible}

@@ -8,7 +8,7 @@
   var sky = document.querySelector('.sky'), hero = sky || document.querySelector('.ctl').closest('[data-at]');
   var film = hero.querySelector('video'), onward = hero.querySelector('.skip, .go'), beside = hero.querySelector('.pass-go'), button = onward;
   // what comes before the film, and for how many seconds
-  var way = sky ? [['stars', 4.8], ['between', 3.5], ['top', 2.6]] : [['plan', 3.1]], tail = sky ? .45 : 0;
+  var way = sky ? [['stars', 4.8], ['between', 3.5], ['top', 2.6]] : [['plan', +hero.dataset.plan || 3.1]], tail = sky ? .45 : 0;
   var on = false, at = '', since = 0, last = 0, seen = 0, part = 0, gone = 0;
 
   function ahead(now) {            // seconds still to come

@@ -47,6 +47,7 @@ ul,ol{list-style:none;padding:0}dd{margin:0}
 .pp i{width:12px;height:13px;background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%)}
 .pp[data-s=pause] i{clip-path:polygon(0 0,35% 0,35% 100%,0 100%,0 0,65% 0,100% 0,100% 100%,65% 100%,65% 0)}
 .pp[data-s=again] i{width:13px;clip-path:none;background:none;border:2px solid;border-left-color:transparent;border-radius:50%}
+.pp.wait i{width:13px;height:13px;clip-path:none;background:none;border:2px solid;border-left-color:transparent;border-radius:50%;animation:round 1s linear infinite}@keyframes round{to{rotate:1turn}}      /* pressed before the film is there */
 .pp:focus-visible{outline-color:var(--ivory);outline-offset:-4px}
 
 /* opening: the plan draws itself, a film flies from it into the place, then the photo of the same view, by day and in the evening (open.js) */
@@ -65,9 +66,10 @@ ul,ol{list-style:none;padding:0}dd{margin:0}
 .plan .ct{stroke:#a3aaa0;stroke-width:1.5}
 .plan .z{stroke:none}.plan .z-green{fill:#dfe6d8}.plan .z-pave{fill:#ebe8e0}.plan .z-road{fill:#dfdfdb}.plan .rd{stroke:#b9bbb5;stroke-width:.5}.plan .z-water{fill:#cfe0e5;stroke:#8fb0bb;stroke-width:.5}
 .plan .tr{stroke:#93a08c;stroke-width:.45}.plan .pl{stroke:var(--plot);stroke-width:1.5}.plan .b{stroke-width:.65}.plan .w{stroke-width:.4}.plan .f{stroke-width:.28}
-.js .plan .l,.js .plan .pl{stroke-dasharray:1 1.2;stroke-dashoffset:1.05;animation:draw 1.5s cubic-bezier(.5,0,.3,1) forwards;animation-delay:calc(.25s + var(--i,.2)*1.5s)}
-.js .plan .z,.js .plan .ct,.js .plan .tr,.js .plan .rd{opacity:0;animation:show 1.4s 1.5s forwards}
-@keyframes draw{to{stroke-dashoffset:0}}
+/* all of it is there from the first moment, in pencil; the ink follows */
+.js .plan .l,.js .plan .pl{stroke-dasharray:1 1.2;stroke-dashoffset:.5;stroke-opacity:.45;animation:draw 1.1s cubic-bezier(.5,0,.3,1) forwards;animation-delay:calc(var(--i,.2)*1.1s)}
+.js .plan .z,.js .plan .ct,.js .plan .tr,.js .plan .rd{opacity:.6;animation:show 1.2s .3s forwards}
+@keyframes draw{to{stroke-dashoffset:0;stroke-opacity:1}}
 @keyframes show{to{opacity:1}}
 .js .hero>.frame{opacity:0;transition:opacity 1s}.js .hero[data-at=end]>.frame{opacity:1}
 .hero[data-at=end] .pic picture:not([data-t=day]){transition-duration:2.4s}

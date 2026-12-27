@@ -200,6 +200,9 @@ Reasoning is in the comments of `assets/css/main.css` and `assets/js/site.js`.
   on the pages made elsewhere. Those carry the studio's mark and name beside the
   way back: `studio_mark()` in build.py and `assets/css/shell.css`, which also
   knows what to drop on narrow screens.
+- The last line everywhere is © year and studio: `this_year()` in build.py writes it into
+  the footer, `closing()` onto the pages made elsewhere, there with the link to all
+  projects. After New Year the year changes by itself.
 - `404.html` holds all three languages and shows the one of the address.
   The digits are the plan of a house, drawn by `plan404.py` into
   `content/404/plan.svg` (run it, then build.py). Its `plan.css` and `plan.js`

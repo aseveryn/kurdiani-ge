@@ -1,21 +1,27 @@
 'use strict';
 /* opening of version 2: the plan draws itself, the film flies from it into the place, then the evening comes. One screen, nothing to scroll */
-const hero=$('.hero'),stage=$('.stage'),film=$('video',hero),btn=$('.pp',hero),sw=$('.hero .sw'),born=performance.now(); let held=false,done=false,timer=0;
+const hero=$('.hero'),stage=$('.stage'),film=$('video',hero),btn=$('.pp',hero),sw=$('.hero .sw'),born=performance.now(); let held=false,done=false;
 const sleep=ms=>new Promise(y=>setTimeout(y,ms));
 /* say: what the button does now */
-function say(){const k=done?'again':held||film.paused?'play':'pause';btn.dataset.s=k;const s=$('span',btn);s.dataset.k=k;s.textContent=T[k][lang]}
+function say(){const k=done?film.currentTime?'again':'play':held||film.paused?'play':'pause';btn.dataset.s=k;const s=$('span',btn);s.dataset.k=k;s.textContent=T[k][lang]}
 function light(t){stage.dataset.t=t;press(sw,t)}
 const picture=t=>$(`.end[data-t=${t}] img`,stage);
+/* the evening and the still of the long film leave the line to the first picture */
+function others(){for(const k of['srcset','src','poster'])$$(`[data-${k}]`).forEach(e=>{e.setAttribute(k,e.dataset[k]);e.removeAttribute('data-'+k)})}
 async function finish(){                                              /* the last frame of the film and the finished picture are the same view */
-  if(done)return; done=true; say(); clearTimeout(timer);
+  if(done)return; done=true; say();
   try{await picture('day').decode()}catch{}
+  others();
   light('day'); stage.dataset.at='end'; await sleep(still?0:1300);
   try{await picture('eve').decode()}catch{}
   if(done&&!held)light('eve');
 }
+function fetchFilm(){if(!film.src){film.src=`film/opening-${innerWidth<760?1280:1920}.mp4`;film.load()}}
 async function start(){
-  done=false; held=false; stage.dataset.at='plan';
+  done=held=false; fetchFilm();
+  if(film.readyState>2)stage.dataset.at='plan';else btn.classList.add('wait');      /* not there yet: the picture stays until it plays */
   try{film.currentTime=0;await film.play();stage.dataset.at='film';say()}catch{finish()}                /* autoplay refused, as in a phone's low power mode: straight to the picture */
+  btn.classList.remove('wait');
 }
 btn.addEventListener('click',()=>{
   if(done)return start();
@@ -23,14 +29,13 @@ btn.addEventListener('click',()=>{
   say();
 });
 sw.addEventListener('click',e=>{const b=e.target.closest('button');if(b){held=true;light(b.dataset.t)}});
-const drawn=f=>setTimeout(f,Math.max(0,3300-(performance.now()-born)));                                    /* the plan needs three seconds to draw itself */
+const inked=sleep(Math.max(0,2400-(performance.now()-born)));                                    /* the plan needs so long to draw itself */
 film.addEventListener('ended',finish); stage.addEventListener('skip',()=>{film.pause();finish()});      /* 'skip' comes from the button that kurdiani.ge adds */
- film.addEventListener('error',()=>drawn(finish)); for(const k of['play','pause'])film.addEventListener(k,say);
+film.addEventListener('error',()=>{if(stage.dataset.at==='film')finish()}); for(const k of['play','pause'])film.addEventListener(k,say);
 if(still)finish();
-else{
-  film.src=`film/opening-${innerWidth<760?1280:1920}.mp4`; film.load();
-  const ok=()=>{clearTimeout(timer);drawn(()=>done||start())};
-  film.addEventListener('canplaythrough',ok,{once:true}); timer=setTimeout(()=>{film.removeEventListener('canplaythrough',ok);finish()},9000);   /* a slow line: the picture instead of a wait */
+else{      /* the picture is fetched first, then the film. A slow line: once the plan is drawn, the picture instead of a wait; the film stays behind the button */
+  const come=picture('day').decode().catch(()=>{}).then(()=>new Promise(y=>{others();film.addEventListener('canplaythrough',()=>y(true),{once:true});film.addEventListener('error',()=>y(false),{once:true});fetchFilm()}));
+  inked.then(()=>Promise.race([come,sleep(1200)])).then(ok=>done||(ok?start():finish()));
 }
 /* the film rests while nobody sees it */
 new IntersectionObserver(([e])=>{if(done||held||stage.dataset.at!=='film')return;e.isIntersecting?film.play().catch(()=>{}):film.pause()},{threshold:.2}).observe(hero);

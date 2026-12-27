@@ -26,6 +26,7 @@ content/footer.<lang>.html.
 Usage: python3 build.py [--clean]
 """
 import argparse
+import datetime
 import functools
 import hashlib
 import html
@@ -989,6 +990,33 @@ def studio_mark(file):
         f.write(text)
 
 
+def this_year():
+    """© and the year. The year is the one of the build, and a page that nobody
+    rebuilt after New Year puts it right by itself."""
+    return (f'© <span>{datetime.date.today().year}</span><script>(s=>{{const y=new Date().getFullYear();'
+            "if(y>+s.textContent)s.textContent=y})(document.currentScript.previousElementSibling)</script>")
+
+
+def closing(file):
+    """The end of a page made elsewhere (css/shell.css): the way to all projects,
+    unless the page has one of its own, and © year and studio. Most of these
+    pages change their language in place, so every language is there."""
+    with open(file, encoding="utf-8", newline="") as f:
+        text = f.read()
+    every = "" if "data-all" in text else '<p class="every">' + "".join(
+        f'<a lang="{l["code"]}" href="{url_for(l["code"], "projects/")}">{t(l["code"], "all_projects")}'
+        '<span aria-hidden="true">&rarr;</span></a>' for l in LANGS) + "</p>"
+    line = (f'<div class="closing">{every}<p class="rights">{this_year()} <span lang="ka">{t("ka", "brand")}</span>'
+            f'<span lang="en">{t("en", "brand")}</span></p></div>')
+    # the land page ends with a block of small print; there it belongs into that
+    text, n = re.subn(r"(</p>)(</div></footer>)" if '<div class="fine">' in text else "()(</footer>)",
+                      lambda m: m[1] + line + m[2], text)
+    if n != 1:
+        sys.exit(f"{file}: no footer to put the year in")
+    with open(file, "w", encoding="utf-8", newline="") as f:
+        f.write(text)
+
+
 def opening_button(file):
     """The button that skips the opening of a page made elsewhere and fills as
     the opening goes (js/opening.js). The cathedral has one of its own; where a
@@ -1057,7 +1085,7 @@ def scene_dir(name):
 
 
 def footer(lang):
-    contact = read_lang_file(CONTENT, "footer", lang)
+    contact = read_lang_file(CONTENT, "footer", lang).replace('<div class="footer-name">', f'<div class="footer-name">{this_year()} ', 1)
     call = re.search(r'<p class="cta-line">(.*?)</p>',
                      read_lang_file(os.path.join(CONTENT, "home"), "intro", lang), re.S)
     night = ""
@@ -1482,7 +1510,7 @@ def scene(lang):
           <p>{who}. <span>{what}</span></p>
         </div>
         <div class="scene-bar">
-          <div class="pill scene-times">{button("day", "true")}{button("evening", "false")}</div>
+          <div class="pill scene-times">{button("day", "false")}{button("evening", "false")}</div>
           <div class="pill"><a href="/ujarma/?lang={lang}">{html.escape(t(lang, "walk"))} <span aria-hidden="true">&rarr;</span></a></div>
           <div class="pill onward"><a href="#after-scene"><svg viewBox="0 0 14 16" aria-hidden="true"><path d="M7 1v13M1.5 8.5L7 14l5.5-5.5"/></svg><span><span>{html.escape(t(lang, "onward"))}</span><span>{html.escape(t(lang, "about"))}</span></span>{MOON_SVG}</a></div>
         </div>
@@ -1991,6 +2019,7 @@ def main():
         page = os.path.join(DOCS, *part.strip("/").split("/"), "index.html")
         languages(page, hide=False, to=KUTAISI_PATHS if lang == "en" else None)
         studio_mark(page)
+        closing(page)
         opening_button(page)
 
     # self-contained presentations, served as they are but for the list of
@@ -2007,6 +2036,7 @@ def main():
         languages(os.path.join(DOCS, *page.split("/"), "index.html"), to={c: 1 for c in offered}, kept=kept)
     for name in ("sagarejo-villa", "ujarma"):
         studio_mark(os.path.join(DOCS, name, "index.html"))
+        closing(os.path.join(DOCS, name, "index.html"))
         opening_button(os.path.join(DOCS, name, "index.html"))
 
     projects = load_projects()
@@ -2038,6 +2068,7 @@ def main():
                       to={l["code"]: url_for(l["code"], p["slug"] + "/") for l in LANGS if every or l["code"] in offered}
                       if lang_def["code"] == DEFAULT_LANG else None)
             studio_mark(page)
+            closing(page)
             opening_button(page)
 
     # entries with a link: have a tile but no project page of their own

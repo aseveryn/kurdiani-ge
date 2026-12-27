@@ -168,7 +168,7 @@ main:focus { outline: none; }
 .scene[data-time=evening] .scene-dusk { opacity: 1; }
 .scene-ink { position: absolute; inset: 0; background: var(--paper); }
 /* the pencil lines under the drawing: there before the script and the canvas are */
-.draws .scene .scene-ink { opacity: .2; transition: none; }
+.draws .scene .scene-ink { opacity: .55; transition: none; }   /* fit.lead in site.js */
 .draws .scene.lost .scene-ink { opacity: 0; }
 .scene-ink img { mix-blend-mode: multiply; }
 .scene-dusk::after { content: ''; position: absolute; inset: 0; height: 66vh; background: linear-gradient(rgba(24, 24, 46, .5) 55%, rgba(24, 24, 46, 0)); }
