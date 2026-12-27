@@ -193,14 +193,14 @@ figcaption{font-size:.84em;color:var(--soft);margin-top:1.6em}
 .big{font-size:clamp(3.2rem,8.6vw,10rem);font-weight:500;letter-spacing:-.05em;line-height:.88;white-space:nowrap;margin-left:-.04em;max-width:none;font-variant-numeric:tabular-nums}
 .game .unit{margin-top:1.3em;max-width:24em;color:var(--dim)}.game h2{font-size:clamp(1.5rem,1.1rem + 1.4vw,2.5rem);line-height:1.1}.game h2+p{margin-top:.9em}.game .tiny{margin-top:1.2em;color:var(--dim)}
 
-/* the offer: inside the crimson square */
-.offer{display:grid;grid-template-columns:7fr 5fr;gap:clamp(36px,5vw,90px);background:var(--plot);color:var(--ivory);padding:clamp(80px,16svh,190px) var(--edge);align-items:end}
-.offer h2{font-size:clamp(1.5rem,1rem + 2.1vw,3.1rem);letter-spacing:-.025em}
-.offer .big{margin-top:.42em;margin-bottom:.32em}
-.offer .btn.main{background:var(--night)}.offer .btn.main:hover{background:#000}
-.offer dl>div{padding:1.05em 0 1.2em;border-top:1px solid rgb(255 251 246/.5)}.offer dt{font-size:1.12em;font-weight:560}.offer dd{margin-top:.25em}
+/* the offer: what one gets stands large, the price small beneath it, on calm paper; crimson only on the way to the owner (27 December 2026) */
+.offer{display:grid;grid-template-columns:7fr 5fr;gap:clamp(36px,5vw,90px);padding:clamp(80px,16svh,190px) var(--edge) clamp(20px,4svh,50px);align-items:start}
+.offer h2{font-size:clamp(2rem,1.2rem + 3.1vw,4.4rem);line-height:1.04;letter-spacing:-.035em;max-width:11em;text-wrap:balance}
+.offer .big{font-size:clamp(1.45rem,1.2rem + .75vw,2rem);letter-spacing:-.02em;line-height:1.15;margin:1.5em 0 .2em}.offer .big+p{color:var(--soft)}
+.offer .btn{background:none;box-shadow:inset 0 0 0 1px var(--ink)}.offer .btn:hover{background:var(--ink);color:var(--ivory)}
+.offer .btn.main{background:var(--plot);box-shadow:none}.offer .btn.main:hover{background:#a8213b}
+.offer dl>div{padding:1.05em 0 1.2em;border-top:1px solid var(--ink)}.offer dt{font-size:1.12em;font-weight:560}.offer dd{margin-top:.25em;color:var(--soft)}
 .steps{counter-reset:s;display:flex;flex-wrap:wrap;gap:.15em .55em}.steps li{display:flex;align-items:center;gap:.55em}.steps li:not(:last-child)::after{content:'';width:.42em;height:.42em;border:solid;border-width:1.6px 1.6px 0 0;rotate:45deg}
-.offer :focus-visible{outline-color:var(--ivory)}
 
 /* everything else, folded */
 .folds{display:grid;grid-template-columns:4fr 8fr;gap:var(--gap);padding:var(--air) var(--edge)}
@@ -264,4 +264,5 @@ footer :focus-visible{outline-color:var(--gold)}
 html:not(.js) .stage{position:relative;height:auto;padding:var(--air) var(--edge)}html:not(.js) .stage canvas{display:none}html:not(.js) .caps{display:grid;gap:56px}html:not(.js) .cap{position:static;width:auto;text-align:left}html:not(.js) .film video{cursor:auto}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01s!important;animation-delay:0s!important;transition-duration:.01s!important;transition-delay:0s!important}}
 @media print{.hero>.frame,.hero::after{opacity:1!important}.hero .site,.ctl,.bar,.sw,.view,.acts,.tools,.start{display:none!important}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.scene{height:auto!important}.stage{position:static;height:auto;padding:40px var(--edge)}.stage canvas{display:none}.cap{position:static!important;opacity:1!important;visibility:visible!important;margin-bottom:30px;width:auto!important;text-align:left!important}.js .bars :is(.sq,.none){clip-path:none}}
+@media(max-width:760px){.offer{padding-top:64px;padding-bottom:0}.offer .big{font-size:1.45rem}}
 @media(max-width:345px){.offer .btn{white-space:normal;max-width:100%}}
