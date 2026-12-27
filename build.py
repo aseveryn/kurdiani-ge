@@ -41,6 +41,7 @@ from concurrent.futures import ThreadPoolExecutor
 from PIL import Image, ImageOps
 
 import logo
+import schemes
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 CONTENT = os.path.join(ROOT, "content")
@@ -176,6 +177,9 @@ STRINGS = {
         "brand": "Kurdiani Architects",
         "home_title": "Architects in Tbilisi, Georgia — Kurdiani Architects",
         "about_page_title": "Paata and Keti Kurdiani — Kurdiani Architects, Tbilisi",
+        "how_title": "How we work",
+        "how_page_title": "How we work, from the plot to the finished building — Kurdiani Architects",
+        "how_description": "The five steps of a project with Kurdiani Architects in Tbilisi: first talk and site, sketch, working drawings, permit, construction. What you have after each step and how long it takes.",
         "project_desc": (
             "{title} — an architecture project by Kurdiani Architects, "
             "the Tbilisi practice of Paata and Keti Kurdiani."
@@ -242,6 +246,9 @@ STRINGS = {
         "brand": "ქურდიანი არქიტექტორები",
         "home_title": "არქიტექტურული სტუდია თბილისში — ქურდიანი არქიტექტორები",
         "about_page_title": "პაატა და ქეთი ქურდიანი — ქურდიანი არქიტექტორები, თბილისი",
+        "how_title": "როგორ ვმუშაობთ",
+        "how_page_title": "როგორ ვმუშაობთ: ნაკვეთიდან დასრულებულ შენობამდე — ქურდიანი არქიტექტორები",
+        "how_description": "პროექტის ხუთი ნაბიჯი: საუბარი და ნაკვეთი, ესკიზი, სამუშაო ნახაზები, ნებართვა, მშენებლობა. რას იღებთ თითო ნაბიჯის ბოლოს და რამდენ ხანს გრძელდება.",
         "project_desc": (
             "{title} — არქიტექტურული პროექტი. ქურდიანი არქიტექტორები, "
             "პაატა და ქეთი ქურდიანების სტუდია თბილისში."
@@ -308,6 +315,9 @@ STRINGS = {
         "brand": "Kurdiani Architects",
         "home_title": "Архитекторы в Тбилиси — архитектурное бюро Kurdiani Architects",
         "about_page_title": "Паата и Кети Курдиани — Kurdiani Architects, Тбилиси",
+        "how_title": "Как мы работаем",
+        "how_page_title": "Как мы работаем: от участка до готового здания — Kurdiani Architects",
+        "how_description": "Пять шагов проекта в Kurdiani Architects: разговор и участок, эскиз, рабочие чертежи, разрешение, стройка. Что у вас на руках после каждого шага и сколько он занимает.",
         "project_desc": (
             "{title} — архитектурный проект бюро Kurdiani Architects, "
             "студии Пааты и Кети Курдиани в Тбилиси."
@@ -1614,7 +1624,7 @@ def offer(lang, elevation=True):
     return f"""
     <section class="wrap offer">
       {top}
-      <div class="offer-list">{services}</div>
+      <div class="offer-list">{services}<a class="go" href="{url_for(lang, HOW)}">{html.escape(t(lang, "how_title"))} <span aria-hidden="true">&rarr;</span></a></div>
     </section>"""
 
 
@@ -1776,6 +1786,105 @@ def render_about(lang):
     write(os.path.join(DOCS, *filter(None, [lang_dir(lang), "about"]), "index.html"), page)
 
 
+HOW = "how-we-work/"
+
+
+def read_how(lang):
+    """content/how-we-work/page.<lang>.txt. One block a line:
+        > the sentence the page opens with
+        ## Step        its text; = Name | Value; ~ an example from a real project
+        ! Caption      of the photograph the steps end in
+        # Heading      a chapter after the steps; - starts a line of a list
+    {words|slug} links to a project. [? ...] is an answer the architects still
+    owe: it is marked on the page, and until the last one is gone the page asks
+    search engines to stay away and the build says how many are left."""
+    page = {"open": "", "steps": [], "photo": "", "rest": []}
+    here = None
+    with open(os.path.join(CONTENT, "how-we-work", f"page.{lang}.txt"), encoding="utf-8") as f:
+        lines = [x.strip() for x in f if x.strip()]
+    for x in lines:
+        if x.startswith("> "):
+            page["open"] = x[2:]
+        elif x.startswith("! "):
+            page["photo"] = x[2:]
+        elif x.startswith("## "):
+            here = (x[3:], [])
+            page["steps"].append(here)
+        elif x.startswith("# "):
+            here = (x[2:], [])
+            page["rest"].append(here)
+        else:
+            kind = {"=": "fact", "~": "case", "-": "item"}.get(x[0], "text")
+            here[1].append((kind, x if kind == "text" else x[1:].strip()))
+    page["open_answers"] = sum(x.count("[?") for x in lines)
+    return page
+
+
+def render_how(projects, lang):
+    page = read_how(lang)
+    words = lambda x: re.sub(r"\[\? *([^\]]*)\]", r'<mark class="ask">\1</mark>', rich(x, lang))
+
+    def blocks(items):
+        out, facts, listed = [], [], []
+        for kind, x in items:
+            if kind == "fact":
+                k, v = (y.strip() for y in x.split("|", 1))
+                facts.append(f"<div><dt>{html.escape(k)}</dt><dd>{words(v)}</dd></div>")
+            elif kind == "item":
+                listed.append(f"<li>{words(x)}</li>")
+            else:
+                if listed:
+                    out.append(f"<ul>{''.join(listed)}</ul>")
+                    listed = []
+                out.append(f'<p class="case">{words(x)}</p>' if kind == "case" else f"<p>{words(x)}</p>")
+        if facts:
+            at = next((i for i, x in enumerate(out) if 'class="case"' in x), len(out))
+            out.insert(at, f"<dl>{''.join(facts)}</dl>")
+        return "".join(out + ([f"<ul>{''.join(listed)}</ul>"] if listed else []))
+
+    steps = "".join(
+        f'<li><h2><span>{n}</span> {html.escape(name)}</h2><div class="schemes one">{schemes.way(n)}</div>{blocks(items)}</li>'
+        for n, (name, items) in enumerate(page["steps"], start=1))
+    house = next(p for p in projects if p["slug"] == "condominium-on-aleksidze-str-tbilisi-georgia")
+    entries, _, _, _ = lead(house)
+    img = picture(entries, entries[-1][1], "100vw", f'alt="{html.escape(title_of(house, lang))}" loading="lazy" decoding="async"')
+    rest = "".join(f'<section class="chapter"><h2>{html.escape(name)}</h2><div class="words">{blocks(items)}</div></section>'
+                   for name, items in page["rest"])
+
+    jsonld = graph(
+        lang,
+        organization_ld(lang),
+        {
+            "@type": "WebPage",
+            "@id": f"{DOMAIN}{url_for(lang, HOW)}#page",
+            "url": f"{DOMAIN}{url_for(lang, HOW)}",
+            "name": t(lang, "how_title"),
+            "description": t(lang, "how_description"),
+            "inLanguage": lang,
+            "about": {"@id": f"{DOMAIN}/#organization"},
+        },
+        breadcrumb_ld(lang, [(t(lang, "about"), "about/"), (t(lang, "how_title"), HOW)]),
+    )
+    out = head(lang, t(lang, "how_page_title"), HOW, description=t(lang, "how_description"), jsonld=jsonld,
+               og_image=f"{DOMAIN}{entries[-1][1]}",
+               preload='  <meta name="robots" content="noindex">\n' if page["open_answers"] else "")
+    out += header_nav(lang, "how", HOW)
+    out += f"""
+    <article class="wrap page-top">
+      <h1 class="display">{html.escape(t(lang, "how_title"))}</h1>
+      <p class="lead story-open">{words(page["open"])}</p>
+      <div class="way">
+        <div class="sheet schemes" aria-hidden="true">{schemes.way()}</div>
+        <ol>{steps}</ol>
+      </div>
+      <figure class="shot whole way-end" style="--ar:1.9;--at:{house["focus"] or "50% 50%"}"><a href="{href_of(house, lang)}">{img}</a><figcaption>{html.escape(page["photo"])}</figcaption></figure>
+      <div class="story">{rest}</div>
+    </article>"""
+    out += footer(lang)
+    write(os.path.join(DOCS, *filter(None, [lang_dir(lang), HOW.strip("/")]), "index.html"), out)
+    return page["open_answers"]
+
+
 def render_404():
     """The page for addresses that do not exist: a house whose rooms read 4 0 4, and
     somebody who looks into every one of them (content/404/, the plan is drawn by
@@ -1933,7 +2042,7 @@ def main():
 
     # entries with a link: have a tile but no project page of their own
     paged = [p for p in projects if not p["link"] and not p["own"]]
-    paths = ["", "projects/", "about/"] + [p["slug"] + "/" for p in projects if not p["link"]]
+    paths = ["", "projects/", "about/", HOW] + [p["slug"] + "/" for p in projects if not p["link"]]
     for lang_def in LANGS:
         lang = lang_def["code"]
         render_home(projects, lang)
@@ -1944,6 +2053,9 @@ def main():
                 nxt=paged[(i + 1) % len(paged)],
             )
         render_about(lang)
+        waiting = render_how(projects, lang)
+    if waiting:
+        print(f"{HOW} is not ready to publish: {waiting} answers missing in content/how-we-work/")
 
     for lang_def in LANGS:       # /contact/ was indexed for years on the previous site
         render_redirect(lang_def["prefix"].lstrip("/") + "/contact" if lang_def["prefix"] else "contact",

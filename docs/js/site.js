@@ -404,6 +404,15 @@
     }, { threshold: .35 }).observe(el);
   });
 
+  // ===== how we work: the house on the sheet keeps up with the step one reads =
+  var sheet = $('.sheet svg');
+  if (sheet) {
+    var way = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) sheet.dataset.step = 1 + $$('.way li').indexOf(e.target); });
+    }, { rootMargin: '-46% 0px -53% 0px' });
+    $$('.way li').forEach(function (el) { way.observe(el); });
+  }
+
   // ===== project filter =====================================================
   var filter = $('[data-filter]');
   if (filter) {

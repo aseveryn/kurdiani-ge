@@ -31,6 +31,10 @@ building appears first as a drawing and then turns into its photograph.
 What the studio is working on now is content/home/now/now.<lang>.txt with a picture
 beside it (format: home_now in build.py). Move the stage number when a project goes on.
 
+The page "How we work" is content/how-we-work/page.<lang>.txt (format: read_how in
+build.py; its growing house: way in schemes.py). A `[? ...]` in it is an answer still
+missing: the page stays out of search engines until the last one is gone.
+
 ## Working on the site
 
 ```sh

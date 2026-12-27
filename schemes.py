@@ -651,6 +651,89 @@ def tornado_core():
     return svg(480, 346, out, -12)
 
 
+STEPS = 5
+
+
+def way(step=None):
+    """The page "How we work": the house on Aleksidze Street grows in section,
+    from its empty plot to the people on its floors. Every part names the steps
+    it is seen in; what a step adds is wine, and ink from the next one on.
+    step: only that one, for phones; without it all of them, for the sheet that
+    stays in sight while the text goes by (site.js turns it)."""
+    G, F, L, R, A = 420, 26, 330, 507, 128                   # ground, a storey, our walls, the far side of the street
+    TOP, KNEE, run = G - 12 * F, G - 5 * F, 7 * F / 1.75     # the corner that was cut off
+    ridge, parts = L + run, []
+    hand = random.Random(7)
+
+    def part(steps, *body):
+        if step is None or step in steps:
+            parts.append(f'<g class="{" ".join(f"s{n}" for n in steps)}">{"".join(body)}</g>')
+
+    def line(d, i=0):                                         # drawn while one looks
+        return f'<path class="w a q" pathLength="1" style="--i:{i}" d="{d}"/>'
+
+    def stroke(x0, y0, x1, y1, i):                            # by hand: past the corner, and twice
+        d = ""
+        for _ in range(2):
+            (a, b, c, e), over = (hand.uniform(-2.6, 2.6) for _ in range(4)), hand.uniform(8, 17)
+            n = math.hypot(x1 - x0, y1 - y0)
+            ux, uy = (x1 - x0) / n * over, (y1 - y0) / n * over
+            d += (f"M{x0 - ux + a:.1f} {y0 - uy + b:.1f}Q{(x0 + x1) / 2 + 2 * c:.1f} {(y0 + y1) / 2 + 2 * a:.1f} "
+                  f"{x1 + ux + c:.1f} {y1 + uy + e:.1f}")
+        return line(d, i)
+
+    every = (1, 2, 3, 4, 5)
+    # the street and the house opposite, nine storeys
+    part(every, path(f"M0 {G}H640", "g"), path(f"M0 {G - 9 * F}H{A}V{G}"),
+         path("".join(f"M0 {G - F * n}H{A}" for n in range(1, 9)), "t"))
+    # 1: the plot, two people talking about it, its width
+    part((1,), line(f"M{L} {G}V{G - 74}M{R} {G}V{G - 74}"),
+         f'<path class="w dash a" style="--i:8" d="M{L} {G - 74}H{R}"/>',
+         f'<path class="f a" style="--i:4" d="M{L} {G - 74}l22 7l-22 7ZM{R} {G - 74}l22 7l-22 7Z"/>',
+         person(392, G, 34, 6), person(424, G, 34, 9),
+         path(f"M470 {G}V{G - 26}M470 {G - 14}l-8 -9M470 {G - 18}l8 -9", "t"))
+    # 2: the whole volume, sketched, with the corner already cut off
+    slope = (KNEE - TOP) / run
+    left = lambda y: L if y >= KNEE else L + (KNEE - y) / slope
+    part((2,), stroke(L, G, L, KNEE, 0), stroke(L, KNEE, ridge, TOP, 4), stroke(ridge, TOP, R, TOP, 9), stroke(R, TOP, R, G, 12),
+         line("".join(f"M{left(G - F * n) + 8 + hand.uniform(-5, 5):.1f} {G - F * n + hand.uniform(-2, 2):.1f}"
+                      f"L{R - 8 + hand.uniform(-7, 5):.1f} {G - F * n + hand.uniform(-2, 2):.1f}" for n in range(2, 12, 2)), 18),
+         person(250, G, 17, 30), person(262, G, 17, 32))
+    # 3: everything the city and the builders have to know
+    house = f"M{L} {G}V{KNEE}L{ridge:.1f} {TOP}H{R}V{G}"
+    slabs = "".join(f"M{left(G - F * n):.1f} {G - F * n}H{R}" for n in range(1, 12))
+    cols = "".join(f"M{x} {G + 24}V{KNEE - (x - L) * slope if x < ridge else TOP:.1f}" for x in (389, 448))
+    below = f"M{L} {G}V{G + 24}H{R}V{G}"
+    part((3, 4, 5), path(house), path(slabs + cols, "t"), path(below))
+    ticks = "".join(f"M{R + 34} {G - F * n}h8" for n in range(13))
+    part((3,), line(f"M{R + 38} {G}V{TOP}" + ticks, 4),
+         line(f"M{L} {G + 44}H{R}" + "".join(f"M{x} {G + 40}v8" for x in (L, 389, 448, R)), 12),
+         line("".join(f"M{x} {TOP - 8}V{TOP - 34}" for x in (L, 389, 448, R)), 18),
+         f'<g class="a" style="--i:22">' + "".join(f'<circle class="w" cx="{x}" cy="{TOP - 44}" r="10"/>' for x in (L, 389, 448, R)) + "</g>",
+         line("".join(f"M{452 + 8 * (n % 2)} {G - F * n}l{38 - 16 * (n % 2)} {-F}" for n in range(0, 11)), 26))
+    # 4: the permit. The rule wants light on the far pavement: that is why the corner is cut
+    foot = L - (G - KNEE) / slope                             # where the light along the cut meets the street
+    rays = ""
+    for k, x in enumerate((foot - 44, foot - 22, foot)):
+        x1, y1 = x + (G - 62) / slope, 62
+        a = math.atan2(G - y1, x - x1)
+        rays += arrow([(x1, y1), (x, G - 2)], 14 + 5 * k, 9)
+    part((4,), f'<path class="t dash" d="M{L} {KNEE}V{TOP}H{ridge:.1f}"/>',
+         line(f"M{L} {KNEE}L{ridge:.1f} {TOP}", 2).replace("w a q", "w b a q"), rays,
+         f'<circle class="f a" style="--i:10" cx="{foot - 22 + (G - 62) / slope + 17:.1f}" cy="36" r="15"/>',
+         person(foot - 30, G, 17, 30), person(foot - 4, G, 17, 32))
+    # 5: the crane lifts the last slab, then people are at home
+    M = 570
+    mast = f"M{M} {G}V44M{M + 12} {G}V44" + "".join(f"M{M + 12 * (n % 2)} {G - 16 * n}L{M + 12 * ((n + 1) % 2)} {G - 16 * (n + 1)}" for n in range(23))
+    part((5,), path(mast, "t"), path(f"M{M - 180} 44H{M + 52}M{M - 180} 44L{M + 6} 20L{M + 52} 44M{M + 38} 44v16h14v-16"),
+         path(f"M{M - 130} 44V76", "t"), line(f"M{M - 160} 84H{M - 100}M{M - 130} 74L{M - 156} 84M{M - 130} 74L{M - 104} 84", 0),
+         *(person(x, G - F * n, 17, 8 + 3 * k) for k, (x, n) in enumerate(((352, 0), (430, 1), (365, 2), (480, 3), (410, 5), (400, 7), (470, 8), (440, 10), (486, 12), (466, 12)))),
+         person(214, G, 17, 40), person(240, G, 17, 42))
+    kind = f' class="one-step" data-step="{step}"' if step else ' data-step="1"'
+    y0 = {1: 150, 2: 60}.get(step, 0)                         # no empty sky above a low drawing
+    return (f'<svg viewBox="0 {y0} 640 {480 - y0 - (30 if y0 else 0)}"{kind} aria-hidden="true" focusable="false">{"".join(parts)}</svg>')
+
+
 def moving(name, h, y0=0, near=1.5, body=()):
     """A sheet for moves.js to draw on."""
     return svg(1200, h, body, y0, near).replace("<svg ", f'<svg data-moves="{name}" ', 1)
