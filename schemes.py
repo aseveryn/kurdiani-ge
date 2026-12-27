@@ -33,79 +33,6 @@ def path(d, cls="l"):
     return f'<path class="{cls}" d="{d}"/>'
 
 
-def ur():
-    """The ziggurat of Ur from its long side: 64 m wide, three battered
-    terraces, one straight stair and two along the wall. 10 units a metre."""
-    G, out = 330, []
-    out.append(path(f"M0 {G}H760", "g"))
-    tiers = ((60, 700, 330, 220, 16), (150, 610, 220, 160, 9), (262, 498, 160, 126, 5))
-    for a, b, lo, hi, s in tiers:
-        out.append(path(f"M{a} {lo}L{a + s} {hi}H{b - s}L{b} {lo}"))
-        n = max(4, (b - a) // 46)                       # the shallow buttresses
-        for k in range(1, n):
-            x = a + (b - a) * k / n
-            if abs(x - 380) > 34 and not (hi == 220 and abs(x - 380) < 210):
-                lean = s * (1 - 2 * (x - a) / (b - a))
-                out.append(path(f"M{x:.1f} {lo}L{x + lean:.1f} {hi + 8}", "t"))
-    out.append(path("M344 126V84H416V126M368 126V102H392V126"))     # the shrine
-    # stairs: the middle one seen from the front, the two others along the wall
-    out.append(path(f"M352 {G}V126M408 {G}V126"))
-    out.append(path("".join(f"M352 {y}H408" for y in range(136, G, 8)), "t"))
-    for s in (-1, 1):
-        out.append(path(f"M{380 + s * 200} {G}L{380 + s * 28} 220M{380 + s * 218} {G}L{380 + s * 28} 212"))
-        out.append(path("".join(
-            f"M{380 + s * (200 - 172 * k / 22):.1f} {G - 110 * k / 22:.1f}V{G - 118 * k / 22 - (3 if k < 21 else 0):.1f}"
-            for k in range(1, 22)), "t"))
-    out.append(person(380, 172, 30, 2, robe=True))
-    return svg(760, 272, out, 64)
-
-
-def tbilisi():
-    """The house of culture from the courtyard, after the architect's model:
-    the glass pyramid, two storeys, then two lower roofs, stairs between.
-    moves.js lets the people walk to their places; without it they stand there."""
-    G, out = 330, []
-    out.append(path(f"M0 {G}H760", "g"))
-    # glass pyramid
-    out.append(path(f"M20 {G}L72 92H116L132 {G}"))
-    out.append(path(f"M46 {G}L83 92M76 {G}L94 92M104 {G}L105 92"
-                    + "".join(f"M{20 + 52 * k / 6:.1f} {G - 238 * k / 6:.1f}H{132 - 16 * k / 6:.1f}" for k in range(1, 6)), "t"))
-    # the three blocks: x from, x to, roof line
-    hi, mid, low = 142, 214, 262
-    out.append(path(f"M132 {G}V{hi - 10}H330V{G}M330 {mid - 8}H520V{G}M520 {low - 8}H740V{G}"))
-    out.append(path(f"M132 {hi}H330M330 {mid}H520M520 {low}H740M132 236H330", "t"))
-    out.append(path("".join(f"M{x} 206V170H{x + 16}V206Z" for x in (156, 196, 252, 292)), "t"))
-    # stairs from the courtyard, seen from the front
-    for x, top in ((340, mid), (530, low), (636, low)):
-        out.append(path(f"M{x} {G}V{top}M{x + 44} {G}V{top}"))
-        out.append(path("".join(f"M{x} {y}H{x + 44}" for y in range(top + 8, G, 8)), "t"))
-    # doors to the courtyard
-    out.append(path("".join(f"M{x} {G}V{y}H{x + w}V{G}" for x, w, y in ((420, 66, 250), (588, 36, 284), (694, 34, 284))), "t"))
-    rnd, crowd = random.Random(11), []
-
-    def row(a, b, y, sizes, h=33):
-        """Families and friends: groups of the given sizes along a line."""
-        step = (b - a) / len(sizes)
-        for k, n in enumerate(sizes):
-            mid_x = a + step * (k + .5) + rnd.uniform(-.12, .12) * step
-            for m in range(n):
-                tall = h * (rnd.uniform(.60, .72) if n > 2 and m == 1 else rnd.uniform(.93, 1.06))
-                crowd.append((mid_x + (m - (n - 1) / 2) * h * .40, y, tall))
-    row(150, 320, G, (2, 3, 1))
-    row(494, 514, G, (1,))
-    for x, top, feet in ((340, mid, (314, 274, 242)), (530, low, (298,)), (636, low, (314, 282))):
-        for k, y in enumerate(feet):
-            crowd.append((x + (14 if k % 2 else 30), y, 31))
-    row(388, 514, mid - 8, (3, 1, 3))
-    row(334, 384, mid - 8, (1,))
-    row(528, 736, low - 8, (2, 3, 1, 4))
-    row(140, 324, hi - 10, (3, 2, 1, 3))
-    # they fill the house from the ground up
-    crowd.sort(key=lambda c: -c[1] + rnd.uniform(-14, 14))
-    out += [person(x, y, h, i, robe=rnd.random() < .42) for i, (x, y, h) in enumerate(crowd)]
-    return svg(760, 272, out, 64).replace("<svg ", '<svg data-moves="roofs" data-still ', 1)
-
-
 # ------------------------------------------------ the other projects
 # l: ink, t: thin ink, w: a wine line and f: a wine shape, both of which come
 # into view after the building stands, in the order of i.
@@ -818,8 +745,7 @@ def moving(name, h, y0=0, near=1.5, body=()):
 
 
 DRAWINGS = {
-    "yezidi-cultural-center-in-tbilisi": {"ziggurat-ur": ur, "ziggurat-tbilisi": tbilisi},
-    "allergy-immunology-polyclinic-tbilisi-georgia": {"span": lambda: moving("bridge", 345, 40), "air": polyclinic_air},
+    "allergy-immunology-polyclinic-tbilisi-georgia": {"air": polyclinic_air},
     "condominium-on-aleksidze-str-tbilisi-georgia": {"sun": lambda: moving("sun", 392), "screen": aleksidze_screen,
                                                       "iceberg": aleksidze_berg, "house": aleksidze_house},
     "cgc-office-in-rustavi-georgia": {"protest": cgc_protest, "sides": cgc_sides},
@@ -827,7 +753,7 @@ DRAWINGS = {
     "iraki-embassy-tbilisi-project": {"gardens": embassy, "bull": lambda: moving("bull", 372, 12)},
     "hotel-tornado-project": {"tornado": lambda: moving("tornado", 408, 10), "turn": tornado_turn, "core": tornado_core},
     "hotel-wave-project": {"wave": wave_house, "section": wave_section},
-    "hotel-project-in-bakuriani": {"boxes": lambda: moving("kit", 246, -8), "section": bakuriani_section},
+    "hotel-project-in-bakuriani": {"section": bakuriani_section},
     "hotel-savaneti-in-ikalto-georgia": {"wall": savaneti_wall, "hotel": savaneti_hotel},
     "restaurant-argo-in-zugdidi": {"ship": argo_ship, "saucer": argo_saucer, "rooms": argo_rooms, "loges": argo_loges},
     "cafe-project-at-eliava-str-in-tbilisi-georgia": {"market": cafe_market},

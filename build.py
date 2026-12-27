@@ -160,6 +160,7 @@ STRINGS = {
         "menu_primary": "Primary",
         "menu_mobile": "Mobile menu",
         "view_image": "View larger",
+        "play": "Play",
         "quote": "“{}”",
         "lightbox": "Image viewer",
         "prev_image": "Previous image",
@@ -227,6 +228,7 @@ STRINGS = {
         "menu_primary": "მთავარი",
         "menu_mobile": "მობილური მენიუ",
         "view_image": "გადიდება",
+        "play": "ჩართვა",
         "quote": "„{}“",
         "lightbox": "სურათების დათვალიერება",
         "prev_image": "წინა სურათი",
@@ -294,6 +296,7 @@ STRINGS = {
         "menu_primary": "Основное",
         "menu_mobile": "Мобильное меню",
         "view_image": "Увеличить",
+        "play": "Смотреть",
         "quote": "«{}»",
         "lightbox": "Просмотр изображений",
         "prev_image": "Предыдущее изображение",
@@ -580,6 +583,15 @@ def build_image(slug, imgdir, fname):
         eff_w, _ = derivative(src, os.path.join(outdir, f"{stem}-{width}.jpg"), width)
         entries.append((eff_w, f"/img/{slug}/{stem}-{width}.jpg"))
     return entries, w / h
+
+
+def film(slug, src):
+    """Copies a film of a story; its address changes when the film does."""
+    dest = os.path.join(DOCS, "video", slug, os.path.basename(src))
+    os.makedirs(os.path.dirname(dest), exist_ok=True)
+    if not os.path.exists(dest) or fingerprint(dest) != fingerprint(src):
+        shutil.copyfile(src, dest)
+    return f"/video/{slug}/{os.path.basename(src)}?v={fingerprint(dest)}"
 
 
 def picture(entries, src, sizes, attrs):
@@ -1055,6 +1067,10 @@ def read_story(p, lang):
                                     text if it is no wide one
         [wave.svg] One | Two | Three   one that moves (wave.js, moves.js): its
                                     caption, then the words on its controls
+        [kit.mp4 02] One | Two | Three   a film with a slider (moves.js) that
+                                    ends in picture 02, or in kit-end.jpg if no
+                                    number is given; kit-s.mp4 is for phones,
+                                    kit-first.jpg stands until the film is there
         = Name | Value              a line of the facts at the end
     {words|slug} in a paragraph links to another project."""
     for code in (lang, "en"):
@@ -1090,7 +1106,7 @@ def rich(words, lang):
 
 def render_story(p, lang, story, built):
     """The chapters of read_story() as HTML."""
-    esc, title = html.escape, title_of(p, lang)
+    esc, title, slug = html.escape, title_of(p, lang), p["slug"]
     by_stem = {os.path.splitext(f)[0]: built[i] for i, f in enumerate(p["images"], start=1)}
 
     def figure(what, captions):
@@ -1106,6 +1122,18 @@ def render_story(p, lang, story, built):
                 moves = f' data-words="{esc("|".join(captions[len(what):]))}"'
                 cells += f'<script src="/js/{live[1]}.js?v={ASSET_TAGS[live[1]]}" defer></script>'
             return f'<div class="schemes{one}"{moves}>{cells}</div>', "schemes"
+        if what[0].endswith(".mp4"):
+            stem = what[0][:-4]
+            src = {k: film(slug, os.path.join(p["dir"], f"{stem}{k}.mp4")) for k in ("", "-s")}
+            entries, ar = by_stem[what[1]] if len(what) > 1 else build_image(slug, p["dir"], f"{stem}-end.jpg")
+            first, _ = build_image(slug, p["dir"], f"{stem}-first.jpg")
+            last = picture(entries, entries[-1][1], "100vw", f'data-lightbox="{entries[-1][1]}" role="button" tabindex="0" '
+                           f'aria-label="{esc(captions[-1])} — {esc(t(lang, "view_image"))}" alt="{esc(captions[0])}" loading="lazy" decoding="async"')
+            start = picture(first, first[0][1], "100vw", 'alt="" loading="lazy" decoding="async"')
+            return (f'<figure class="shot whole film" style="--ar:{ar:.4f}" data-words="{esc("|".join(captions[1:]))}" data-play="{esc(t(lang, "play"))}">'
+                    f'<div class="reel">{last}<div class="first">{start}</div><video muted playsinline preload="none" tabindex="-1" aria-hidden="true" '
+                    f'data-src="{src[""]}" data-small="{src["-s"]}"></video></div><figcaption>{esc(captions[0])}</figcaption></figure>'
+                    f'<script src="/js/moves.js?v={ASSET_TAGS["moves"]}" defer></script>'), "whole"
         entries, ar = by_stem[what[0]]
         if len(what) > 1 and what[1] in by_stem:                # site.js pulls the edge
             over = "".join(picture(by_stem[w][0], by_stem[w][0][-1][1], "100vw", f'alt="{esc(word)}" loading="lazy" decoding="async"')

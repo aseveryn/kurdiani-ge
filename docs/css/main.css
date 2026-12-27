@@ -367,16 +367,31 @@ main:focus { outline: none; }
 .schemes .pill { display: flex; width: max-content; margin: 18px auto 0; }
 .knobs { margin-top: 18px; padding: 0 var(--gut); }
 .knobs .pill { margin-top: 0; }
-figure ~ .knobs { grid-column: 1 / -1; min-width: 0; margin-top: -14px; padding: 0; }
 .schemes .dim { fill: var(--ink); opacity: .45; }
 .schemes .count { margin-top: 14px; text-align: center; color: var(--wine); font-size: var(--lead); line-height: 1.3; }
+/* a film with a slider that ends as the photograph (moves.js) */
+.film { width: min(100%, 76vh * var(--ar)); min-width: min(100%, 560px); justify-self: center; }
+.reel { position: relative; overflow: hidden; aspect-ratio: var(--ar); }
+.reel picture, .reel .first, .reel video { position: absolute; inset: 0; width: 100%; height: 100%; }
+.reel img { width: 100%; height: 100%; object-fit: cover; }
+.reel video { object-fit: cover; pointer-events: none; -webkit-mask: linear-gradient(90deg, #0000, #000 2%, #000 98%, #0000), linear-gradient(#0000, #000 3%, #000 97%, #0000); -webkit-mask-composite: source-in; mask: linear-gradient(90deg, #0000, #000 2%, #000 98%, #0000) intersect, linear-gradient(#0000, #000 3%, #000 97%, #0000); }
+.reel .first { pointer-events: none; }
+.film .first, .film video { transition: opacity .35s; }
+.film.done .first, .film.done video { opacity: 0; }
+.film:not(.live) .first, .film:not(.live) video { display: none; }
+.film.live .reel > picture { visibility: hidden; transition: visibility 0s .35s; }
+.film.live.done .reel > picture { visibility: visible; transition: none; }
+.film .slide { margin-top: 0; }
+.film figcaption { margin-top: 4px; }
+.again { flex: none; width: 44px; height: 44px; margin: 0 -8px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--wine); cursor: pointer; }
+.again svg { display: block; width: 20px; height: 20px; margin: auto; fill: currentColor; }
 /* a slider under a drawing that moves (moves.js) */
 .slide { display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 10px; color: var(--soft); font-size: 16px; }
 .slide input { -webkit-appearance: none; appearance: none; flex: 0 1 420px; min-width: 0; height: 44px; border-radius: 22px; margin: 0; background: linear-gradient(var(--ink), var(--ink)) center / 100% 1px no-repeat; cursor: pointer; }
 .slide span { white-space: nowrap; }
 .slide input::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; border: 0; border-radius: 50%; background: var(--wine); }
 .slide input::-moz-range-thumb { width: 26px; height: 26px; border: 0; border-radius: 50%; background: var(--wine); }
-@media (scripting: none) { .schemes:has(svg[data-moves]:not([data-still])) { display: none; } }
+@media (scripting: none) { .schemes:has(svg[data-moves]) { display: none; } }
 .words a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
 .schemes .a { transition: opacity .8s calc(.15s + var(--i) * 60ms); }
 .draws .schemes:not(.seen) .a { opacity: 0; transition: none; }
@@ -477,6 +492,13 @@ figure ~ .knobs { grid-column: 1 / -1; min-width: 0; margin-top: -14px; padding:
   .schemes text { font-size: 25px; }
   .slide { display: grid; grid-template-columns: 1fr auto; gap: 0 16px; }          /* long words leave a phone no room beside the slider */
   .slide input { grid-area: 1 / 1 / 2 / 3; width: 100%; }
+  .film { width: auto; min-width: 0; justify-self: stretch; }
+  .reel { aspect-ratio: min(var(--ar), 1.5); }
+  .film .slide { grid-template-columns: auto 1fr auto; }
+  .film .slide input { grid-area: 1 / 2 / 2 / 4; }
+  .film .again { grid-area: 1 / 1; margin: 0 -6px 0 -12px; }
+  .film .slide span:first-of-type { grid-area: 2 / 1 / 3 / 3; }
+  .film .slide span:last-of-type { grid-area: 2 / 3; }
   .pgrid .it { width: var(--b2); }
   .services li { grid-template-columns: 1fr; }
   .stats { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, .9fr); }

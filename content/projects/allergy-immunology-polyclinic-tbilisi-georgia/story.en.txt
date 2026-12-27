@@ -2,8 +2,7 @@
 
 ## A bridge
 The new owner of the plot had to restore an old bomb shelter. It rises about a metre out of the ground. To leave it untouched, Paata Kurdiani threw the building across it like a bridge. Monolithic pylons stand at the edges, six metres long and about eight high. On them lie reinforced-concrete beams three metres high, taller than a person, and each crosses 30 metres. The floors with the consulting rooms stand on top of the beams. Two are built, a third will be added later.
-[span.svg] Throw the house across the shelter. The dashed line marks the place for a third floor. Diagram | Bomb shelter | Polyclinic
-[06]
+[model.mp4 06] Throw the house across the shelter. Model | Bomb shelter | Polyclinic
 
 ## A courtyard instead of ventilation
 In the nineteenth century hospitals were aired without machines: the windows of a ward were set opposite each other, and the air passed right through. Florence Nightingale insisted on it. The polyclinic was designed after the pandemic, and the architect and the client decided to do without central ventilation. There is a courtyard in the middle of the house, and with the windows open the building airs itself through it. The courtyard is not there for its looks: the architect calls it purely technical.
