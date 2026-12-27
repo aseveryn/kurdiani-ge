@@ -79,6 +79,8 @@ def words(text, lang):
     text = re.sub(r'(data-k="([^"]+)"[^>]*>)[^<]*', lambda m: m[1] + say(m[2]), text)
     text = re.sub(r'(data-l="([^"]+)" aria-label=")[^"]*', lambda m: m[1] + say(m[2]), text)
     text = re.sub(r'alt="[^"]*" data-alt="([^"]+)"', lambda m: f'alt="{say(m[1])}" data-alt="{m[1]}"', text)
+    # the brochure is one file for each language (data-h: its name)
+    text = re.sub(r'(data-h="([^"]+)" href=")[^"]*', lambda m: f"{m[1]}briefs/kutaisi-airport-{m[2]}-{lang}.pdf", text)
     text = re.sub(r"<title>[^<]*", lambda m: "<title>" + say("title"), text)
     text = re.sub(r'(<meta name="description" content=")[^"]*', lambda m: m[1] + say("sub"), text)
     return text.replace('<html lang="en">', f'<html lang="{lang}" data-root="{ROOT}">')

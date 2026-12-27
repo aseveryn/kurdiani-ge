@@ -11,6 +11,7 @@ function speak(l,keep){
   $$('[data-k]').forEach(n=>n.textContent=T[n.dataset.k][l]);
   $$('[data-l]').forEach(n=>n.setAttribute('aria-label',T[n.dataset.l][l]));
   $$('[data-alt]').forEach(n=>n.alt=T[n.dataset.alt][l]);
+  $$('[data-h]').forEach(n=>n.href=`${root}briefs/kutaisi-airport-${n.dataset.h}-${l}.pdf`);
   heard.forEach(f=>f());
   if(keep){
     if(root)return history.replaceState(null,'',root+HOME[l]+location.hash);
