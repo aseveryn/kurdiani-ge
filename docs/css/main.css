@@ -327,6 +327,18 @@ main:focus { outline: none; }
 .shot { grid-column: 1 / -1; max-width: var(--w, none); margin-top: clamp(10px, 1.6vw, 28px); }
 .shot img { width: 100%; height: auto; aspect-ratio: var(--ar); object-fit: cover; object-position: var(--at); cursor: zoom-in; }
 .shot.small { grid-column: 6 / 13; max-width: min(100%, 34em); }
+.both { --cut: 50%; position: relative; display: grid; overflow: hidden; touch-action: pan-y; cursor: ew-resize; user-select: none; -webkit-user-select: none; }
+.both picture { display: block; grid-area: 1 / 1; }
+.both img { display: block; cursor: inherit; pointer-events: none; }
+.both picture:nth-of-type(2) { clip-path: inset(0 0 0 var(--cut)); }
+.both::before { content: ""; position: absolute; z-index: 1; inset: 0 auto 0 var(--cut); width: 2px; margin-left: -1px; background: var(--paper); }
+.both::after { content: ""; position: absolute; z-index: 1; left: var(--cut); top: 62%; width: 46px; height: 46px; margin: -23px; border-radius: 50%; background: var(--paper) url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 46 46" fill="none" stroke="%236e1a2d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 16l-7 7 7 7M28 16l7 7-7 7"/></svg>'); }
+.both span { position: absolute; bottom: 16px; padding: 9px 15px; border-radius: 20px; background: var(--pill); color: #f4eeea; font-size: 15.5px; line-height: 1.2; transition: opacity .25s; }
+.both span:first-of-type { left: 16px; }
+.both span:last-of-type { right: 16px; }
+.both.far-left span:first-of-type, .both.far-right span:last-of-type { opacity: 0; }
+.both input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; }
+.both:has(input:focus-visible) { outline: 2px solid var(--wine); outline-offset: 3px; }
 .chapter figcaption { margin-top: 10px; font-size: 15.5px; line-height: 1.4; color: var(--soft); }
 .shot.half { grid-column: span 6; }
 .shot.half + .shot.half { margin-top: clamp(10px, 1.6vw, 28px); }

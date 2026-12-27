@@ -345,48 +345,25 @@ def dome_width(h):
             return w0 + (w1 - w0) * (h - h0) / (h1 - h0)
 
 
-def dome_base(out, G, cx=380, half=162):
-    out.append(path(f"M0 {G}H760", "g"))
-    out.append(path(f"M{cx - half} {G}V{G - 78}H{cx + half}V{G}"))
-    out.append(path(f"M{cx - 19} {G - 10}V{G - 56}H{cx + 19}V{G - 10}M{cx - 60} {G}V{G - 5}H{cx + 60}V{G}M{cx - 48} {G - 5}V{G - 10}H{cx + 48}V{G - 5}"))
-    out.append(path("".join(f"M{x} {G - 52}h26v30h-26z" for x in (cx - 128, cx - 84, cx + 58, cx + 102)), "t"))
-    out.append(f'<path class="t" stroke-dasharray="5 5" d="M{cx - half} {G}V{G + 34}H{cx + half}V{G}"/>')
+def bare_tree(x, G, h, seed, lean=0):
+    """A tree without leaves, as they stand round the office in Rustavi."""
+    rnd, thick, thin = random.Random(seed), [], []
+    def grow(x, y, angle, length, depth):
+        x1, y1 = x + length * math.sin(angle), y - length * math.cos(angle)
+        mx, my = (x + x1) / 2 + rnd.uniform(-.1, .1) * length, (y + y1) / 2
+        (thick if depth < 2 else thin).append(f"M{x:.0f} {y:.0f}Q{mx:.0f} {my:.0f} {x1:.0f} {y1:.0f}")
+        if depth < 5:
+            for turn in ((-.42, .36) if depth else (-.3, .28)):
+                grow(x1, y1, angle * .8 + turn + rnd.uniform(-.16, .16), length * rnd.uniform(.62, .8), depth + 1)
+    grow(x, G, lean, h * .34, 0)
+    return path("".join(thick)) + path("".join(thin), "t")
 
 
-def dome_before():
-    """What stood there: a cellar, a storey, the frame of the next one."""
-    G, cx, half, out = 250, 380, 162, []
-    dome_base(out, G)
-    y, y2 = G - 78, G - 78 - 66
-    d = f"M{cx - half} {y2}H{cx + half}V{y2 + 9}H{cx - half}Z"
-    for x in (cx - half, cx - half / 3 - 4, cx + half / 3 - 5, cx + half - 9):
-        d += f"M{x:.1f} {y}V{y2 + 9}M{x + 9:.1f} {y}V{y2 + 9}"
-    out.append(wine(d, 2))
-    return svg(760, 286, out, 4)
-
-
-def dome_after():
-    """A round shell over a square frame: its corners come out as windows."""
-    G, cx, half, out = 250, 380, 162, []
-    dome_base(out, G)
-    y, y2 = G - 78, G - 78 - 66
-    lo = y + 14                                                                         # foot of the glass
-    side = lambda s: [(cx + s * w, lo - h) for w, h in DOME]
-    out.append(f'<path class="paper" d="M' + "L".join(f"{x} {v}" for x, v in side(-1) + side(1)[::-1]) + f'Q{cx} {lo - 34} {cx - 206} {lo}Z"/>')
-    for q in (-.8, -.6, -.4, -.2, 0, .2, .4, .6, .8):
-        out.append(path("M" + "L".join(f"{cx + w * q:.1f} {lo - max(h, 17 * (1 - q * q)):.1f}" for w, h in DOME[:-1]), "t"))
-    for w, h in DOME[2:-2]:
-        out.append(path(f"M{cx - w} {lo - h}Q{cx} {lo - h + 9} {cx + w} {lo - h}", "t"))
-    out.append(f'<path class="t" stroke-dasharray="4 4" d="M{cx - half} {y2}H{cx + half}"/>')
-    # the corners of the frame outside the glass
-    foot = next(h / 4 for h in range(0, 400) if dome_width(h / 4) <= half)
-    up = lo - y2
-    rim = [(half, foot)] + [(w, h) for w, h in DOME if foot < h < up] + [(dome_width(up), up)]
-    for n, s in enumerate((-1, 1)):
-        pts = [(cx + s * half, y2)] + [(cx + s * w, lo - h) for w, h in rim]
-        out.append(wine("M" + "L".join(f"{x:.1f} {v:.1f}" for x, v in pts) + "Z", 3 + 3 * n, "f"))
-        out.append(f'<path class="hole a" style="--i:{8 + n}" d="M{cx + s * (half - 7)} {y2 + 8}H{cx + s * (half - 31)}L{cx + s * (half - 7)} {y2 + 37}Z"/>')
-    return svg(760, 286, out, 4)
+def dome_sheet():
+    """The trees round the house; moves.js draws the box and the dome."""
+    G = 330
+    trees = [(96, 300, 3, .05), (250, 235, 8, -.06), (952, 250, 5, .07), (1104, 310, 12, -.04)]
+    return moving("dome", 436, -60, body=[path(f"M-400 {G}H1600", "g")] + [bare_tree(x, G, h, n, lean) for x, h, n, lean in trees])
 
 
 def tower(out, cx, G, turn, R=72, H=232, floors=20):
@@ -894,9 +871,9 @@ def tornado_core():
     return svg(480, 346, out, -12)
 
 
-def moving(name, h, y0=0, near=1.5):
-    """An empty sheet; moves.js draws on it."""
-    return svg(1200, h, [], y0, near).replace("<svg ", f'<svg data-moves="{name}" ', 1)
+def moving(name, h, y0=0, near=1.5, body=()):
+    """A sheet for moves.js to draw on."""
+    return svg(1200, h, body, y0, near).replace("<svg ", f'<svg data-moves="{name}" ', 1)
 
 
 DRAWINGS = {
@@ -905,7 +882,7 @@ DRAWINGS = {
     "condominium-on-aleksidze-str-tbilisi-georgia": {"sun": lambda: moving("sun", 392), "screen": aleksidze_screen,
                                                       "iceberg": aleksidze_berg, "house": aleksidze_house},
     "cgc-office-in-rustavi-georgia": {"protest": cgc_protest, "sides": cgc_sides},
-    "cgc-office-renovation": {"before": dome_before, "after": dome_after, "cylinder": lambda: dome_reason(False), "bell": lambda: dome_reason(True)},
+    "cgc-office-renovation": {"dome": dome_sheet, "cylinder": lambda: dome_reason(False), "bell": lambda: dome_reason(True)},
     "iraki-embassy-tbilisi-project": {"gardens": embassy, "bull": lambda: moving("bull", 372, 12)},
     "hotel-tornado-project": {"tornado": lambda: moving("tornado", 408, 10), "turn": tornado_turn, "core": tornado_core},
     "hotel-wave-project": {"wave": wave_house, "section": wave_section},

@@ -415,6 +415,28 @@
     menu.addEventListener('close', function () { burger.setAttribute('aria-expanded', 'false'); burger.focus(); });
   }
 
+  // ===== two pictures of one view, with an edge to pull ======================
+  $$('.both').forEach(function (box) {
+    var knob = $('input', box), held = false, from = null;
+    function cut(v) {
+      v = Math.min(100, Math.max(0, v)); knob.value = v; box.style.setProperty('--cut', v + '%');
+      box.classList.toggle('far-left', v < 22); box.classList.toggle('far-right', v > 78);
+    }
+    function pull(e) { var r = box.getBoundingClientRect(); cut((e.clientX - r.left) / r.width * 100); }
+    knob.addEventListener('input', function () { cut(+knob.value); });
+    box.addEventListener('pointerdown', function (e) { if (e.button) return; held = true; from = e.pointerType === 'mouse' ? null : [e.clientX, e.clientY]; box.setPointerCapture(e.pointerId); if (!from) pull(e); });
+    box.addEventListener('pointermove', function (e) {
+      if (!held) return;
+      if (from) {                                      // a finger may only be scrolling past
+        var dx = Math.abs(e.clientX - from[0]);
+        if (dx < 6 || dx < Math.abs(e.clientY - from[1])) return;
+        from = null;
+      }
+      pull(e);
+    });
+    ['pointerup', 'pointercancel'].forEach(function (k) { box.addEventListener(k, function (e) { if (held && k === 'pointerup') pull(e); held = false; }); });
+  });
+
   // ===== lightbox ===========================================================
   var slides = $$('[data-lightbox]');
   if (!slides.length) return;

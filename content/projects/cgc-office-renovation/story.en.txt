@@ -2,7 +2,7 @@
 
 ## The box
 When the architect was called in, the cellar and the ground floor were standing, and the frame of the next floor was ready above them. All of it rectangular. He covered the two upper floors with a single glass dome.
-[before.svg after.svg] The cellar, the ground floor and the frame of the next | The frame comes out through the dome. Diagram
+[dome.svg] Lower the dome, and the corners of the frame stay outside. Drawing | Box | Dome
 
 ## Why a bell
 Towards the bottom the glass spreads out like a bell. Its edge covers the stairs that lead to the ground floor and the cellar. There was another reason, too. A cylinder stands very still, and the architect wanted movement.

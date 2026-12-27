@@ -1019,6 +1019,8 @@ def read_story(p, lang):
         [05 half]                   half the width; two of them stand in a row
         [02 1.9 62%]                cropped to 1.9:1, held at 62% of its height
                                     (40% 62%: and at 40% of its width)
+        [05 06] Caption | One | Two two pictures of the same view, one over the
+                                    other, with an edge to pull between them
         [a.svg b.svg] One | Two     drawings from schemes.py, side by side; one
                                     alone takes the whole width, or that of the
                                     text if it is no wide one
@@ -1076,6 +1078,13 @@ def render_story(p, lang, story, built):
                 cells += f'<script src="/js/{live[1]}.js?v={ASSET_TAGS[live[1]]}" defer></script>'
             return f'<div class="schemes{one}"{moves}>{cells}</div>', "schemes"
         entries, ar = by_stem[what[0]]
+        if len(what) > 1 and what[1] in by_stem:                # site.js pulls the edge
+            over = "".join(picture(by_stem[w][0], by_stem[w][0][-1][1], "100vw", f'alt="{esc(word)}" loading="lazy" decoding="async"')
+                           for w, word in zip(what, captions[1:]))
+            return (f'<figure class="shot whole versus" style="--ar:{ar:.4f};--at:50%"><div class="both">{over}'
+                    f'<span>{esc(captions[1])}</span><span>{esc(captions[2])}</span>'
+                    f'<input type="range" min="0" max="100" step=".5" value="50" aria-label="{esc(captions[1])} – {esc(captions[2])}"></div>'
+                    f"<figcaption>{esc(captions[0])}</figcaption></figure>"), "whole"
         kind = next((w for w in what[1:] if w in ("side", "small", "half")), "whole")
         crop = next((float(w) for w in what[1:] if re.fullmatch(r"[\d.]+", w)), ar)
         at = [w for w in what[1:] if w.endswith("%")] or ["50%"]

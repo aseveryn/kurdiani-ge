@@ -11,6 +11,10 @@ A panel house is put together from rectangles. Here the triangle became the main
 [sides.svg] One house from two sides. Diagram
 [04] Seen from above. The design
 
+## From picture to building
+In the design the walls were bare concrete, with trees all around. The finished house was painted, and it stands among the very panel houses that it answers. The sharp corner, the stairs and the wall of triangles stayed as they were drawn.
+[05 06] Pull the edge to either side | Design | Built
+
 ## The third meeting
 Paata Kurdiani met the telephone and internet company CGC when he designed its office in an old building. Then came the {glass dome|cgc-office-renovation}, and after it this house. The company's Greek partners insisted that he design this one too. But the clients, he says, did not expect a house like this.
 [03 side] The design, with walls of bare concrete

@@ -1,6 +1,7 @@
-// Three drawings that move, each in its story (schemes.py makes the empty
+// Four drawings that move, each in its story (schemes.py makes the empty
 // sheets): a whirlwind that becomes the hotel "Tornado", the sun over
-// Aleksidze street, and the winged bull one can walk round.
+// Aleksidze street, the winged bull one can walk round, and the glass dome
+// that comes down on a box.
 (function () {
   'use strict';
   var calm = matchMedia('(prefers-reduced-motion: reduce)').matches, PI = Math.PI, rad = PI / 180;
@@ -308,6 +309,54 @@
         t += dt; v = t < 2.2 ? 50 * (1 - soft(t, .3, 1.9)) : t < 6.2 ? 100 * soft(t, 3, 5.6) : 100 - 50 * soft(t, 6.6, 8.2); knob.value = v;
         if (t > 8.2) trip = -1;
       }
+      draw(v); return trip >= 0;
+    });
+  };
+
+  // The office of CGC: a round shell comes down over a square frame, and the
+  // corners of the frame stay outside and become windows. v: 0 box, 100 dome.
+  DRAW.dome = function (svg) {
+    var S = sheet(svg), G = 330, X = 600, K = 1.15, HALF = 162 * K, Y = G - 78 * K, TOP = Y - 66 * K, REST = Y + 16, LIFT = 118;
+    var SHELL = [[206, 0], [174, 15], [152, 33], [133, 54], [116, 77], [101, 99], [86, 119], [67, 136], [42, 148], [17, 153], [0, 154]].map(function (p) { return [p[0] * K, p[1] * K]; });   // half width, height; as in schemes.py
+    var rim = S.add('t'), frame = S.add('w'), box = S.add('l paper'), panes = S.add('t'), cellar = S.add('t'), shell = S.add('l paper'), net = S.add('t'), beam = S.add('t'), corners = S.add('f'), holes = S.add('hole');
+    [[330, 40], [372, 38], [858, 40]].forEach(function (p) { S.person(p[0], G, p[1]); });
+    var wide = function (h) { for (var i = 1; i < SHELL.length; i++) if (h <= SHELL[i][1]) return mix(SHELL[i - 1][0], SHELL[i][0], (h - SHELL[i - 1][1]) / (SHELL[i][1] - SHELL[i - 1][1])); return 0; };
+    var d = line([[X - HALF, G], [X - HALF, Y], [X + HALF, Y], [X + HALF, G]]);
+    d += line([[X - 22, G - 12], [X - 22, G - 65], [X + 22, G - 65], [X + 22, G - 12]]) + line([[X - 70, G], [X - 70, G - 6], [X + 70, G - 6], [X + 70, G]]) + line([[X - 56, G - 6], [X - 56, G - 12], [X + 56, G - 12], [X + 56, G - 6]]);
+    box.setAttribute('d', d);
+    panes.setAttribute('d', [-146, -96, 66, 116].map(function (x) { return line([[X + x, G - 60], [X + x + 30, G - 60], [X + x + 30, G - 26], [X + x, G - 26]], 'Z'); }).join(''));
+    cellar.setAttribute('stroke-dasharray', '5 5'); cellar.setAttribute('d', line([[X - HALF, G], [X - HALF, G + 40], [X + HALF, G + 40], [X + HALF, G]]));
+    d = line([[X - HALF, TOP], [X + HALF, TOP], [X + HALF, TOP + 10], [X - HALF, TOP + 10]], 'Z');
+    [-HALF, -HALF / 3 - 5, HALF / 3 - 5, HALF - 10].forEach(function (x) { d += line([[X + x, Y], [X + x, TOP + 10]]) + line([[X + x + 10, Y], [X + x + 10, TOP + 10]]); });
+    frame.setAttribute('d', d);
+    beam.setAttribute('stroke-dasharray', '4 4'); beam.setAttribute('d', line([[X - HALF, TOP], [X + HALF, TOP]]));
+    // what stays outside once the dome has landed
+    var foot = 0, up = REST - TOP; while (wide(foot) > HALF) foot += .25;
+    d = ''; var g = '';
+    [-1, 1].forEach(function (s) {
+      var pts = [[X + s * HALF, TOP], [X + s * HALF, REST - foot]];
+      for (var h = foot; h < up; h += 3) pts.push([X + s * wide(h), REST - h]);
+      pts.push([X + s * wide(up), TOP]); d += line(pts, 'Z');
+      g += line([[X + s * (HALF - 8), TOP + 9], [X + s * (HALF - 36), TOP + 9], [X + s * (HALF - 8), TOP + 43]], 'Z');
+    });
+    corners.setAttribute('d', d); holes.setAttribute('d', g);
+    function draw(v) {
+      var p = soft(v, 4, 92), up = LIFT * (1 - p), lo = REST - up, turn = 48 * (1 - p), see = soft(v, 2, 20), i, a;
+      var bow = function (h) { return wide(h) * (.055 + .0004 * up); }, at = function (a, h) { return [X + wide(h) * Math.sin(a * rad), lo - h - bow(h) * Math.cos(a * rad)]; };
+      var left = SHELL.map(function (q) { return [X - q[0], lo - q[1]]; }), right = SHELL.map(function (q) { return [X + q[0], lo - q[1]]; }).reverse(), front = [], back = [];
+      for (a = 90; a >= -90; a -= 6) { front.push(at(a, 0)); back.push([X + wide(0) * Math.sin(a * rad), lo + bow(0) * Math.cos(a * rad)]); }
+      shell.setAttribute('d', line(left.concat(right, front), 'Z')); rim.setAttribute('d', line(back));
+      d = '';
+      for (a = -90 + turn % 15; a < 90; a += 15) if (a > -89) d += line(SHELL.slice(0, -1).map(function (q) { return at(a, q[1]); }));
+      for (i = 2; i < SHELL.length - 2; i++) { var ring = []; for (a = -90; a <= 90; a += 10) ring.push(at(a, SHELL[i][1])); d += line(ring); }
+      net.setAttribute('d', d);
+      shell.style.opacity = see; rim.style.opacity = net.style.opacity = .55 * see;
+      beam.style.opacity = .55 * soft(v, 82, 94); corners.style.opacity = holes.style.opacity = soft(v, 90, 100);
+    }
+    var v = calm ? 100 : 0, trip = -1, t = 0, knob = S.slider(S.words[0], S.words[1], v, function (x) { v = x; trip = -1; S.go(); });
+    S.begin = function () { trip = 0; };
+    S.run(function (dt) {
+      if (trip >= 0) { t += dt; v = 100 * clamp((t - 1) / 4, 0, 1); knob.value = v; if (t > 5) trip = -1; }      // the first look: the box, then the dome
       draw(v); return trip >= 0;
     });
   };
