@@ -1066,7 +1066,7 @@ def read_story(p, lang):
         [a.svg b.svg] One | Two     drawings from schemes.py, side by side; one
                                     alone takes the whole width, or that of the
                                     text if it is no wide one
-        [wave.svg] One | Two | Three   one that moves (wave.js, moves.js): its
+        [dome.svg] One | Two | Three   one that moves (moves.js): its
                                     caption, then the words on its controls
         [kit.mp4 02] One | Two | Three   a film with a slider (moves.js) that
                                     ends in picture 02, or in kit-end.jpg if no
@@ -1118,10 +1118,10 @@ def render_story(p, lang, story, built):
                 for name, cap in zip(what, captions))
             one = "" if len(what) > 1 else " wide" if re.search(r'viewBox="\S+ \S+ 1200 ', cells) else " one"
             moves = ""
-            live = re.search(r"<svg data-(wave|moves)", cells)
+            live = "<svg data-moves" in cells
             if live:                                            # more captions name its controls
                 moves = f' data-words="{esc("|".join(captions[len(what):]))}"'
-                cells += f'<script src="/js/{live[1]}.js?v={ASSET_TAGS[live[1]]}" defer></script>'
+                cells += f'<script src="/js/moves.js?v={ASSET_TAGS["moves"]}" defer></script>'
             return f'<div class="schemes{one}"{moves}>{cells}</div>', "schemes"
         if what[0].endswith(".mp4"):
             stem = what[0][:-4]
@@ -1815,7 +1815,6 @@ def main():
     ASSET_TAGS["css"] = fingerprint(os.path.join(DOCS, "css", "main.css"))
     ASSET_TAGS["shell"] = fingerprint(os.path.join(DOCS, "css", "shell.css"))
     ASSET_TAGS["js"] = fingerprint(os.path.join(DOCS, "js", "site.js"))
-    ASSET_TAGS["wave"] = fingerprint(os.path.join(DOCS, "js", "wave.js"))
     ASSET_TAGS["moves"] = fingerprint(os.path.join(DOCS, "js", "moves.js"))
 
     # the Kutaisi land page (see KUTAISI_PATHS), in every language

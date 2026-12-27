@@ -1,9 +1,9 @@
-// What moves in the stories. Four drawings (schemes.py makes the sheets): a
-// whirlwind that becomes the hotel "Tornado", the sun over Aleksidze street, the
-// winged bull one can walk round, the glass dome that comes down on a box. And
-// films of architect's models that end as the photograph (sagarejo-house/
-// maquettes makes them): the hotel out of containers, the polyclinic that
-// bridges a shelter, the ziggurat that becomes the Yezidi house.
+// What moves in the stories. Three drawings (schemes.py makes the sheets): the
+// sun over Aleksidze street, the winged bull one can walk round, the glass dome
+// that comes down on a box. And films of architect's models that end as the
+// photograph (sagarejo-house/maquettes makes them): the hotel out of containers,
+// the polyclinic that bridges a shelter, the ziggurat that becomes the Yezidi
+// house, a whirlwind and a wave that become hotels by the sea.
 (function () {
   'use strict';
   var calm = matchMedia('(prefers-reduced-motion: reduce)').matches, PI = Math.PI, rad = PI / 180;
@@ -74,90 +74,6 @@
   }
 
   var DRAW = {};
-
-  // The whirlwind comes in from the sea, slows down and is the tower. Four walls
-  // wind round both; the lines between them are the wind, later the balconies.
-  DRAW.tornado = function (svg) {
-    var S = sheet(svg), G = 396, FOOT = 370, H = 300, R = 93, TURN = -19, SPEED = 210, LAST = 4.4;
-    var sea = [0, 1, 2].map(function () { return S.add('t'); }), land = S.add('g');
-    var back = S.add('t'), rings = S.add('t'), sides = S.add('l'), walls = [0, 1, 2, 3].map(function () { return S.add('f'); }), glass = S.add('hole'), roof = S.add('l'), folds = S.add('paper'), creases = S.add('t');
-    var FOLDS = [[-173, 0], [-134, -34], [-101, -9], [-62, -44], [-23, -12], [18, -47], [57, -12], [98, -39], [132, -9], [173, 0]];
-    var p = calm ? 2 : 0, goal = p, t = 0, turn = TURN, plan = null, hold = 0;
-    var press = S.buttons(S.words, function (n) { goal = n ? 2 : 1; plan = null; if (calm) p = goal; S.go(); });
-    function draw() {
-      var rise = soft(p, 0, 1), done = soft(p, 1.2, 1.95), X = mix(300, 600, soft(p, 0, 1.5));
-      var e = function (h) { return soft(p, 1.05 + .42 * h, 1.45 + .42 * h); };       // it settles from the ground up
-      var r = function (h) { return mix((7 + 190 * Math.pow(h, 1.75)) * (.15 + .85 * rise), R * (.94 + .10 * Math.sin(PI * (.15 + .75 * h))), e(h)); };
-      var x = function (h) { return X + (1 - e(h)) * (26 * Math.sin(t * .9 + h * 2.4) * (.35 + h) + 34 * (h - .5)); };
-      var y = function (h) { return mix(G - 2 - 352 * rise * h, FOOT - H * h, done); };
-      var flat = function (h) { return r(h) * .17 * (1 - e(h)); };
-      var at = function (h, a) { return [x(h) + r(h) * Math.sin(a * rad), y(h) + flat(h) * Math.cos(a * rad)]; };
-      // a wall ends at an upright edge; the four edges are 90 degrees apart
-      var wide = function (h) { return mix(clamp(120 * (h - .22), 0, 81), 18 + 24 * h, 1 - e(h)); };
-      var from = function (h) { return turn - wide(h) + (1 - e(h)) * 520 * Math.pow(1 - h, 1.3); };
-      var d = '', b = '', n, k, s;
-      for (n = 1; n < 20; n++) {                                                     // what the walls leave free
-        var h = n / 20, a0 = from(h), w = wide(h), run = [];
-        for (k = -90; k <= 270; k += 6) {
-          var free = ((k - a0) % 90 + 90) % 90 >= w, front = k <= 90;
-          if (front) { if (free) run.push(at(h, k)); if ((!free || k === 90) && run.length) { if (run.length > 1) d += line(run); run = []; } }
-        }
-        run = []; for (k = 90; k <= 270; k += 12) run.push(at(h, k)); b += line(run);
-      }
-      rings.setAttribute('d', d); back.setAttribute('d', b); back.style.opacity = .28 * rise * (1 - done);
-      for (s = 0; s < 4; s++) {
-        d = '';
-        for (var side = -5; side <= 5; side++) {
-          var left = [], right = [];
-          for (k = 0; k <= 96; k++) {
-            h = 1.035 - k / 96 * 1.035; var top = Math.min(h, 1), lo = from(h) + 90 * s + 360 * side, hi = lo + wide(h);
-            if (wide(h) > 0 && Math.min(hi, 90) > Math.max(lo, -90)) {
-              var A = at(top, Math.max(lo, -90)), B = at(top, Math.min(hi, 90)), up = (h - top) * H;
-              left.push([A[0], A[1] - up]); right.push([B[0], B[1] - up]);
-            } else if (left.length) { d += line(left.concat(right.reverse()), 'Z'); left = []; right = []; }     // it went behind
-          }
-          if (left.length) d += line(left.concat(right.reverse()), 'Z');
-        }
-        walls[s].setAttribute('d', d); walls[s].style.opacity = soft(p, .05, .5);
-      }
-      d = '';                                                                        // glass, deep between the edges of a wall
-      if (p > 1.6) for (s = 0; s < 3; s++) {
-        var g0 = [], g1 = [];
-        for (k = 0; k <= 60; k++) {
-          h = .99 - k / 60 * .77; var wd = wide(h), end = (turn % 90 + 90) % 90 - 90 + 90 * s, q0 = r(h), x0 = q0 * Math.sin(clamp(end - wd, -90, 90) * rad), x1 = q0 * Math.sin(clamp(end, -90, 90) * rad), deep = q0 * (1 - .42 * wd / 81);
-          var in0 = clamp(deep * Math.sin(clamp(end - .80 * wd, -90, 90) * rad), x0, x1), in1 = clamp(deep * Math.sin(clamp(end - .38 * wd, -90, 90) * rad), x0, x1);
-          if (in1 - in0 > .4) { g0.push([x(h) + in0, y(h)]); g1.push([x(h) + in1, y(h)]); }
-        }
-        if (g0.length > 2) d += line(g0.concat(g1.reverse()), 'Z');
-      }
-      glass.setAttribute('d', d); glass.style.opacity = soft(p, 1.75, 1.95);
-      var L = [], Q = []; for (k = 0; k <= 24; k++) { L.push([x(k / 24) - r(k / 24), y(k / 24)]); Q.push([x(k / 24) + r(k / 24), y(k / 24)]); }
-      sides.setAttribute('d', line(L) + line(Q)); sides.style.opacity = soft(p, 1.3, 1.9);
-      var late = soft(p, 1.8, 1.98), fold = soft(p, 1.45, 1.85);
-      roof.setAttribute('d', 'M561 70V54M639 70V54M543 54H657'); roof.style.opacity = late;
-      folds.setAttribute('d', line(FOLDS.map(function (f) { return [600 + f[0], G + f[1] * fold]; }), 'Z')); folds.style.opacity = fold;
-      creases.setAttribute('d', [1, 3, 5, 7].map(function (i, j) { return line([[600 + FOLDS[i][0], G + FOLDS[i][1] * fold], [600 + FOLDS[i][0] + [13, 10, -10, -13][j], G]]); }).join('')); creases.style.opacity = .55 * fold;
-      sea.forEach(function (el, i) { var pts = []; for (var q = -400; q <= 372 - 16 * i; q += 22) pts.push([q, G + 7 * i - 2 + 2.6 * Math.sin(t * 1.5 + q / (30 + 5 * i) + 2 * i)]); el.setAttribute('d', bend(pts)); });
-      land.setAttribute('d', 'M372 ' + G + 'H1600');
-      press(p > 1.3 ? 1 : 0);
-    }
-    S.begin = function () { goal = 2; };
-    S.run(function (dt) {
-      t += dt;
-      if (goal === 2 && p >= 1 && (p > 1 || (hold += dt) > 1.2)) {
-        if (!plan) {                                   // so that it comes to rest facing us
-          var way = SPEED * LAST * Math.pow(2 - p, 2) / 2;
-          plan = { p: p, turn: turn, way: way + ((TURN - turn - way) % 90 + 90) % 90 };
-        }
-        p = Math.min(2, p + dt / LAST); turn = plan.turn + plan.way * (1 - Math.pow((2 - p) / (2 - plan.p || 1), 2)); hold = 0;
-        if (calm) turn = TURN;
-      } else {
-        var to = p < 1 ? Math.min(1, goal) : goal === 1 ? 1 : p;
-        p += clamp(to - p, -dt / 3, dt / 3.2); turn = (turn + SPEED * dt * (p > 1 ? 2 - p : 1)) % 360;
-      }
-      draw(); return !(goal === 2 && p === 2);
-    });
-  };
 
   // Aleksidze street in section. What the sun touches is wine: the ground, the
   // walls and the people. In the morning it stands behind the house.

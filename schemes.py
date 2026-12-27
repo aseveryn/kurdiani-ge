@@ -503,94 +503,6 @@ def lisi_valley():
     return svg(1200, 302, out, -46)
 
 
-# The hotel "Wave" as it stands in its first picture, traced rib by rib from the
-# ground up, in hundredths of the picture's width and height.
-RIBS = (
-    ((32.5, 67.1), (28, 64), (24, 60.6), (20, 57.7), (15.8, 54.4)),
-    ((36.1, 67.1), (33, 63.7), (30, 60.3), (26.2, 56), (19.2, 48.2)),
-    ((39.4, 67.1), (36, 61.8), (32, 56.3), (28, 50.2), (22.9, 42.4)),
-    ((42.7, 67.2), (38, 58.3), (34, 50.5), (30, 43), (26.7, 37.1)),
-    ((45.8, 67.2), (42, 58.6), (39.8, 53), (37, 46.3), (33.8, 38.6), (31, 32.6)),
-    ((48.7, 67.1), (45, 56.4), (42, 47.6), (38, 36.5), (35.4, 29.2)),
-    ((51.4, 67), (49.6, 60.5), (47, 51.7), (44, 41), (42, 34.3), (40.1, 26.9)),
-    ((54.2, 67), (52.2, 59.8), (50, 48.5), (48, 40.2), (46, 31.5), (44.8, 26)),
-    ((56.6, 67), (55.2, 58.5), (53, 45), (52, 39), (51, 34), (49.8, 26.5)),
-    ((59, 67), (57.5, 55.5), (56, 42.5), (55.4, 37), (54.4, 28.7)),
-    ((61.2, 67), (60.6, 57), (60.1, 50), (59.7, 43), (59.2, 37), (58.8, 32.2)),
-    ((63.5, 67), (63.2, 53), (62.9, 41), (62.9, 37.3), (61.7, 34.4), (59.5, 31), (54, 28)),
-    ((65.6, 67), (66, 58), (66.2, 50), (66.4, 42.8), (65.5, 39.5), (64.2, 36), (61.5, 33.2), (57, 28.7)),
-    ((67.8, 67), (68.9, 54), (69.3, 48), (69, 45.4), (68, 40.2), (66.4, 36.3), (64, 33.2), (60, 29.8)),
-    ((69.9, 67), (71, 58), (71.4, 53.5), (71, 46.5), (70, 41.2), (68.3, 36.8), (66, 33.5), (62.5, 30.6)),
-    ((71.9, 67), (73.2, 57), (73.3, 53), (72.9, 47), (72, 41.8), (70.3, 37.4), (68, 34.2), (65, 31.6)),
-    ((73.6, 67), (75, 57), (75, 53), (74.6, 47), (73.7, 42.3), (72, 37.9), (70, 34.8), (67.5, 32.5)),
-    ((75.3, 67), (76.8, 58), (76.8, 53.5), (76.3, 47.5), (75.4, 42.8), (73.8, 38.5), (72, 35.5), (70, 33.6)),
-    ((76.9, 67), (78.5, 58), (78.4, 53.5), (78, 48), (77, 43.3), (75.5, 39.2), (73.7, 36.3), (72, 34.6)),
-    ((78.6, 67), (80.1, 58), (80.1, 53.7), (79.6, 48.4), (78.6, 43.8), (77, 39.8), (75.5, 37.4), (74, 35.9)),
-    ((80.1, 67), (81.7, 58), (81.6, 53), (81.3, 48.5), (80, 44), (78, 39.9), (76, 37.4)),
-    ((81.8, 67), (83, 61), (83.3, 56), (82.9, 51.5), (82, 48.5), (81, 45.3), (79.3, 41.6)),
-    ((83.3, 67), (84.4, 62.5), (84.7, 58), (84.5, 54), (83.6, 50), (82.1, 46.2)),
-    ((84.7, 67), (85.8, 62.5), (86.1, 58.3), (85.5, 55), (84.5, 51.4)),
-    ((86.1, 67), (86.9, 62.4), (86, 57)))
-SLABS = (((31.3, 33.9), (45, 33.7), (54.9, 33.8), (59.2, 34)), ((27.5, 38.2), (45, 38), (55.5, 38.2), (62.9, 38.8)),
-         ((30, 42.6), (46, 42.7), (56, 43), (66.3, 43.8)), ((32.3, 47.1), (46, 47.2), (56.7, 47.6), (69.2, 48.6)),
-         ((34.6, 51.8), (47, 52), (57.3, 52.2), (71.3, 53.4)), ((37, 56.6), (48.5, 56.8), (57.8, 57), (73.2, 57.8)),
-         ((39.8, 61.8), (50, 61.9), (58.3, 62.1), (74.8, 62.5)))
-SHADES = ((11, 37.5, 43.2), (12, 42.8, 47), (13, 47.4, 50.6), (14, 52.2, 54.4), (15, 57.2, 58.8), (16, 62, 63))     # first rib, height there and at the last
-
-
-def even(points, n):
-    """The same line with its points at equal distances."""
-    far = [0]
-    for a, b in zip(points, points[1:]):
-        far.append(far[-1] + math.dist(a, b))
-    out, k = [], 0
-    for q in range(n):
-        at = far[-1] * q / (n - 1)
-        while k < len(far) - 2 and far[k + 1] < at:
-            k += 1
-        f = (at - far[k]) / (far[k + 1] - far[k])
-        out.append(tuple(a + (b - a) * f for a, b in zip(points[k], points[k + 1])))
-    return out
-
-
-def smooth(points, n):
-    """A soft line through the points (Catmull-Rom)."""
-    p, out = [points[0], *points, points[-1]], []
-    for a, b, c, d in zip(p, p[1:], p[2:], p[3:]):
-        for q in range(12):
-            t = q / 12
-            out.append(tuple(.5 * (2 * w + (y - x) * t + (2 * x - 5 * w + 4 * y - z) * t * t + (3 * w - x - 3 * y + z) * t ** 3)
-                             for x, w, y, z in zip(a, b, c, d)))
-    return even(out + [points[-1]], n)
-
-
-def wave_house():
-    """The house drawn by its ribs. wave.js lets the same lines roll in as a
-    wave first; without it this is simply the house."""
-    px = lambda p: (p[0] * 12, p[1] * 6.75)
-    ribs = [smooth([px(p) for p in r], 15) for r in RIBS]
-    line = lambda pts: "M" + "L".join(f"{x:.1f} {y:.1f}" for x, y in pts)
-    out = [path("M0 453H1200", "g"), path(line([px((12.8, 60.9)), *(r[-1] for k, r in enumerate(ribs) if k not in (10, 11)), px((86.9, 62.4))]), "l crest"),
-           path(line(map(px, ((12.8, 60.9), (18, 62.8), (28.6, 67.1)))) + line(map(px, ((12.8, 60.9), (13.4, 67.1)))), "l late"),
-           path("".join(line(map(px, s)) for s in SLABS), "t late")]
-    out += [path(line(r), "l rib") for r in ribs]
-    lip = ((54.4, 28.7), (58.8, 32.2), (61.7, 34.4), (62.9, 37.3), (66.4, 42.8), (69.3, 48), (71.4, 53.5), (73.2, 57.5), (74.8, 62), (75.4, 67))
-    out.append(path(line(smooth([px(p) for p in lip], 24)), "w late"))
-    def on(rib, y):                                                                     # where a rib is at this height
-        for (x0, y0), (x1, y1) in zip(ribs[rib], ribs[rib][1:]):
-            if y1 <= y * 6.75 <= y0:
-                return x0 + (x1 - x0) * (y * 6.75 - y0) / (y1 - y0)
-    n = 0
-    for first, y0, y1 in SHADES:                                                        # a green canopy over every balcony
-        for k in range(first, 20):
-            y = y0 + (y1 - y0) * (k - first) / (20 - first)
-            a, b = on(k, y), on(k + 1, y)
-            s = 1 - .018 * (k - first)
-            out.append(f'<path class="f shade" style="--i:{n}" d="M{a + 1:.1f} {y * 6.75:.1f}L{b - 1:.1f} {y * 6.75 + 1.5:.1f}L{b + 8 * s:.1f} {y * 6.75 + 17 * s:.1f}L{a + 10 * s:.1f} {y * 6.75 + 15 * s:.1f}Z"/>')
-            n += 1
-    return svg(1200, 330, out, 150).replace("<svg ", "<svg data-wave ", 1)
-
-
 def argo_ship():
     """A Greek galley from the side: an eye on the bow, oars, one square sail."""
     W, out = 212, []
@@ -751,8 +663,8 @@ DRAWINGS = {
     "cgc-office-in-rustavi-georgia": {"protest": cgc_protest, "sides": cgc_sides},
     "cgc-office-renovation": {"dome": dome_sheet, "cylinder": lambda: dome_reason(False), "bell": lambda: dome_reason(True)},
     "iraki-embassy-tbilisi-project": {"gardens": embassy, "bull": lambda: moving("bull", 372, 12)},
-    "hotel-tornado-project": {"tornado": lambda: moving("tornado", 408, 10), "turn": tornado_turn, "core": tornado_core},
-    "hotel-wave-project": {"wave": wave_house, "section": wave_section},
+    "hotel-tornado-project": {"turn": tornado_turn, "core": tornado_core},
+    "hotel-wave-project": {"section": wave_section},
     "hotel-project-in-bakuriani": {"section": bakuriani_section},
     "hotel-savaneti-in-ikalto-georgia": {"wall": savaneti_wall, "hotel": savaneti_hotel},
     "restaurant-argo-in-zugdidi": {"ship": argo_ship, "saucer": argo_saucer, "rooms": argo_rooms, "loges": argo_loges},
