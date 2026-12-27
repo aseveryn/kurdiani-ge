@@ -1274,7 +1274,7 @@ HOME_WORK = [
     ("hotel-tornado-project", "r4", "33vw"),
     ("resort-complex-at-kutaisi-airport", "bleed", "100vw"),
     ("condominium-on-aleksidze-str-tbilisi-georgia", "l5", "41vw"),
-    ("restaurant-argo-in-zugdidi", "r6", "50vw"),
+    ("yezidi-cultural-center-in-tbilisi", "r6", "50vw"),
     ("allergy-immunology-polyclinic-tbilisi-georgia", "full", "100vw"),
     ("hotel-savaneti-in-ikalto-georgia", "l6", "50vw"),
     ("cgc-office-in-rustavi-georgia", "r6", "50vw"),

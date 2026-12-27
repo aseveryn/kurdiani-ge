@@ -18,8 +18,8 @@ Bakuriani, the café on Eliava Street and the villa at Lisi Lake, so 12 are left
    `docs/` and `build.py`, push.
 
 Three things on the home page were tied to retired projects. The café on Eliava
-Street stood in `HOME_WORK` (build.py) as `"r6", "50vw"`; the Argo restaurant has
-its place now. The text about
+Street stood in `HOME_WORK` (build.py) as `"r6", "50vw"`; the Yezidi
+centre has its place now (Argo had it for a day). The text about
 foreign clients (`content/home/intro.*.html`) linked to the two villas in
 Krtsanisi, and the long drawing above the services linked to the hotel in
 Bakuriani. The drawing is now its own file, `content/home/elevation.png`.
