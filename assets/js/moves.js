@@ -1,7 +1,8 @@
-// Four drawings that move, each in its story (schemes.py makes the empty
-// sheets): a whirlwind that becomes the hotel "Tornado", the sun over
-// Aleksidze street, the winged bull one can walk round, and the glass dome
-// that comes down on a box.
+// Seven drawings that move, each in its story (schemes.py makes the sheets):
+// a whirlwind that becomes the hotel "Tornado", the sun over Aleksidze street,
+// the winged bull one can walk round, the glass dome that comes down on a box,
+// the containers that open into a hotel, the polyclinic that bridges a shelter,
+// and the roofs of the Yezidi house, which fill with people.
 (function () {
   'use strict';
   var calm = matchMedia('(prefers-reduced-motion: reduce)').matches, PI = Math.PI, rad = PI / 180;
@@ -20,7 +21,8 @@
 
   function sheet(svg) {
     var box = svg.closest('.schemes'), tools = document.createElement('div'), S = { words: (box.dataset.words || '').split('|') };
-    tools.className = 'knobs'; svg.after(tools);
+    tools.className = 'knobs';
+    if (box.querySelectorAll('figure').length > 1) box.appendChild(tools); else svg.after(tools);     // one slider for a pair
     S.add = function (cls, tag) { var e = document.createElementNS('http://www.w3.org/2000/svg', tag || 'path'); e.setAttribute('class', cls); svg.appendChild(e); return e; };
     S.person = function (x, y, h) {                // the same figure as in schemes.py
       var X = function (k) { return (x + h * k).toFixed(1) + ' '; }, Y = function (k) { return (y - h * k).toFixed(1); }, e = S.add('f');
@@ -57,6 +59,15 @@
         if (near && !begun) { begun = true; if (S.begin) S.begin(); }
         if (near) S.go();
       }, { threshold: .4 }).observe(svg);
+    };
+    // one slider from the first state to the last; the first look plays it once
+    S.play = function (seconds, draw) {
+      var v = calm ? 100 : 0, trip = -1, t = 0, knob = S.slider(S.words[0], S.words[1], v, function (x) { v = x; trip = -1; S.go(); });
+      S.begin = function () { trip = 0; };
+      S.run(function (dt) {
+        if (trip >= 0) { t += dt; v = 100 * clamp((t - 1) / seconds, 0, 1); knob.value = v; if (v === 100) trip = -1; }
+        draw(v); return trip >= 0;
+      });
     };
     return S;
   }
@@ -353,12 +364,132 @@
       shell.style.opacity = see; rim.style.opacity = net.style.opacity = .55 * see;
       beam.style.opacity = .55 * soft(v, 82, 94); corners.style.opacity = holes.style.opacity = soft(v, 90, 100);
     }
-    var v = calm ? 100 : 0, trip = -1, t = 0, knob = S.slider(S.words[0], S.words[1], v, function (x) { v = x; trip = -1; S.go(); });
-    S.begin = function () { trip = 0; };
-    S.run(function (dt) {
-      if (trip >= 0) { t += dt; v = 100 * clamp((t - 1) / 4, 0, 1); knob.value = v; if (t > 5) trip = -1; }      // the first look: the box, then the dome
-      draw(v); return trip >= 0;
+    S.play(4, draw);
+  };
+
+  // Twelve containers and the hotel in one scale, 8 units a metre. They open
+  // from the top of the stack: posts first, then the roof, then its windows.
+  // Only the floors, in ink from the start, are poured on the spot.
+  DRAW.kit = function (svg) {
+    var S = sheet(svg), G = 226, A = 232, B = 492, C = 708, E = 968, M = (A + B) / 2, N = (C + E) / 2, EAVE = G - 46, TOP = G - 168;
+    var box = function (l, t, r, b) { return [[l, b], [l, t], [r, t], [r, b]]; };
+    var hills = S.add('t'), slabs = S.add('l'), i, x, q;
+    hills.setAttribute('d', line([[-400, 150], [-120, 60], [40, 128], [150, 52], [250, 110], [330, 74], [480, 140], [640, 96], [800, 132], [905, 78], [1010, 124], [1090, 44], [1210, 118], [1330, 70], [1600, 150]]));
+    var built = ['t', 't', 't', 'l paper', 'l paper', 'l paper', 'l paper', 'l paper', 'l paper', 'l', 'l', 'l'].map(function (c) { return S.add(c); });
+    var posts = function (l, r) { var d = ''; for (var k = 0; k <= 12; k++) d += line([[mix(l, r, k / 12), G], [mix(l, r, k / 12), EAVE]]); return d; };
+    var tri = function (x, y, s) { return line([[x - s, y], [x, y - 1.15 * s], [x + s, y]], 'Z'); };
+    var left = [], right = [], middle = [];
+    [58, 94, 130].forEach(function (up, row) { for (q = 0; q < 6; q++) { left.push([A + 44 + 38 * q - 8 * (row % 2), G - up]); right.push([E - 44 - 38 * q + 8 * (row % 2), G - up]); } });
+    for (x = B + 26; x < C - 10; x += 41) middle.push([x, G - 58]);
+    var gate = [[B + 50, G], [B + 80, G - 60], [B + 110, G], [B + 140, G - 60], [B + 170, G]];
+    var all = function (list) { return list.map(function (p) { return tri(p[0], p[1], 11); }).join(''); };
+    built[0].setAttribute('d', posts(A + 16, B)); built[1].setAttribute('d', posts(B, C)); built[2].setAttribute('d', posts(C, E - 16));
+    built[3].setAttribute('d', line([[B - 2, EAVE], [B - 2, G - 104], [C + 2, G - 104], [C + 2, EAVE]], 'Z'));
+    built[4].setAttribute('d', line(box(B - 3, G - 118, C + 3, G - 104), 'Z') + line([[B - 3, G - 118], [B + 10, G - 132], [C - 10, G - 132], [C + 3, G - 118]], 'Z'));
+    built[5].setAttribute('d', line([[M, EAVE], [A, EAVE], [A + 14, TOP], [M, TOP]])); built[6].setAttribute('d', line([[M, TOP], [B - 6, TOP], [B, EAVE], [M, EAVE]]));
+    built[7].setAttribute('d', line([[N, EAVE], [C, EAVE], [C + 6, TOP], [N, TOP]])); built[8].setAttribute('d', line([[N, TOP], [E - 14, TOP], [E, EAVE], [N, EAVE]]));
+    built[9].setAttribute('d', all(left)); built[10].setAttribute('d', all(right)); built[11].setAttribute('d', all(middle) + line(gate));
+    // what each container becomes: a sheet with four corners, or small parts
+    var KIT = [
+      { to: box(A + 16, EAVE, B, G), is: 0, open: 1 }, { to: box(B, EAVE, C, G), is: 1, open: 1 }, { to: box(C, EAVE, E - 16, G), is: 2, open: 1 },
+      { to: [[A, EAVE], [A + 14, TOP], [M, TOP], [M, EAVE]], is: 5 }, { to: [[B - 2, EAVE], [B - 2, G - 104], [C + 2, G - 104], [C + 2, EAVE]], is: 3 }, { to: [[N, EAVE], [N, TOP], [E - 14, TOP], [E, EAVE]], is: 8 },
+      { to: [[M, EAVE], [M, TOP], [B - 6, TOP], [B, EAVE]], is: 6 }, { to: [[B - 3, G - 104], [B + 4, G - 132], [C - 4, G - 132], [C + 3, G - 104]], is: 4 }, { to: [[C, EAVE], [C + 6, TOP], [N, TOP], [N, EAVE]], is: 7 },
+      { bits: left, is: 9 }, { bits: middle, gate: gate, is: 11 }, { bits: right, is: 10 }];
+    KIT.forEach(function (k, n) { k.x = 600 - 151 + 101 * (n % 3); k.y = G - 21.5 * (4 - Math.floor(n / 3)); k.from = box(k.x, k.y, k.x + 98, k.y + 20.5); k.at = .05 + .058 * n; });
+    for (i = KIT.length - 1; i >= 0; i--) { KIT[i].side = S.add('w paper'); KIT[i].ribs = S.add('t'); KIT[i].part = S.add('w'); }        // the top row lies on top
+    [[112, 14], [124, 13], [213, 14], [564, 14], [577, 13], [618, 14], [653, 14], [986, 14], [1064, 14]].forEach(function (p) { S.person(p[0], G, p[1]); });
+    S.add('g').setAttribute('d', 'M-400 ' + G + 'H1600');
+    function draw(v) {
+      var T = v / 100, d = '', done = [];
+      [[A + 8, E - 8, G - 20, 0], [A + 8, E - 8, G - 28, .05], [A, E, EAVE, .16]].forEach(function (s) { var k = soft(T, s[3], s[3] + .2); if (k) d += line([[600 - (600 - s[0]) * k, s[2]], [600 + (s[1] - 600) * k, s[2]]]); });
+      slabs.setAttribute('d', d);
+      KIT.forEach(function (c, n) {
+        var k = soft(T, c.at, c.at + .27), up = 58 * Math.sin(PI * k), land = soft(k, .93, 1), away = 1 - land;
+        done[c.is] = land;
+        if (c.to) {
+          var p = c.from.map(function (f, j) { return [mix(f[0], c.to[j][0], k), mix(f[1], c.to[j][1], k) - up]; }), on = function (a, b, w) { return [mix(p[a][0], p[b][0], w), mix(p[a][1], p[b][1], w)]; }, inset = .2 * (1 - k);
+          c.side.setAttribute('d', line(p, 'Z')); c.side.style.fillOpacity = c.open ? 1 - k : 1; c.side.style.opacity = c.open ? Math.min(away, 1.15 - k) : away;
+          d = ''; for (var r = 0; r <= 12; r++) { var w = mix((r + 1) / 14, r / 12, k), lo = on(0, 3, w), hi = on(1, 2, w); d += line([[mix(lo[0], hi[0], inset), mix(lo[1], hi[1], inset)], [mix(hi[0], lo[0], inset), mix(hi[1], lo[1], inset)]]); }
+          c.ribs.setAttribute('d', d); c.ribs.style.opacity = .55 * away * (c.open ? 1 : 1 - .75 * k);
+        } else {
+          c.side.setAttribute('d', line(c.from, 'Z')); c.side.style.opacity = 1 - soft(k, .1, .6);
+          d = ''; for (r = 0; r < 13; r++) d += line([[c.x + 7 * (r + 1), c.y + 4], [c.x + 7 * (r + 1), c.y + 16.5]]);
+          c.ribs.setAttribute('d', d); c.ribs.style.opacity = .55 * (1 - soft(k, .1, .6));
+          d = ''; c.bits.forEach(function (b, j) { var m = soft(T, c.at + .004 * j, c.at + .2 + .0038 * j), g = c.bits.length > 6 ? 9 : c.bits.length; d += tri(mix(c.x + 98 * (j % g + .5) / g, b[0], m), mix(c.y + (c.bits.length > 6 && j < 9 ? 8 : 17), b[1], m) - 58 * Math.sin(PI * m), mix(3, 11, m)); });
+          if (c.gate) d += line(c.gate.map(function (g, j) { return [mix(c.x + 14 + 17 * j, g[0], k), mix(c.y + (j % 2 ? 5 : 17), g[1], k) - .5 * up]; }));
+          c.part.setAttribute('d', d); c.part.style.opacity = away * soft(k, .02, .15);
+        }
+      });
+      built.forEach(function (b, n) { b.style.opacity = (n < 3 ? .55 : 1) * done[n]; });
+    }
+    S.play(8, draw);
+  };
+
+  // The polyclinic in section, 15 units a metre: pylons of 8 m, beams 3 m high
+  // that meet over the shelter, two storeys and the place for a third.
+  DRAW.bridge = function (svg) {
+    var S = sheet(svg), G = 330, K = 1.25, X = function (x) { return 600 + (x - 380) * K; }, Y = function (up) { return G - up * K; };
+    var ground = S.add('g'), shelter = S.add('l'), inside = S.add('t'), slab = S.add('l'), feet = S.add('t'), pylons = S.add('l paper'), beams = S.add('f'), storeys = [1, 2].map(function () { return [S.add('t'), S.add('l')]; }), next = S.add('t');
+    ground.setAttribute('d', 'M-400 ' + G + 'H' + X(248) + 'M' + X(512) + ' ' + G + 'H1600');
+    shelter.setAttribute('d', 'M' + X(248) + ' ' + Y(-32) + 'V' + Y(2) + 'Q600 ' + Y(26) + ' ' + X(512) + ' ' + Y(2) + 'V' + Y(-32) + 'Z');
+    inside.setAttribute('d', 'M' + X(256) + ' ' + Y(-25) + 'V' + Y(-4) + 'Q600 ' + Y(18) + ' ' + X(504) + ' ' + Y(-4) + 'V' + Y(-25) + 'Z');
+    next.setAttribute('stroke-dasharray', '6 6'); next.setAttribute('d', line([[X(170), Y(180)], [X(170), Y(222)], [X(590), Y(222)], [X(590), Y(180)]]));
+    [[96, 21], [110, 20], [664, 21]].forEach(function (p) { S.person(X(p[0]), G, p[1] * K); });
+    var folk = [];
+    [238, 250, 330, 402, 414, 500].forEach(function (x) { folk.push([x, 18]); });
+    [0, 1].forEach(function (f) { [192, 256, 310, 372, 436, 478, 552].forEach(function (x) { folk.push([x + 8 * f, 96 + 42 * f]); }); });
+    folk = folk.map(function (p, n) { return [S.person(X(p[0]), Y(p[1]), 21 * K), .70 + .012 * n]; });
+    function draw(v) {
+      var T = v / 100, down = soft(T, .02, .12), rise = 60 * soft(T, .08, .28), arm = 196 * soft(T, .26, .56), floor = soft(T, .30, .5), d = '';
+      feet.setAttribute('d', [184, 560].map(function (x) { return down ? line([[X(x), G], [X(x), Y(-36 * down)], [X(x + 16), Y(-36 * down)], [X(x + 16), G]]) : ''; }).join(''));
+      pylons.setAttribute('d', rise ? [184, 560].map(function (x) { return line([[X(x), G], [X(x), Y(rise)], [X(x + 16), Y(rise)], [X(x + 16), G]]); }).join('') : '');
+      beams.setAttribute('d', arm ? [[184, 184 + arm], [575.6 - arm, 576]].map(function (s) { return line([[X(s[0]), Y(60)], [X(s[0]), Y(96)], [X(s[1]), Y(96)], [X(s[1]), Y(60)]], 'Z'); }).join('') : '');
+      slab.setAttribute('d', floor ? line([[X(200), Y(18)], [X(200 + 180 * floor), Y(18)]]) + line([[X(560 - 180 * floor), Y(18)], [X(560), Y(18)]]) : '');
+      storeys.forEach(function (s, k) {
+        var up = 42 * soft(T, .54 + .11 * k, .68 + .11 * k), lo = 96 + 42 * k; d = '';
+        for (var n = 1; n < 7; n++) d += line([[X(170 + 60 * n), Y(lo)], [X(170 + 60 * n), Y(lo + up)]]);
+        s[0].setAttribute('d', up ? d : ''); s[1].setAttribute('d', up ? line([[X(170), Y(lo)], [X(170), Y(lo + up)], [X(590), Y(lo + up)], [X(590), Y(lo)]], 'Z') : '');
+      });
+      next.style.opacity = .55 * soft(T, .9, 1);
+      folk.forEach(function (p) { var k = soft(T, p[1], p[1] + .06); p[0].style.opacity = k; p[0].style.transform = 'translateY(' + (10 * (1 - k)).toFixed(1) + 'px)'; });
+    }
+    S.play(7, draw);
+  };
+
+  // The feast: people cross the courtyard, climb the outer stairs and spread
+  // over the roofs. The top one is reached through a door on the middle one.
+  // On the ziggurat next to it one priest goes up.
+  DRAW.roofs = function (svg) {
+    var S = sheet(svg), G = 330, MID = 206, LOW = 254, first = svg.closest('.schemes').querySelector('svg:not([data-moves]) .p');
+    var folk = Array.prototype.map.call(svg.querySelectorAll('.p'), function (el, n) {
+      var c = el.querySelector('circle'), x = +c.getAttribute('cx'), h = c.getAttribute('r') / .082, y = +c.getAttribute('cy') + .915 * h, lane = 9 * (n % 3 - 1), way = [[x, y]], door = -1;
+      [132, MID, LOW, G].forEach(function (f) { if (Math.abs(y - f) < 3) y = f; });
+      if (y < G - 1) {
+        var stair = y < LOW - 4 && x < 520 ? 362 : x > 500 && x < 605 ? 552 : x >= 605 ? 658 : 362, flat = [132, MID, LOW].indexOf(y) >= 0;
+        way = flat ? [[750, G], [stair + lane, G], [stair + lane, y === LOW ? LOW : MID]] : [[750, G], [x, G]];
+        if (y === 132) { way.push([322, MID], [clamp(x, 150, 312), 150]); door = 4; }
+        way.push([x, y]);
+      }
+      for (var len = [0], i = 1; i < way.length; i++) len.push(len[i - 1] + Math.hypot(way[i][0] - way[i - 1][0], way[i][1] - way[i - 1][1]));
+      el.style.transition = 'none';
+      return { el: el, x: x, y: y, way: way, len: len, door: door, all: len[len.length - 1], far: y === 132 ? 0 : y === MID ? 1 : y === LOW ? 2 : 3 };
     });
+    // those who go furthest come first; families stay together
+    var most = 0, queue = folk.filter(function (f) { most = Math.max(most, f.all); return f.all; }).sort(function (a, b) { return a.far - b.far || a.x - b.x; });
+    queue.forEach(function (f, n) { var m = (n * 7) % queue.length; f.at = .54 * (.6 * n + .4 * m) / queue.length; });
+    if (first) first.style.transition = 'none';
+    function draw(v) {
+      var T = v / 100;
+      folk.forEach(function (f) {
+        if (!f.all) return;
+        var s = clamp((T - f.at) / .44 * most, 0, f.all), i = 1; while (i < f.way.length - 1 && s > f.len[i]) i++;
+        var k = (s - f.len[i - 1]) / (f.len[i] - f.len[i - 1] || 1), x = mix(f.way[i - 1][0], f.way[i][0], k), y = mix(f.way[i - 1][1], f.way[i][1], k), hid = f.door === i ;
+        f.el.style.transform = 'translate(' + (x - f.x).toFixed(1) + 'px,' + (y - f.y - (s < f.all ? 1.6 * Math.abs(Math.sin(s / 7)) : 0)).toFixed(1) + 'px)';
+        f.el.style.opacity = hid ? 0 : f.door > 0 && i > f.door ? soft(k, 0, .6) : soft(s, 0, 16);
+      });
+      if (first) first.style.transform = 'translateY(' + (158 - 202 * T - (T < 1 ? 1.4 * Math.abs(Math.sin(T * 40)) : 0)).toFixed(1) + 'px)';
+    }
+    S.play(12, draw);
   };
 
   document.querySelectorAll('svg[data-moves]').forEach(function (svg) { DRAW[svg.dataset.moves](svg); });
