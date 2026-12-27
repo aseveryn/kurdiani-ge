@@ -11,6 +11,7 @@ Paata and Keti draw the whole building: how it stands on the site, what is insid
 = Result | Plans, sections and pictures of the building
 = Time | Usually no more than two weeks
 ~ The sharp corner, the stairs and the wall of triangles of the {CGC office in Rustavi|cgc-office-in-rustavi-georgia} stayed just as they were drawn.
+~ The Ujarma resort is not built yet, but you can already {fly around it in 3D|/ujarma/walk/}.
 
 ## Working drawings
 The city gives the permit on these, and the builders build from them: frame, walls, stairs, windows, materials. Structure, water, electricity and heating are designed by engineers we work with. You get the full design from us.

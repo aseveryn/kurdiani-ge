@@ -1202,9 +1202,11 @@ def read_story(p, lang):
 
 
 def rich(words, lang):
-    """Escaped text; {words|slug} leads to another project."""
-    return re.sub(r"\{([^|{}]+)\|([\w-]+)\}",
-                  lambda m: f'<a href="{url_for(lang, m.group(2) + "/")}">{m.group(1)}</a>', html.escape(words))
+    """Escaped text; {words|slug} leads to another project, {words|/ujarma/walk/} to
+    a page that holds all its languages itself."""
+    where = lambda x: f"{x}?lang={lang}" if x[0] == "/" else url_for(lang, x + "/")
+    return re.sub(r"\{([^|{}]+)\|(/[\w/-]+/|[\w-]+)\}",
+                  lambda m: f'<a href="{where(m.group(2))}">{m.group(1)}</a>', html.escape(words))
 
 
 def render_story(p, lang, story, built):
