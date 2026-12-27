@@ -168,6 +168,7 @@ STRINGS = {
         "work": "Work",
         "about": "About",
         "call": "Call",
+        "contact": "Contact",
         "about_title": "Paata and Keti Kurdiani",
         "kutaisi_btn": "Kutaisi Project",
         "site_title": "paata kurdiani",
@@ -234,6 +235,7 @@ STRINGS = {
         "work": "პროექტები",
         "about": "ჩვენ შესახებ",
         "call": "დარეკვა",
+        "contact": "კონტაქტი",
         "about_title": "პაატა და ქეთი ქურდიანი",
         "kutaisi_btn": "ქუთაისის პროექტი",
         "site_title": "პაატა ქურდიანი",
@@ -300,6 +302,7 @@ STRINGS = {
         "work": "Проекты",
         "about": "О нас",
         "call": "Позвонить",
+        "contact": "Контакты",
         "about_title": "Паата и Кети Курдиани",
         "kutaisi_btn": "Проект в Кутаиси",
         "site_title": "Паата Курдиани",
@@ -647,14 +650,16 @@ def lead(p):
     return entries, aspect, drawn, i
 
 
-def plate(p, lang, sizes, rise, large=False, extra="", loading="lazy"):
+def plate(p, lang, sizes, rise, large=False, extra="", loading="lazy", first=False):
     """The project's photograph with its drawing alongside. site.js shows the
     drawing first and builds the photo out of it; without the script, or with
     motion turned down, this is simply the photograph.
-    rise: scroll | view | load | hover — what sets the building going."""
+    rise: scroll | view | load | hover — what sets the building going.
+    first: in sight on arrival, so the drawing does not wait for the script."""
     entries, _, drawn, _ = lead(p)
     attrs = f' data-ink="{drawn[1 if large else 0]}" data-rise="{rise}"' if drawn else ""
-    at = f' style="--at:{p["focus"]}"' if p["focus"] else ""
+    style = ([f'--at:{p["focus"]}'] if p["focus"] else []) + ([f"--first:url({drawn[1 if large else 0]})"] if first and drawn else [])
+    at = f' style="{";".join(style)}"' if style else ""
     img = picture(entries, entries[min(1, len(entries) - 1)][1], sizes,
                   f'alt="{html.escape(title_of(p, lang))}" loading="{loading}" decoding="async" {extra}')
     return f'<figure class="plate"{attrs}{at}>{img}</figure>'
@@ -907,6 +912,25 @@ def languages(file, hide=True, to=None, kept=""):
         f.write(text)
 
 
+def studio_mark(file):
+    """The studio on a page made elsewhere: its mark and name join the way back,
+    in the place they have on every other page (css/shell.css). The way back
+    returns to where one came from, the mark leads to the home page."""
+    with open(file, encoding="utf-8", newline="") as f:
+        text = f.read()
+    text, n = re.subn(
+        r'<a id="back".*?</a>',
+        lambda m: (f'<div id="studio">{m[0]}<a class="studio-home" href="/" aria-label="{SITE_NAME}" '
+                   """onclick="var l=document.documentElement.lang;this.href=l==='ka'?'/':'/'+l+'/'">"""
+                   f'{logo.svg()}<span>{SITE_NAME.replace(" ", "</span> <span>")}</span></a></div>'),
+        text, count=1, flags=re.S)
+    text, m = re.subn("</head>", f'<link rel="stylesheet" href="/css/shell.css?v={ASSET_TAGS["shell"]}">\n</head>', text, count=1)
+    if not (n and m):
+        sys.exit(f"{file}: no way back to put the mark beside")
+    with open(file, "w", encoding="utf-8", newline="") as f:
+        f.write(text)
+
+
 CLOSE_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg>'
 
 
@@ -916,17 +940,17 @@ def header_nav(lang, active, path=""):
         c = f' class="{cls}"' if cls else ""
         return f'<a{c} href="{href}"{cur}>{html.escape(t(lang, label))}</a>'
 
-    def pages(cls="", special="special"):
+    def pages(cls=""):
         return (link("projects", url_for(lang, "projects/"), "projects", cls)
                 + link("about", url_for(lang, "about/"), "about", cls)
-                + link("kutaisi", KUTAISI_PATHS[lang], "kutaisi_btn", f"{cls} {special}".strip()))
+                + link("kutaisi", KUTAISI_PATHS[lang], "kutaisi_btn", cls))
 
     return f"""
   <a class="skip-link" href="#main">{html.escape(t(lang, "skip_to_content"))}</a>
   <header>
     <a class="logo" href="{url_for(lang)}">{logo.svg()}<span>{SITE_NAME.replace(" ", "</span> <span>")}</span></a>
     <nav class="site-nav pill" aria-label="{html.escape(t(lang, "menu_primary"))}">
-      {pages("wide")}<i class="wide"></i>{contact_links(lang, "icon")}<i class="wide"></i>{lang_links(lang, path, "lang wide")}
+      {pages("wide")}{link("contact", "#contact", "contact", "wide special")}<i class="wide"></i>{contact_links(lang, "icon")}<i class="wide"></i>{lang_links(lang, path, "lang wide")}
       <button class="menu-open" type="button" aria-expanded="false" aria-controls="menu">{html.escape(t(lang, "menu"))}</button>
     </nav>
     <dialog id="menu" aria-label="{html.escape(t(lang, "menu_mobile"))}">
@@ -978,7 +1002,7 @@ def footer(lang):
         )
     return f"""
   </main>
-  <footer class="site-footer">
+  <footer class="site-footer" id="contact">
     <div class="wrap night-top">
       <p class="title night-call">{call.group(1) if call else ""}</p>
       <div class="pill">{contact_links(lang)}</div>
@@ -1340,9 +1364,10 @@ def scene(lang):
            f'<source type="image/avif" srcset="{srcset(S["wide"]["day"], "avif")}" sizes="100vw">'
            f'<img src="{S["wide"]["day"][0][1]}" srcset="{srcset(S["wide"]["day"], "jpg")}" sizes="100vw" '
            f'alt="{html.escape(t(lang, "scene_alt"))}" fetchpriority="high" decoding="async"></picture>')
-    # used only where the drawing effect cannot run
-    still = lambda key: (f'<picture><source media="{tall}" data-srcset="{S["tall"][key]}">'
-                         f'<source data-srcset="{S["wide"][key]}"><img alt=""></picture>')
+    # the drawing also lies faintly under the canvas until that has its first
+    # lines; the evening is used only where the drawing effect cannot run
+    still = lambda key, attr: (f'<picture><source media="{tall}" {attr}="{S["tall"][key]}">'
+                               f'<source {attr}="{S["wide"][key]}"><img alt=""></picture>')
     data = html.escape(json.dumps({k: {n: v[n] for n in ("ink", "order", "dusk")} for k, v in S.items()}))
     button = lambda time, on: (f'<button type="button" data-time="{time}" aria-pressed="{on}">'
                                f'{html.escape(t(lang, time))}</button>')
@@ -1351,8 +1376,8 @@ def scene(lang):
     <section class="scene" data-scene="{data}">
       <div class="scene-stick">
         <div class="scene-photo">{day}</div>
-        <div class="scene-dusk" aria-hidden="true">{still("dusk")}</div>
-        <div class="scene-ink" aria-hidden="true">{still("ink")}</div>
+        <div class="scene-dusk" aria-hidden="true">{still("dusk", "data-srcset")}</div>
+        <div class="scene-ink" aria-hidden="true">{still("ink", "srcset")}</div>
         <canvas aria-hidden="true"></canvas>
         <div class="scene-words">
           <h1 class="display">{html.escape(t(lang, "hero_title"))}</h1>
@@ -1456,11 +1481,11 @@ def offer(lang, elevation=True):
     </section>"""
 
 
-def project_tile(p, lang):
+def project_tile(p, lang, first=False):
     """One project on the projects page."""
     return f"""
         <a class="tile" data-cat="{p["category"]}" href="{href_of(p, lang)}">
-          {plate(p, lang, "(max-width: 520px) 100vw, (max-width: 860px) 50vw, 33vw", "view")}
+          {plate(p, lang, "(max-width: 520px) 100vw, (max-width: 860px) 50vw, 33vw", "view", first=first)}
           <div class="tile-text"><h2 class="tile-name">{html.escape(title_of(p, lang))}</h2>
           <div class="tile-meta">{html.escape(meta_line(p, lang))}</div></div>
         </a>"""
@@ -1505,9 +1530,11 @@ def render_home(projects, lang):
             "publisher": {"@id": f"{DOMAIN}/#organization"},
         },
     )
-    # the drawing comes first, so it is fetched first
+    # the drawing comes first, so it is fetched first (the very same address, or
+    # it is fetched twice)
+    S = scene_images()
     preload = "".join(
-        f'  <link rel="preload" as="image" type="image/avif" media="{media}" href="/img/scene/{kind}-ink.avif">\n'
+        f'  <link rel="preload" as="image" type="image/avif" media="{media}" href="{S[kind]["ink"]}">\n'
         for kind, media in (("tall", "(max-aspect-ratio: 4/5)"), ("wide", "(min-aspect-ratio: 4001/5000)")))
     page = head(lang, t(lang, "home_title"), "", jsonld=jsonld, preload=preload,
                 og_image=f"{DOMAIN}/img/scene/wide-day-1280.jpg")
@@ -1519,7 +1546,7 @@ def render_home(projects, lang):
 
 def render_projects(projects, lang):
     shown = [p for p in projects if p["cover"]]
-    tiles = "".join(project_tile(p, lang) for p in shown)
+    tiles = "".join(project_tile(p, lang, first=i < 3) for i, p in enumerate(shown))
     cats = [c for c in ("residential", "hotel", "restaurant", "office", "public", "interior")
             if any(p["category"] == c for p in shown)]
     chips = f'<button type="button" data-cat="" aria-pressed="true">{t(lang, "all")}</button>' + "".join(
@@ -1527,7 +1554,9 @@ def render_projects(projects, lang):
     path = "projects/"
     page = head(lang, t(lang, "projects_title"), path,
                 description=t(lang, "projects_desc"),
-                jsonld=grid_jsonld(shown, lang, path, t(lang, "projects_title")))
+                jsonld=grid_jsonld(shown, lang, path, t(lang, "projects_title")),
+                preload="".join(f'  <link rel="preload" as="image" type="image/avif" href="{drawn[0]}">\n'
+                                for drawn in (lead(p)[2] for p in shown[:3]) if drawn))
     page += header_nav(lang, "projects", path)
     page += f"""
       <div class="wrap page-top">
@@ -1615,19 +1644,39 @@ def render_about(lang):
 
 
 def render_404():
-    lang = DEFAULT_LANG
-    # a page that does not exist: the house that never got past the drawing
+    """The page for addresses that do not exist: the house that never got past
+    the drawing. GitHub Pages serves one file for all of them, so it carries
+    every language and shows the one of the address (/en/, /ru/); an address
+    that names none follows the same rule as an arrival (language_entry)."""
     S = scene_images()
-    page = head(lang, f'{t(lang, "site_title")} - {t(lang, "not_found")}', "404.html",
-                alternates=False)
-    page += header_nav(lang, "", "")
-    page += f"""
+
+    def body(lang):
+        page = header_nav(lang, "", "")
+        page += f"""
       <div class="wrap page-top notfound">
         <h1 class="display">{html.escape(t(lang, "not_found"))}</h1>
-        <a class="go" href="/projects/">{html.escape(t(lang, "back_to_work"))} <span aria-hidden="true">&rarr;</span></a>
+        <a class="go" href="{url_for(lang, "projects/")}">{html.escape(t(lang, "back_to_work"))} <span aria-hidden="true">&rarr;</span></a>
         <picture><source media="(max-aspect-ratio: 4/5)" srcset="{S["tall"]["ink"]}"><img src="{S["wide"]["ink"]}" alt=""></picture>
       </div>"""
-    page += footer(lang)
+        return page, footer(lang)
+
+    title = lambda lang: f'{t(lang, "site_title")} - {t(lang, "not_found")}'
+    page = head(DEFAULT_LANG, title(DEFAULT_LANG), "404.html", alternates=False)
+    top, foot = body(DEFAULT_LANG)
+    foot, script = foot.split("  <script>window.__i18n=", 1)
+    others = [l["code"] for l in LANGS if l["code"] != DEFAULT_LANG]
+    page += f'<div id="page">{top}{foot}</div>\n'
+    for lang in others:
+        top, foot = body(lang)
+        page += f'<template id="page-{lang}">{top}{foot.split("  <script>window.__i18n=", 1)[0]}</template>\n'
+    titles = json.dumps({lang: title(lang) for lang in others}, ensure_ascii=False)
+    page += ("<script>(()=>{const N=%s,T=f=>{try{return f()}catch{}};let l=(/^\\/(\\w\\w)\\//.exec(location.pathname)||[])[1];"
+             "if(!N[l]){l=T(()=>localStorage.getItem('lang'));if(!N[l]&&l!=='%s')"
+             "l=T(()=>Intl.DateTimeFormat().resolvedOptions().timeZone)==='Asia/Tbilisi'||/^ka\\b/i.test(navigator.language)?'%s':'%s'}"
+             "if(!N[l])return;const p=document.getElementById('page');p.replaceChildren(document.getElementById('page-'+l).content);"
+             "document.documentElement.lang=l;document.title=N[l]})()</script>\n"
+             % (titles, DEFAULT_LANG, DEFAULT_LANG, OTHERS_LANG))
+    page += "  <script>window.__i18n=" + script
     write(os.path.join(DOCS, "404.html"), page)
 
 
@@ -1639,7 +1688,7 @@ def render_redirect(path, target="/"):
   <meta charset="utf-8">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="refresh" content="0; url={target}">
-  <link rel="canonical" href="{DOMAIN}{target}">
+  <link rel="canonical" href="{DOMAIN}{target.split("#")[0]}">
   <meta name="robots" content="noindex">
   <title>{t(DEFAULT_LANG, "site_title")}</title>
 </head>
@@ -1675,6 +1724,7 @@ def main():
     for fname in os.listdir(os.path.join(ASSETS, "static")):
         shutil.copy2(os.path.join(ASSETS, "static", fname), os.path.join(DOCS, fname))
     ASSET_TAGS["css"] = fingerprint(os.path.join(DOCS, "css", "main.css"))
+    ASSET_TAGS["shell"] = fingerprint(os.path.join(DOCS, "css", "shell.css"))
     ASSET_TAGS["js"] = fingerprint(os.path.join(DOCS, "js", "site.js"))
     ASSET_TAGS["wave"] = fingerprint(os.path.join(DOCS, "js", "wave.js"))
     ASSET_TAGS["moves"] = fingerprint(os.path.join(DOCS, "js", "moves.js"))
@@ -1685,8 +1735,9 @@ def main():
         shutil.rmtree(kdst)
     shutil.copytree(os.path.join(CONTENT, "kutaisi-project"), kdst)
     for lang, part in KUTAISI_PATHS.items():      # the plain address is the English one
-        languages(os.path.join(DOCS, *part.strip("/").split("/"), "index.html"), hide=False,
-                  to=KUTAISI_PATHS if lang == "en" else None)
+        page = os.path.join(DOCS, *part.strip("/").split("/"), "index.html")
+        languages(page, hide=False, to=KUTAISI_PATHS if lang == "en" else None)
+        studio_mark(page)
 
     # self-contained presentations, served as they are but for the list of
     # languages. The Sagarejo villa and the
@@ -1700,6 +1751,8 @@ def main():
     offered = [l["code"] for l in LANGS if l["code"] not in HIDDEN_LANGS]
     for page, kept in (("sagarejo-villa", "villa-lang"), ("ujarma", "ujarma-lang"), ("ujarma/walk", "ujarma-lang")):
         languages(os.path.join(DOCS, *page.split("/"), "index.html"), to={c: 1 for c in offered}, kept=kept)
+    for name in ("sagarejo-villa", "ujarma"):
+        studio_mark(os.path.join(DOCS, name, "index.html"))
 
     projects = load_projects()
     if not projects:
@@ -1729,6 +1782,7 @@ def main():
             languages(page, hide=not every,
                       to={l["code"]: url_for(l["code"], p["slug"] + "/") for l in LANGS if every or l["code"] in offered}
                       if lang_def["code"] == DEFAULT_LANG else None)
+            studio_mark(page)
 
     # entries with a link: have a tile but no project page of their own
     paged = [p for p in projects if not p["link"] and not p["own"]]
@@ -1744,7 +1798,9 @@ def main():
             )
         render_about(lang)
 
-    render_redirect("contact")   # indexed for years on the previous site
+    for lang_def in LANGS:       # /contact/ was indexed for years on the previous site
+        render_redirect(lang_def["prefix"].lstrip("/") + "/contact" if lang_def["prefix"] else "contact",
+                        url_for(lang_def["code"]) + "#contact")
     render_redirect("work")      # used to duplicate the home page
     for old, target in SLUG_REDIRECTS.items():
         for lang_def in LANGS:

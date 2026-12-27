@@ -18,11 +18,13 @@
   // `build` washes colour in from the ground up and then resolves it into the
   // photo, `dusk` lets the evening fall and the lamps come on. The opening
   // scene carries an exact map of what gets built when, taken from the 3D
-  // model; elsewhere height and tone stand in for it.
+  // model; elsewhere height and tone stand in for it. The paper is never blank:
+  // a fifth of every line is there from the start, like pencil under the ink.
+  // `shade` darkens the evening sky behind the words, see `cut` below.
   var VS = '#version 300 es\nin vec2 p;out vec2 v;void main(){v=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}';
   var FS = [
     '#version 300 es', 'precision highp float;',
-    'in vec2 v;out vec4 c;uniform sampler2D P,L,D,O;uniform vec4 m;uniform vec3 t;uniform vec2 has;uniform float asp,pen;',
+    'in vec2 v;out vec4 c;uniform sampler2D P,L,D,O;uniform vec4 m;uniform vec3 t;uniform vec2 has;uniform float asp,pen,shade;',
     'const vec3 paper=vec3(.937,.941,.929),ink=vec3(.141,.153,.173);',
     'float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}',
     'float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}',
@@ -34,14 +36,14 @@
     ' float o=has.y>.5?texture(O,u).r:(.70*(1.-u.y)+.30*dot(textureLod(P,u,5.5).rgb,vec3(.33)));',
     ' o=clamp(o*.90+(g-.5)*.16+.05,0.,1.);',
     ' float b=t.y*1.42,w=smoothstep(o,o+.12,b),s=smoothstep(o+.20,o+.42,b);',
-    ' float r=.55*u.x+.25*(1.-u.y)+.2*g,l=(1.-texture(L,u).r)*smoothstep(r,r+.22,t.x*1.22);l=min(1.,l*mix(1.,pen,smoothstep(.05,.28,l)));',
+    ' float r=.55*u.x+.25*(1.-u.y)+.2*g,l=(1.-texture(L,u).r)*max(.2,smoothstep(r,r+.22,t.x*1.22));l=min(1.,l*mix(1.,pen,smoothstep(.05,.28,l)));',
     // watercolour: thin pigment, pooled where the front has just passed
     ' vec3 wash=mix(paper,soft,.62)*(1.-.10*g);wash=mix(wash,wash*soft*1.1,.35*w*(1.-w)*4.);',
     ' vec3 k=mix(paper,wash,w);k=mix(k,ink,l*(1.-.35*s));',
     ' if(has.x>.5&&t.z>0.){vec3 e=texture(D,u).rgb;float dl=dot(e,vec3(.299,.587,.114)),pl=dot(photo,vec3(.299,.587,.114));',
     '  float lamp=smoothstep(-.12,.10,dl-pl)*step(.30,dl)*smoothstep(-.04,.05,e.r-e.b);',
     '  float a=smoothstep(0.,.72,t.z),z=smoothstep(.30+.34*u.x,.44+.34*u.x,t.z);float x=mix(a,z*.92+a*.08,lamp);x=mix(x,1.,step(1.,t.z));',
-    '  e*=1.-.40*smoothstep(.54,.20,u.y);photo=mix(photo,e,x)*mix(vec3(1.),vec3(1.05,.97,.90),4.*a*(1.-a)*.7);}',
+    '  photo=mix(photo,e,x)*mix(vec3(1.),vec3(1.05,.97,.90),4.*a*(1.-a)*.7);photo*=1.-.52*smoothstep(.60,.37,u.y)*shade;}',
     ' c=vec4(mix(k,photo,s),1.);}'
   ].join('\n');
 
@@ -60,7 +62,7 @@
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
     var at = gl.getAttribLocation(pr, 'p');
     gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0);
-    var U = {}; ['P', 'L', 'D', 'O', 'm', 't', 'has', 'asp', 'pen'].forEach(function (n) { U[n] = gl.getUniformLocation(pr, n); });
+    var U = {}; ['P', 'L', 'D', 'O', 'm', 't', 'has', 'asp', 'pen', 'shade'].forEach(function (n) { U[n] = gl.getUniformLocation(pr, n); });
     ['P', 'L', 'D', 'O'].forEach(function (n, i) { gl.uniform1i(U[n], i); });
     this.gl = gl; this.U = U; this.canvas = canvas; this.lost = false;
     var self = this;
@@ -78,7 +80,7 @@
     return tx;
   };
   // tex: {P,L,D,O}; box [w,h] in device pixels; fit: photo aspect and focus point
-  Press.prototype.draw = function (tex, box, fit, line, build, dusk) {
+  Press.prototype.draw = function (tex, box, fit, line, build, dusk, shade) {
     var gl = this.gl, U = this.U, a = box[0] / box[1], r = fit.ar, sx = 1, sy = 1;
     if (a > r) sy = r / a; else sx = a / r;
     gl.viewport(0, this.canvas.height - box[1], box[0], box[1]);
@@ -88,7 +90,7 @@
     gl.uniform4f(U.m, sx, sy, (1 - sx) * fit.x, (1 - sy) * fit.y);
     gl.uniform3f(U.t, line, build, dusk);
     gl.uniform2f(U.has, tex.D ? 1 : 0, tex.O ? 1 : 0);
-    gl.uniform1f(U.asp, r); gl.uniform1f(U.pen, fit.pen || 1);
+    gl.uniform1f(U.asp, r); gl.uniform1f(U.pen, fit.pen || 1); gl.uniform1f(U.shade, shade || 0);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
 
@@ -118,7 +120,9 @@
   }
 
   // ===== plates: a project's drawing, then the project ======================
-  var plates = [];
+  // On the projects page a row of sheets still being drawn looks like a row of
+  // broken cards. There the drawing is finished at once, and only the building waits.
+  var plates = [], DRAWN = .36;
   function startPlates() {
     var els = $$('.plate[data-ink]');
     if (!els.length) return;
@@ -127,7 +131,7 @@
 
     function Plate(el) {
       this.el = el; this.img = $('img', el); this.mode = el.dataset.rise || 'view';
-      this.p = 0; this.goal = 0; this.speed = 0; this.near = false; this.tex = null; this.cv = null;
+      this.p = this.rest = this.mode === 'view' ? DRAWN : 0; this.goal = 0; this.speed = 0; this.near = false; this.tex = null; this.cv = null;
     }
     Plate.prototype.load = function () {
       var me = this;
@@ -163,7 +167,7 @@
       this.ctx.drawImage(press.canvas, 0, 0, this.box[0], this.box[1], 0, 0, this.box[0], this.box[1]);
     };
     // no colour before there is a photo to take it from
-    Plate.prototype.reach = function () { return this.tex.P ? this.goal : Math.min(this.goal, .30); };
+    Plate.prototype.reach = function () { return this.tex.P ? this.goal : Math.min(this.goal, Math.max(this.rest, .30)); };
     Plate.prototype.finish = function () {   // the photo itself takes over again
       this.el.classList.add('built'); this.el.classList.remove('inked');
       if (this.cv) this.cv.remove();
@@ -171,7 +175,7 @@
       this.cv = this.tex = this.loading = null; this.p = 1;
     };
     Plate.prototype.fail = function () { this.dead = true; this.finish(); };
-    // timed: draw (goal .36), build (goal 1), or back again
+    // timed: draw (goal DRAWN), build (goal 1), or back again
     Plate.prototype.to = function (goal, secs, delay) {
       var me = this;
       if (me.dead || (me.goal === goal && !me.tex && me.p === goal)) return;
@@ -226,8 +230,8 @@
         var p = of.get(e.target); seen.unobserve(p.el);
         if (performance.now() - rowT > 260 || row > 8) row = 0;
         rowT = performance.now();
-        if (sheet === 'drawing') p.to(.36, 1.1, row++ * .08);
-        else p.to(1, p.mode === 'load' ? 3.2 : 2.3, row++ * .11);
+        if (sheet === 'drawing') p.to(DRAWN, 1.1, row++ * .08);
+        else p.to(1, p.mode === 'load' ? 3.2 : 1.6, row++ * .11);
       });
     }, { threshold: .22 });
     plates.forEach(function (p) {
@@ -236,11 +240,11 @@
       if (p.mode === 'hover') {   // the next project waits as a drawing
         var host = p.el.closest('a') || p.el, fine = matchMedia('(hover: hover)').matches;
         new IntersectionObserver(function (es, io) {
-          if (es[0].isIntersecting) { io.disconnect(); p.to(fine ? .36 : 1, fine ? 1.2 : 2.6); }
+          if (es[0].isIntersecting) { io.disconnect(); p.to(fine ? DRAWN : 1, fine ? 1.2 : 2.6); }
         }, { threshold: .3 }).observe(p.el);
         if (fine) {
           host.addEventListener('pointerenter', function () { p.to(1, 1.3); });
-          host.addEventListener('pointerleave', function () { p.to(.36, 1.1); });
+          host.addEventListener('pointerleave', function () { p.to(DRAWN, 1.1); });
           host.addEventListener('focus', function () { p.to(1, 1.3); });
         }
       }
@@ -261,7 +265,7 @@
         plates.forEach(function (p) {
           if (p.mode === 'hover' || p.mode === 'scroll') return;
           var r = p.el.getBoundingClientRect(), on = r.width && r.bottom > -200 && r.top < innerHeight + 200;
-          if (sheet === 'drawing') { if (on) { seen.unobserve(p.el); p.to(.36, 1.2, i++ * .05); } else { if (p.el.classList.contains('built') || !p.tex) p.p = 0; p.goal = -1; p.el.classList.remove('built'); seen.observe(p.el); } }
+          if (sheet === 'drawing') { if (on) { seen.unobserve(p.el); p.to(DRAWN, 1.2, i++ * .05); } else { if (p.el.classList.contains('built') || !p.tex) p.p = p.rest; p.goal = -1; p.el.classList.remove('built'); seen.observe(p.el); } }
           else if (on) { seen.unobserve(p.el); p.to(1, 1.6, i++ * .05); } else seen.observe(p.el);
         });
       });
@@ -276,13 +280,18 @@
   function startScene() {
     var sc = $('.scene'); if (!sc) return;
     var img = $('.scene-photo img', sc), bar = $('.scene-times', sc), tall = matchMedia('(max-aspect-ratio: 4/5)');
-    var S = { line: 0, build: 0, dusk: 0 }, G = { build: 1, dusk: 0 }, stage = 'wait', clock = 0, state = 'day';
+    var S = { line: 0, build: 0, dusk: 0, shade: 0 }, G = { build: 1, dusk: 0 }, stage = 'wait', clock = 0, state = 'day';
     var press = null, tex = {}, set = null, held = false, cv = $('canvas', sc), dirty = true, quick = false;
     try { quick = !!sessionStorage.getItem('seen'); sessionStorage.setItem('seen', '1'); } catch (e) {}
 
     function travel() { return Math.max(1, sc.offsetHeight - innerHeight); }
     var emblem = $('.logo');
-    function say(d) { [sc, emblem].forEach(function (el) { el.style.setProperty('--dusk', ramp(d, .30, .58).toFixed(3)); }); }
+    function say(d) { [sc, emblem].forEach(function (el) { el.style.setProperty('--dusk', d.toFixed(3)); }); }
+    // The words turn from ink to bone in one go, and the sky behind them darkens
+    // with them. Following the scroll instead, they had the colour of the sky half
+    // way and vanished for anyone who stopped there. At this point both colours
+    // read well on both skies (5:1); the sky of the tall picture is darker
+    function cut() { return tall.matches ? .18 : .34; }
     function mark(s) {
       if (s === state) return; state = s;
       press1(bar, $('[data-time=' + s + ']', bar));
@@ -300,7 +309,11 @@
       [night, ink].forEach(function (el) { $$('[data-srcset]', el).forEach(function (s) { s.srcset = s.dataset.srcset; }); });
       bar.addEventListener('click', function (e) {
         var b = e.target.closest('button'); if (!b) return; press1(bar, b);
-        sc.dataset.time = b.dataset.time; say(b.dataset.time === 'evening' ? 1 : 0);
+        var to = sc.dataset.want = b.dataset.time;
+        // bone words only once the evening is really there
+        (to === 'evening' ? settled($('img', night)) : Promise.resolve()).then(function () {
+          if (sc.dataset.want === to) { sc.dataset.time = to; say(to === 'evening' ? 1 : 0); }
+        }, function () {});
       });
     }
     if (calm || !root.classList.contains('draws')) return plain();
@@ -346,7 +359,7 @@
       G.dusk = ramp(y, .04, .80);
       if (held) { if (scrollY > 2) { live.add(frame); wake(); return; } held = false; }   // on the way up to the drawing
       if (y > .03 && G.build === 0) { G.build = 1; stage = 'go'; }
-      if (stage !== 'draw' && G.build) mark(y > .42 ? 'evening' : 'day');
+      if (stage !== 'draw' && G.build) mark(G.dusk > cut() ? 'evening' : 'day');
       live.add(frame); wake();
     }
     addEventListener('scroll', onscroll, { passive: true });
@@ -372,9 +385,11 @@
         S.build += clamp((tex.P ? G.build : 0) - S.build, -dt / 1.5, dt / 2.4);
       }
       S.dusk += (G.dusk - S.dusk) * (1 - Math.exp(-dt * 9)); if (Math.abs(G.dusk - S.dusk) < .002) S.dusk = G.dusk;
-      var night = tex.D ? S.dusk : 0; say(night * S.build);
+      var night = tex.D ? S.dusk : 0, was = S.shade, want = night * S.build > cut() ? 1 : 0;
+      S.shade += clamp(want - S.shade, -dt / .35, dt / .35);
+      if (was !== S.shade || dirty) say(ramp(S.shade, 0, 1));
       if (B !== S.build || dirty) emblem.style.setProperty('--built', ramp(S.build, .25, .85).toFixed(3));
-      if (dirty || L !== S.line || B !== S.build || N !== S.dusk) { press.draw(tex, box, fit, S.line, S.build, night); dirty = false; }
+      if (dirty || L !== S.line || B !== S.build || N !== S.dusk || was !== S.shade) { press.draw(tex, box, fit, S.line, S.build, night, ramp(S.shade, 0, 1)); dirty = false; }
       else if (S.dusk === G.dusk && (!tex.P || (stage === 'go' && S.build === G.build))) return false;
     }
     load().catch(function () { if (stage === 'wait' || !tex.P) plain(); });
@@ -405,6 +420,14 @@
       $$('.tile').forEach(function (t) { t.hidden = !!k && t.dataset.cat !== k; });
     });
   }
+
+  // ===== the header steps aside while one reads down, and is back on the way up
+  var nav = $('.site-nav'), from = scrollY;
+  if (nav) addEventListener('scroll', function () {
+    var y = Math.max(0, scrollY), sc = $('.scene');
+    if (Math.abs(y - from) < 6) return;
+    nav.classList.toggle('off', y > from && y > (sc ? sc.offsetHeight - 160 : 60)); from = y;
+  }, { passive: true });
 
   // ===== menu ===============================================================
   var burger = $('.menu-open'), menu = $('#menu');

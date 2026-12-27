@@ -125,12 +125,13 @@ main:focus { outline: none; }
 .draws header:has(+ main > .scene) { --logo-end: 74px; position: absolute; inset: 0 0 auto; height: calc(210vh - max(100vh, 480px) + var(--logo-end)); height: calc(210svh - max(100svh, 480px) + var(--logo-end)); pointer-events: none; }
 .draws header:has(+ main > .scene) > * { pointer-events: auto; }
 .draws header:has(+ main > .scene) .logo { position: sticky; margin-left: var(--gut); width: max-content; }
-.site-nav { position: fixed; z-index: 30; right: var(--gut); top: 20px; }
+.site-nav { position: fixed; z-index: 30; right: var(--gut); top: 20px; transition: translate .35s; }
+.site-nav.off:not(:has(:focus-visible)) { translate: 0 -90px; }   /* site.js: out of the way of the text */
 .site-nav .icon { padding: 0 11px; }
 .site-nav .icon b, .site-nav .icon span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .site-nav .lang { padding: 0 9px; font-size: 14px; color: #cbbdb6; }
 .site-nav .lang[aria-current=true] { color: #fff; }
-.site-nav a.special { background: var(--wine); }
+.site-nav a.special { background: var(--wine); margin-left: 6px; }   /* what the site is for: talk to the architects */
 @media (hover: hover) { .site-nav a.special:hover { background: #86263c; } }
 .site-nav > .menu-open { display: none; }
 .menu-open::before { content: ''; width: 18px; height: 8px; border: solid currentColor; border-width: 1.5px 0; }
@@ -165,8 +166,11 @@ main:focus { outline: none; }
 .scene-dusk, .scene-ink { opacity: 0; transition: opacity .2s; }
 .scene[data-time=evening] .scene-dusk, .scene[data-time=drawing] .scene-ink { opacity: 1; }
 .scene-ink { position: absolute; inset: 0; background: var(--paper); }
+/* the pencil lines under the drawing: there before the script and the canvas are */
+.draws .scene .scene-ink { opacity: .2; transition: none; }
+.draws .scene.lost .scene-ink { opacity: 0; }
 .scene-ink img { mix-blend-mode: multiply; }
-.scene-dusk::after { content: ''; position: absolute; inset: 0; height: 60vh; background: linear-gradient(rgba(24, 24, 46, .5), rgba(24, 24, 46, 0)); }
+.scene-dusk::after { content: ''; position: absolute; inset: 0; height: 66vh; background: linear-gradient(rgba(24, 24, 46, .5) 55%, rgba(24, 24, 46, 0)); }
 .scene-words { position: absolute; left: var(--gut); right: var(--gut); top: clamp(88px, 11.5svh, 136px); max-width: var(--wide); }
 .scene-words .display { max-width: 15em; }
 .scene-words p { margin-top: clamp(12px, 1.6svh, 22px); font-size: clamp(17px, 1.35vw, 23px); line-height: 1.45; }
@@ -226,7 +230,7 @@ main:focus { outline: none; }
 /* ---------- plates ---------- */
 .plate { position: relative; overflow: hidden; background: #e8e9e5; }
 .plate img, .plate canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--at, 50% 50%); }
-.draws .plate[data-ink] { background: var(--paper); }
+.draws .plate[data-ink] { background: var(--paper) var(--first, none) var(--at, 50% 50%) / cover; }   /* --first: the drawing itself, on the first cards of the projects page */
 .draws .plate[data-ink] img { opacity: 0; }
 .draws .plate[data-ink].built img { opacity: 1; }
 
@@ -407,7 +411,7 @@ main:focus { outline: none; }
 .notfound .go { margin-top: 26px; }
 
 /* ---------- night ---------- */
-.site-footer { position: relative; margin-top: var(--gap); background: var(--night); color: var(--bone); overflow: hidden; }
+.site-footer { position: relative; scroll-margin-top: -96px; margin-top: var(--gap); background: var(--night); color: var(--bone); overflow: hidden; }
 .site-footer :focus-visible { outline-color: #e8b7a8; }
 .night-top { position: relative; z-index: 1; padding-top: clamp(72px, 9vw, 150px); }
 .night-call { max-width: 21em; }
@@ -479,9 +483,11 @@ main:focus { outline: none; }
   .night-house { margin-top: 10px; }
 }
 @media (max-width: 520px) { .tile-grid { grid-template-columns: 1fr; } }
+/* phones: every kind of project in sight, in two or three rows, instead of a row cut off at the edge */
+@media (max-width: 640px) { .tools [data-filter] { flex-wrap: wrap; } }
 
 @media (max-width: 480px) {
-  .site-nav .icon:nth-of-type(6) { display: none; }
+  .site-nav .icon[href*='m.me'] { display: none; }
   .site-nav .icon { padding: 0 9px; }
   .site-nav > .menu-open { padding: 0 12px 0 10px; }
   .site-nav, .logo { top: 14px; }
@@ -496,7 +502,7 @@ main:focus { outline: none; }
 @media (max-width: 374px) {
   .stats { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1.2fr) minmax(0, .82fr); }
   .stat-label { font-size: 12px; }
-  .site-nav .icon:nth-of-type(5) { display: none; }   /* WhatsApp waits in the menu */
+  .site-nav .icon[href*='wa.me'] { display: none; }   /* WhatsApp waits in the menu */
 }
 
 @media (prefers-reduced-motion: reduce) {

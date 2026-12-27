@@ -172,7 +172,9 @@ Reasoning is in the comments of `assets/css/main.css` and `assets/js/site.js`.
 
 - Palette: paper `#eff0ed`, ink `#24272c`, soft ink `#5a5e64`; controls are
   the dark pills of the Sagarejo villa page; wine `#6d1a2d` marks only the
-  Kutaisi link and focus. The footer is night `#1c0d13`, with Ujarma drawn
+  Contact button in the header (it leads to the footer, `#contact`) and focus.
+  Until 2026-12-27 it marked the Kutaisi link, and the loudest thing on an
+  architect's site was land for sale. The footer is night `#1c0d13`, with Ujarma drawn
   in the dark and only its lamps lit. Colour otherwise comes from the
   buildings, so do not add accent colours.
 - The logo is drawn in `logo.py` (inline SVG + browser-tab and phone icons;
@@ -185,6 +187,20 @@ Reasoning is in the comments of `assets/css/main.css` and `assets/js/site.js`.
   copies them to 2D canvases; the opening has its own. A plate's `data-rise`
   says what builds it: `scroll` (home), `view` (Projects), `load` (top of a
   project page), `hover` (next project).
+- The paper is never blank. A fifth of every line is there from the start, like
+  pencil (`max(.2, …)` in the shader, `.scene-ink` under the canvas before the
+  script runs), and on the Projects page the drawing is finished at once
+  (`DRAWN` in site.js, `--first` for the first three cards). Preloads need the
+  very address the script asks for, `?v=` included, or the file comes twice.
+- On the opening the words turn from ink to bone in one go at `cut()`, together
+  with a darker sky (`shade`). Do not tie their colour to the scroll again: half
+  way they had the colour of the sky. Contrast is about 5:1 at every point, on
+  phones 4:1 for the logo.
+- The header leaves while one reads down and returns on the way up (`.off`), as
+  on the pages made elsewhere. Those carry the studio's mark and name beside the
+  way back: `studio_mark()` in build.py and `assets/css/shell.css`, which also
+  knows what to drop on narrow screens.
+- `404.html` holds all three languages and shows the one of the address.
 - The drawing is the light file and shows first; colour starts only once the
   photo has arrived. Keep it that way, or slow connections see blank paper.
 - No script, no WebGL2, no AVIF or `prefers-reduced-motion`: plain
