@@ -1079,7 +1079,7 @@ def render_story(p, lang, story, built):
             moves = ""
             live = re.search(r"<svg data-(wave|moves)", cells)
             if live:                                            # more captions name its controls
-                moves = f' data-words="{esc("|".join(captions[1:]))}"'
+                moves = f' data-words="{esc("|".join(captions[len(what):]))}"'
                 cells += f'<script src="/js/{live[1]}.js?v={ASSET_TAGS[live[1]]}" defer></script>'
             return f'<div class="schemes{one}"{moves}>{cells}</div>', "schemes"
         entries, ar = by_stem[what[0]]

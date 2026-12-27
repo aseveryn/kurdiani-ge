@@ -62,7 +62,8 @@ def ur():
 
 def tbilisi():
     """The house of culture from the courtyard, after the architect's model:
-    the glass pyramid, two storeys, then two lower roofs, stairs between."""
+    the glass pyramid, two storeys, then two lower roofs, stairs between.
+    moves.js lets the people walk to their places; without it they stand there."""
     G, out = 330, []
     out.append(path(f"M0 {G}H760", "g"))
     # glass pyramid
@@ -102,7 +103,7 @@ def tbilisi():
     # they fill the house from the ground up
     crowd.sort(key=lambda c: -c[1] + rnd.uniform(-14, 14))
     out += [person(x, y, h, i, robe=rnd.random() < .42) for i, (x, y, h) in enumerate(crowd)]
-    return svg(760, 272, out, 64)
+    return svg(760, 272, out, 64).replace("<svg ", '<svg data-moves="roofs" data-still ', 1)
 
 
 # ------------------------------------------------ the other projects
@@ -281,37 +282,9 @@ def aleksidze_screen():
     return svg(760, 346, out, -26)
 
 
-def polyclinic_span():
-    """Section, 12 units a metre: the shelter stands a metre out of the ground,
-    pylons of 8 m, beams 3 m high over 30 m, two storeys, the third to come."""
-    G, a, b, out = 262, 200, 560, []
-    out.append(path(f"M0 {G}H248M512 {G}H760", "g"))
-    out.append(path(f"M248 {G + 32}V{G - 2}Q380 {G - 26} 512 {G - 2}V{G + 32}Z"))
-    out.append(path(f"M256 {G + 25}V{G + 4}Q380 {G - 18} 504 {G + 4}V{G + 25}Z", "t"))
-    out.append(path(f"M{a} {G - 18}H{b}"))                                              # the ground floor, above the shelter
-    y = G - 60                                                                          # underside of the beams
-    for x in (a - 16, b):
-        out.append(path(f"M{x} {G}V{y}H{x + 16}V{G}"))
-        out.append(path(f"M{x} {G}V{G + 36}H{x + 16}V{G}", "t"))
-    out.append(wine(f"M{a - 16} {y}V{y - 36}H{b + 16}V{y}Z", 0, "f"))
-    top = y - 36
-    for k in (1, 2):
-        out.append(path(f"M{a - 30} {top - 42 * (k - 1)}V{top - 42 * k}H{b + 30}V{top - 42 * (k - 1)}"))
-        out.append(path("".join(f"M{a - 30 + 60 * n} {top - 42 * k}v42" for n in range(1, 7)), "t"))
-    out.append(path(f"M{a - 30} {top}H{b + 30}"))
-    out.append(f'<path class="t" stroke-dasharray="5 5" d="M{a - 30} {top - 84}V{top - 126}H{b + 30}V{top - 84}"/>')
-    n = 0
-    for k in (0, 1):
-        for x in (192, 256, 310, 372, 436, 478, 552):
-            out.append(person(x + 8 * k, top - 42 * k, 21, 10 + n)); n += 1
-    for x in (238, 250, 330, 402, 414, 500):
-        out.append(person(x, G - 18, 21, 10 + n)); n += 1
-    return svg(760, 276, out, 26)
-
-
 def polyclinic_air():
-    """The same section: air goes in at the windows, over the heads, and up
-    through the court."""
+    """Section, 12 units a metre: air goes in at the windows, over the heads,
+    and up through the court."""
     G, a, b, out = 262, 200, 560, []
     out.append(path(f"M0 {G}H760", "g"))
     y, top = G - 60, G - 96
@@ -469,34 +442,6 @@ def wave_section():
     for x in (-74, -64, -30, -20, 6, 34, 44, 78):
         out.append(person(cx + x, hall, 19, 12 + i)); i += 1
     return svg(760, 366, out, 22)
-
-
-def bakuriani_boxes():
-    """Twelve containers and the hotel, both in the same scale: 8 units a metre."""
-    G, out, n = 226, [path("M0 226H1200", "g")], 0
-    for row in range(4):
-        for c in range(3):
-            x, y = 24 + 101 * c, G - 21.5 * (row + 1)
-            out.append(wine(f"M{x} {y}h98v20.5h-98z", n) + path("".join(f"M{x + 7 * q} {y + 4}v12" for q in range(1, 14)), "t"))
-            n += 1
-    a, b, c, e = 420, 680, 896, 1156                                                    # two tall blocks, the hall between
-    eave, base = G - 46, G - 20
-    out.append(path(f"M{a + 16} {G}V{eave}M{e - 16} {G}V{eave}M{a + 8} {base}H{e - 8}"))
-    out.append(path("".join(f"M{x} {G}V{eave}" for x in range(a + 38, e - 20, 22)) + f"M{a + 8} {base - 8}H{e - 8}", "t"))
-    out.append(path(f"M{a} {eave}L{a + 14} {G - 168}H{b - 6}L{b} {eave}M{c} {eave}L{c + 6} {G - 168}H{e - 14}L{e} {eave}M{a} {eave}H{e}"))
-    out.append(path(f"M{b - 3} {G - 118}H{c + 3}M{b - 2} {G - 104}H{c + 2}M{b + 10} {G - 132}H{c - 10}L{c + 3} {G - 118}M{b + 10} {G - 132}L{b - 3} {G - 118}"))
-    out.append(path("".join(f"M{x} {G - 118}V{G - 104}" for x in range(b + 14, c, 14)), "t"))
-    dormer = lambda x, y, s=11: f"M{x - s} {y}L{x} {y - s * 1.15:.1f}L{x + s} {y}Z"
-    d = ""
-    for row, y in enumerate((G - 58, G - 94, G - 130)):
-        for q in range(6):
-            d += dormer(a + 44 + 38 * q - 8 * (row % 2), y) + dormer(e - 44 - 38 * q + 8 * (row % 2), y)
-    for x in range(b + 26, c - 10, 41):
-        d += dormer(x, G - 58)
-    out.append(path(d))
-    out.append(path(f"M{b + 50} {G}L{b + 80} {G - 60}L{b + 110} {G}L{b + 140} {G - 60}L{b + 170} {G}", "l"))
-    out += [person(x, G, 14, 16 + q) for q, x in enumerate((346, 356, 380, 752, 764, 806, 840, 1170))]
-    return svg(1200, 184, out, 50)
 
 
 def bakuriani_section():
@@ -874,7 +819,7 @@ def moving(name, h, y0=0, near=1.5, body=()):
 
 DRAWINGS = {
     "yezidi-cultural-center-in-tbilisi": {"ziggurat-ur": ur, "ziggurat-tbilisi": tbilisi},
-    "allergy-immunology-polyclinic-tbilisi-georgia": {"span": polyclinic_span, "air": polyclinic_air},
+    "allergy-immunology-polyclinic-tbilisi-georgia": {"span": lambda: moving("bridge", 345, 40), "air": polyclinic_air},
     "condominium-on-aleksidze-str-tbilisi-georgia": {"sun": lambda: moving("sun", 392), "screen": aleksidze_screen,
                                                       "iceberg": aleksidze_berg, "house": aleksidze_house},
     "cgc-office-in-rustavi-georgia": {"protest": cgc_protest, "sides": cgc_sides},
@@ -882,7 +827,7 @@ DRAWINGS = {
     "iraki-embassy-tbilisi-project": {"gardens": embassy, "bull": lambda: moving("bull", 372, 12)},
     "hotel-tornado-project": {"tornado": lambda: moving("tornado", 408, 10), "turn": tornado_turn, "core": tornado_core},
     "hotel-wave-project": {"wave": wave_house, "section": wave_section},
-    "hotel-project-in-bakuriani": {"boxes": bakuriani_boxes, "section": bakuriani_section},
+    "hotel-project-in-bakuriani": {"boxes": lambda: moving("kit", 246, -8), "section": bakuriani_section},
     "hotel-savaneti-in-ikalto-georgia": {"wall": savaneti_wall, "hotel": savaneti_hotel},
     "restaurant-argo-in-zugdidi": {"ship": argo_ship, "saucer": argo_saucer, "rooms": argo_rooms, "loges": argo_loges},
     "cafe-project-at-eliava-str-in-tbilisi-georgia": {"market": cafe_market},

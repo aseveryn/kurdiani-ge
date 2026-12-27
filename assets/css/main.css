@@ -363,6 +363,7 @@ main:focus { outline: none; }
 .schemes .pill { display: flex; width: max-content; margin: 18px auto 0; }
 .knobs { margin-top: 18px; padding: 0 var(--gut); }
 .knobs .pill { margin-top: 0; }
+figure ~ .knobs { grid-column: 1 / -1; min-width: 0; margin-top: -14px; padding: 0; }
 .schemes .dim { fill: var(--ink); opacity: .45; }
 .schemes .count { margin-top: 14px; text-align: center; color: var(--wine); font-size: var(--lead); line-height: 1.3; }
 /* a slider under a drawing that moves (moves.js) */
@@ -371,7 +372,7 @@ main:focus { outline: none; }
 .slide span { white-space: nowrap; }
 .slide input::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; border: 0; border-radius: 50%; background: var(--wine); }
 .slide input::-moz-range-thumb { width: 26px; height: 26px; border: 0; border-radius: 50%; background: var(--wine); }
-@media (scripting: none) { .schemes:has(svg[data-moves]) { display: none; } }
+@media (scripting: none) { .schemes:has(svg[data-moves]:not([data-still])) { display: none; } }
 .words a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
 .schemes .a { transition: opacity .8s calc(.15s + var(--i) * 60ms); }
 .draws .schemes:not(.seen) .a { opacity: 0; transition: none; }
@@ -470,6 +471,8 @@ main:focus { outline: none; }
   .schemes.wide svg { --near: 1; width: calc(100% * var(--near)); margin-left: calc(50% * (1 - var(--near))); }
   .schemes svg { margin-bottom: calc(-100% * var(--below, 0)); }
   .schemes text { font-size: 25px; }
+  .slide { display: grid; grid-template-columns: 1fr auto; gap: 0 16px; }          /* long words leave a phone no room beside the slider */
+  .slide input { grid-area: 1 / 1 / 2 / 3; width: 100%; }
   .pgrid .it { width: var(--b2); }
   .services li { grid-template-columns: 1fr; }
   .stats { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, .9fr); }
