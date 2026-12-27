@@ -91,22 +91,17 @@ SLUG_REDIRECTS = {
     "interior-3": "projects/",
     "interior-4": "projects/",
     "center-of-allergy-immunology-tbilisi-georgia": "projects/",
-    "cgc-office-renovation": "projects/",
     "condominium-project": "projects/",
-    "hotel-project-in-bakuriani": "projects/",
-    "iraki-embassy-tbilisi-project": "projects/",
     "condominium": "projects/",
     "condominium-1": "projects/",
     "two-villas-in-krtsanisi-tbilisi-georgia": "projects/",
     "hotel-project": "projects/",
     "old-house-reconstruction": "projects/",
     "villa-in-tabakhmela-georgia": "projects/",
-    "villa-at-lisi-lake-tbilisi": "projects/",
     "old-hotel-renovation-project": "projects/",
     "interior-1": "projects/",
     "interior-5": "projects/",
     "interior-2": "projects/",
-    "cafe-project-at-eliava-str-in-tbilisi-georgia": "projects/",
 }
 
 # Georgian is the default language and lives at the site root.
