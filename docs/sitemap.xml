@@ -337,30 +337,6 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://kurdiani.ge/villa-at-lisi-lake-tbilisi/</loc>
-    <xhtml:link rel="alternate" hreflang="ka" href="https://kurdiani.ge/villa-at-lisi-lake-tbilisi/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://kurdiani.ge/en/villa-at-lisi-lake-tbilisi/"/>
-    <xhtml:link rel="alternate" hreflang="ru" href="https://kurdiani.ge/ru/villa-at-lisi-lake-tbilisi/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://kurdiani.ge/en/villa-at-lisi-lake-tbilisi/"/>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://kurdiani.ge/en/villa-at-lisi-lake-tbilisi/</loc>
-    <xhtml:link rel="alternate" hreflang="ka" href="https://kurdiani.ge/villa-at-lisi-lake-tbilisi/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://kurdiani.ge/en/villa-at-lisi-lake-tbilisi/"/>
-    <xhtml:link rel="alternate" hreflang="ru" href="https://kurdiani.ge/ru/villa-at-lisi-lake-tbilisi/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://kurdiani.ge/en/villa-at-lisi-lake-tbilisi/"/>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://kurdiani.ge/ru/villa-at-lisi-lake-tbilisi/</loc>
-    <xhtml:link rel="alternate" hreflang="ka" href="https://kurdiani.ge/villa-at-lisi-lake-tbilisi/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://kurdiani.ge/en/villa-at-lisi-lake-tbilisi/"/>
-    <xhtml:link rel="alternate" hreflang="ru" href="https://kurdiani.ge/ru/villa-at-lisi-lake-tbilisi/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://kurdiani.ge/en/villa-at-lisi-lake-tbilisi/"/>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://kurdiani.ge/hotel-project-in-bakuriani/</loc>
     <xhtml:link rel="alternate" hreflang="ka" href="https://kurdiani.ge/hotel-project-in-bakuriani/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://kurdiani.ge/en/hotel-project-in-bakuriani/"/>

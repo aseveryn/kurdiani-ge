@@ -7,7 +7,8 @@ not read this folder and GitHub Pages does not serve it.
 On 2026-12-26 the owner cut the portfolio to the 11 strongest projects; these
 18 were taken off that day. The hotel “Wave” in Kobuleti came
 back on 2026-12-27, then the CGC renovation, the Iraqi embassy, the hotel in
-Bakuriani, the café on Eliava Street and the villa at Lisi Lake, so 12 are left here.
+Bakuriani, the café on Eliava Street and the villa at Lisi Lake. The villa at Lisi
+Lake went back the same day, with its new pictures, so 13 are left here.
 
 ## Bring one back
 
@@ -29,7 +30,7 @@ Bakuriani. The drawing is now its own file, `content/home/elevation.png`.
 `photos/<slug>/` holds the earlier pictures of projects that are still on the site
 (2026-12-26: Savaneti, Aleksidze, the Yezidi centre, the polyclinic, Argo, CGC and
 Tornado, 2026-12-27: Wave, the CGC renovation, the Iraqi
-embassy, Bakuriani, the café on Eliava Street and the villa at Lisi Lake, the clips of Aleksidze, CGC, Tornado, Wave and Bakuriani, the old cover of the Sagarejo
+embassy, Bakuriani, the café on Eliava Street and the villa at Lisi Lake (itself in `projects/` now), the clips of Aleksidze, CGC, Tornado, Wave and Bakuriani, the old cover of the Sagarejo
 house). The pictures shown now were made
 from them in `~/projects/sagarejo-house/kurdiani-photos/`. To go back: copy them to
 `content/projects/<slug>/images/`, set `lead:` and `cover.jpg`, run `drawings.py <slug>`

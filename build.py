@@ -102,6 +102,7 @@ SLUG_REDIRECTS = {
     "interior-1": "projects/",
     "interior-5": "projects/",
     "interior-2": "projects/",
+    "villa-at-lisi-lake-tbilisi": "projects/",
 }
 
 # Georgian is the default language and lives at the site root.
