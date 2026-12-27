@@ -983,7 +983,7 @@ def opening_button(file):
     """The button that skips the opening of a page made elsewhere and fills as
     the opening goes (js/opening.js). The cathedral has one of its own; where a
     button leads on into the page after the opening, that one does it; the land
-    page gets one beside the pause."""
+    page gets one beside the pause, and on phones its second button does it."""
     words = "".join(f'<span lang="{c}">{w}</span>' for c, w in
                     (("ka", "გამოტოვება"), ("en", "Skip"), ("ru", "Пропустить")))    # as on the cathedral's page
     with open(file, encoding="utf-8", newline="") as f:
@@ -995,6 +995,9 @@ def opening_button(file):
     elif 'class="quiet skip"' not in text:
         text, n = re.subn(r'<div class="ctl">', lambda m: f'{m[0]}<button type="button" class="pass-go pass">{words}</button>',
                           text, count=1)
+        text, k = re.subn(r'<a class="btn"( href="#location">.*?)</a>', lambda m: f'<a class="btn go"{m[1]}<span class="pass">{words}</span></a>',
+                          text, count=1, flags=re.S)
+        n = n and k
     text, m = re.subn("</body>", f'<script src="/js/opening.js?v={ASSET_TAGS["opening"]}"></script></body>', text, count=1)
     if not (n and m):
         sys.exit(f"{file}: no opening to put a button on")

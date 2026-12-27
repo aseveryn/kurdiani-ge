@@ -6,7 +6,7 @@
 (function () {
   'use strict';
   var sky = document.querySelector('.sky'), hero = sky || document.querySelector('.ctl').closest('[data-at]');
-  var film = hero.querySelector('video'), button = hero.querySelector('.skip, .go, .pass-go');
+  var film = hero.querySelector('video'), onward = hero.querySelector('.skip, .go'), beside = hero.querySelector('.pass-go'), button = onward;
   // what comes before the film, and for how many seconds
   var way = sky ? [['stars', 4.8], ['between', 3.5], ['top', 2.6]] : [['plan', 3.1]], tail = sky ? .45 : 0;
   var on = false, at = '', since = 0, last = 0, seen = 0, part = 0, gone = 0;
@@ -31,12 +31,15 @@
   }
   function begin() {
     if (on || over()) return;
+    // the land page: beside the pause, but on phones below the picture, in the
+    // place of the button that leads on, if the screen is tall enough to show it
+    if (beside) button = innerWidth <= 760 && onward.getBoundingClientRect().bottom + scrollY <= innerHeight + 10 ? onward : beside;
     on = true; at = ''; seen = part = 0; last = performance.now();
     button.style.setProperty('--y', 0); button.classList.add('skips');
     requestAnimationFrame(tick);
   }
-  if (!sky) button.addEventListener('click', function (e) {
-    if (!on) return;
+  if (!sky) hero.addEventListener('click', function (e) {
+    if (!on || !button.contains(e.target)) return;
     e.preventDefault(); part = 1; hero.dispatchEvent(new Event('skip'));
   });
   new MutationObserver(begin).observe(hero, { attributes: true, attributeFilter: ['data-at'] });

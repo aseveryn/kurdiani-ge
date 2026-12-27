@@ -23,6 +23,10 @@ html:lang(ka) .pass [lang=ka], html:lang(en) .pass [lang=en], html:lang(ru) .pas
 .go.skips > :not(.pass) { visibility: hidden; }
 .go.skips .pass { position: absolute; inset: 0; display: grid; place-items: center; }
 .pass-go.skips { display: inline-flex; align-items: center; order: 1; min-height: 44px; padding: 0 20px; border: 0; font: inherit; line-height: 1; cursor: pointer; }
+/* on the land page it takes the place of a button in the text; on short phones it
+   stays beside the pause and waits for the film, so as not to cover the plan */
+.acts .go { position: relative; }
+@media (max-width: 760px) { [data-at=plan] .pass-go.skips { visibility: hidden; } }
 /* over the stars it stays dark and fills with a quiet gold */
 .sky .skip { border-radius: 99px; padding: 0 24px; }
 html .sky .skip.skips { background: linear-gradient(90deg, rgba(240, 198, 116, .4) calc(var(--y) * 100%), transparent 0) rgba(16, 17, 24, .74); color: #f6f0ea; box-shadow: inset 0 0 0 1px rgba(246, 240, 234, .3); }
