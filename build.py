@@ -160,6 +160,7 @@ STRINGS = {
         "menu_primary": "Primary",
         "menu_mobile": "Mobile menu",
         "view_image": "View larger",
+        "quote": "“{}”",
         "lightbox": "Image viewer",
         "prev_image": "Previous image",
         "next_image": "Next image",
@@ -225,6 +226,7 @@ STRINGS = {
         "menu_primary": "მთავარი",
         "menu_mobile": "მობილური მენიუ",
         "view_image": "გადიდება",
+        "quote": "„{}“",
         "lightbox": "სურათების დათვალიერება",
         "prev_image": "წინა სურათი",
         "next_image": "შემდეგი სურათი",
@@ -290,6 +292,7 @@ STRINGS = {
         "menu_primary": "Основное",
         "menu_mobile": "Мобильное меню",
         "view_image": "Увеличить",
+        "quote": "«{}»",
         "lightbox": "Просмотр изображений",
         "prev_image": "Предыдущее изображение",
         "next_image": "Следующее изображение",
@@ -1005,6 +1008,107 @@ def parse_layout(layout, n_images):
     return modules
 
 
+def read_story(p, lang):
+    """content/projects/<slug>/story.<lang>.txt, falling back to English: the
+    project told in chapters. One block a line:
+        > the sentence the page opens with
+        ## Heading                  starts a chapter; plain lines are its text
+        " Words | Name              a quotation
+        [04] Caption                a picture from images/, the whole width
+        [03 side] / [05 small]      beside the text / no wider than the text
+        [05 half]                   half the width; two of them stand in a row
+        [02 1.9 62%]                cropped to 1.9:1, held at 62% of its height
+                                    (40% 62%: and at 40% of its width)
+        [a.svg b.svg] One | Two     drawings from schemes.py, side by side; one
+                                    alone takes the whole width, or that of the
+                                    text if it is no wide one
+        [wave.svg] One | Two | Three   the one that moves: caption, two buttons
+        = Name | Value              a line of the facts at the end
+    {words|slug} in a paragraph links to another project."""
+    for code in (lang, "en"):
+        path = os.path.join(p["dir"], f"story.{code}.txt")
+        if os.path.exists(path):
+            break
+    else:
+        return None
+    story = {"open": "", "chapters": [], "facts": []}
+    for line in filter(None, map(str.strip, open(path, encoding="utf-8"))):
+        kind, rest = line[0], line[1:].strip()
+        if kind == ">":
+            story["open"] = rest
+        elif line.startswith("##"):
+            story["chapters"].append((line[2:].strip(), []))
+        elif kind == "=":
+            story["facts"].append([x.strip() for x in rest.split("|", 1)])
+        elif kind == "[":
+            what, _, caption = rest.partition("]")
+            story["chapters"][-1][1].append(("fig", what.split(), [x.strip() for x in caption.split("|")]))
+        elif kind == '"':
+            story["chapters"][-1][1].append(("quote", *[x.strip() for x in rest.split("|", 1)]))
+        else:
+            story["chapters"][-1][1].append(("text", line))
+    return story
+
+
+def rich(words, lang):
+    """Escaped text; {words|slug} leads to another project."""
+    return re.sub(r"\{([^|{}]+)\|([\w-]+)\}",
+                  lambda m: f'<a href="{url_for(lang, m.group(2) + "/")}">{m.group(1)}</a>', html.escape(words))
+
+
+def render_story(p, lang, story, built):
+    """The chapters of read_story() as HTML."""
+    esc, title = html.escape, title_of(p, lang)
+    by_stem = {os.path.splitext(f)[0]: built[i] for i, f in enumerate(p["images"], start=1)}
+
+    def figure(what, captions):
+        if what[0].endswith(".svg"):
+            cells = "".join(
+                f'<figure>{open(os.path.join(p["dir"], name), encoding="utf-8").read().strip()}'
+                f"<figcaption>{esc(cap)}</figcaption></figure>"
+                for name, cap in zip(what, captions))
+            one = "" if len(what) > 1 else " wide" if re.search(r'viewBox="\S+ \S+ 1200 ', cells) else " one"
+            moves = ""
+            if "<svg data-wave" in cells:                       # two more captions name its buttons
+                moves = f' data-words="{esc("|".join(captions[1:3]))}"'
+                cells += f'<script src="/js/wave.js?v={ASSET_TAGS["wave"]}" defer></script>'
+            return f'<div class="schemes{one}"{moves}>{cells}</div>', "schemes"
+        entries, ar = by_stem[what[0]]
+        kind = next((w for w in what[1:] if w in ("side", "small", "half")), "whole")
+        crop = next((float(w) for w in what[1:] if re.fullmatch(r"[\d.]+", w)), ar)
+        at = [w for w in what[1:] if w.endswith("%")] or ["50%"]
+        full, native = entries[-1][1], entries[-1][0]
+        sizes = {"whole": "100vw", "side": "(max-width: 860px) 100vw, 54vw", "small": "(max-width: 860px) 100vw, 56vw",
+                 "half": "(max-width: 640px) 100vw, 48vw"}[kind]
+        img = picture(entries, entries[min(1, len(entries) - 1)][1], sizes,
+                      f'data-lightbox="{full}" role="button" tabindex="0" '
+                      f'aria-label="{esc(captions[0] or title)} — {esc(t(lang, "view_image"))}" '
+                      f'alt="{esc(captions[0] or title)}" loading="lazy" decoding="async"')
+        cap = f"<figcaption>{esc(captions[0])}</figcaption>" if captions[0] else ""
+        width = f";--w:{native}px" if native < 1280 else ""
+        return f'<figure class="shot {kind}" style="--ar:{crop:.4f};--at:{" ".join(at if len(at) > 1 else ["50%", *at])}{width}">{img}{cap}</figure>', kind
+
+    out = []
+    for heading, blocks in story["chapters"]:
+        words, shots, kinds = [], [], set()
+        for block in blocks:
+            if block[0] == "text":
+                words.append(f"<p>{rich(block[1], lang)}</p>")
+            elif block[0] == "quote":
+                words.append(f"<blockquote><p>{t(lang, 'quote').format(esc(block[1]))}</p><cite>{esc(block[2])}</cite></blockquote>")
+            else:
+                shot, kind = figure(block[1], block[2])
+                shots.append(shot)
+                kinds.add(kind)
+        side = " beside" if "side" in kinds else ""
+        out.append(f'<section class="chapter{side}"><h2>{esc(heading)}</h2>'
+                   f'<div class="words">{"".join(words)}</div>{"".join(shots)}</section>')
+    if story["facts"]:
+        rows = "".join(f"<div><dt>{esc(k)}</dt><dd>{esc(v)}</dd></div>" for k, v in story["facts"])
+        out.append(f'<dl class="facts">{rows}</dl>')
+    return f'<div class="story">{"".join(out)}</div>'
+
+
 def render_project_page(p, lang, nxt):
     slug = p["slug"]
     title = title_of(p, lang)
@@ -1013,8 +1117,9 @@ def render_project_page(p, lang, nxt):
 
     entries0, ar0, drawn, first = lead(p)
 
-    parts = []
-    for kind, payload in parse_layout(p["layout"], len(p["images"])):
+    story = read_story(p, lang)
+    parts = [render_story(p, lang, story, built)] if story else []
+    for kind, payload in [] if story else parse_layout(p["layout"], len(p["images"])):
         if kind == "grid":
             # the lead image already opens the page
             payload = [i for i in payload if i != first + 1]
@@ -1137,6 +1242,8 @@ def render_project_page(p, lang, nxt):
                 if drawn else "")
     page += header_nav(lang, "projects", path)
     body = f'<div class="job-body"><div class="lead">{desc_html}</div></div>' if desc_html else '<div class="job-body"></div>'
+    if story:
+        body = f'<p class="title story-open">{html.escape(story["open"])}</p>'
     page += f"""
       <article class="wrap page-top">
         <header class="job-head">
@@ -1549,6 +1656,7 @@ def main():
         shutil.copy2(os.path.join(ASSETS, "static", fname), os.path.join(DOCS, fname))
     ASSET_TAGS["css"] = fingerprint(os.path.join(DOCS, "css", "main.css"))
     ASSET_TAGS["js"] = fingerprint(os.path.join(DOCS, "js", "site.js"))
+    ASSET_TAGS["wave"] = fingerprint(os.path.join(DOCS, "js", "wave.js"))
 
     # the Kutaisi land page (see KUTAISI_PATHS), in every language
     kdst = os.path.join(DOCS, "kutaisi-project")

@@ -8,7 +8,9 @@ On 2026-12-26 the owner cut the portfolio to the 11 strongest projects; these
 18 were taken off that day. The hotel “Wave” in Kobuleti came
 back on 2026-12-27, then the CGC renovation, the Iraqi embassy, the hotel in
 Bakuriani, the café on Eliava Street and the villa at Lisi Lake. The villa at Lisi
-Lake went back the same day, with its new pictures, so 13 are left here.
+Lake went back the same day, with its new pictures and its story in three languages
+(`story.*.txt`), so 13 are left here. The architect agreed; he says the house was finished
+about 2015–16.
 
 ## Bring one back
 

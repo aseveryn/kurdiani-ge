@@ -1,0 +1,24 @@
+> An ordinary box was going up here. Then a glass dome came down on it.
+
+## The box
+When the architect was called in, the cellar and the ground floor were standing, and the frame of the next floor was ready above them. All of it rectangular. He covered the two upper floors with a single glass dome.
+[before.svg after.svg] The cellar, the ground floor and the frame of the next | The frame comes out through the dome. Diagram
+
+## Why a bell
+Towards the bottom the glass spreads out like a bell. Its edge covers the stairs that lead to the ground floor and the cellar. There was another reason, too. A cylinder stands very still, and the architect wanted movement.
+[cylinder.svg bell.svg] A plain cylinder | The bell covers the stairs. Diagram
+
+## The frame became windows
+The columns and beams did not fit under the glass, and their ends stuck out. Nobody hid them. They turned into yellow boxes with windows that let fresh air into the rooms. So the dome itself did not need many windows. Its glass is mirrored, to keep the heat out.
+[02]
+
+## A protest
+The architect knew the city of Soviet panel houses from the inside.
+" For a while I lived in Rustavi, and a protest stayed with me. I gave it a form. | Paata Kurdiani
+Two years later he built {another house|cgc-office-in-rustavi-georgia} for the same company, CGC, and this time a sharp one.
+[03 side]
+
+= Place | Rustavi
+= Use | Office of a telephone and internet company
+= Year | 2012, built
+= Architect | Paata Kurdiani

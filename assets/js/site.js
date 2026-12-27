@@ -387,6 +387,14 @@
   if (root.classList.contains('draws')) startPlates();
   else $$('[data-sheet]').forEach(function (el) { el.hidden = true; });
 
+  // ===== the people in a story's drawings climb up once they are in view ====
+  $$('.schemes').forEach(function (el) {
+    if (!root.classList.contains('draws')) return;
+    new IntersectionObserver(function (es, io) {
+      if (es[es.length - 1].isIntersecting) { io.disconnect(); el.classList.add('seen'); }
+    }, { threshold: .35 }).observe(el);
+  });
+
   // ===== project filter =====================================================
   var filter = $('[data-filter]');
   if (filter) {

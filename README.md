@@ -18,6 +18,8 @@ content/projects/<slug>/
   project.md      title, year, display order, optional description
   cover.jpg       social preview image
   drawing.png     the project as an ink drawing, made by drawings.py
+  story.<lang>.txt  the project told in chapters, instead of the plain
+                  description and gallery (format: read_story in build.py)
   images/         project photographs, shown in filename order
   videos/         optional video
 ```
@@ -30,6 +32,8 @@ building appears first as a drawing and then turns into its photograph.
 
 ```sh
 python3 drawings.py <slug>                # draw a new project, once
+python3 schemes.py                        # line drawings used in the stories
+                                          # (wave.svg moves: assets/js/wave.js)
 python3 build.py                          # regenerate docs/ (incremental)
 cd docs && python3 -m http.server 8765    # preview at localhost:8765
 ```
