@@ -24,11 +24,12 @@ btn.addEventListener('click',()=>{
 });
 sw.addEventListener('click',e=>{const b=e.target.closest('button');if(b){held=true;light(b.dataset.t)}});
 const drawn=f=>setTimeout(f,Math.max(0,3300-(performance.now()-born)));                                    /* the plan needs three seconds to draw itself */
-film.addEventListener('ended',finish); film.addEventListener('error',()=>drawn(finish)); for(const k of['play','pause'])film.addEventListener(k,say);
+film.addEventListener('ended',finish); stage.addEventListener('skip',()=>{film.pause();finish()});      /* 'skip' comes from the button that kurdiani.ge adds */
+ film.addEventListener('error',()=>drawn(finish)); for(const k of['play','pause'])film.addEventListener(k,say);
 if(still)finish();
 else{
   film.src=`film/opening-${innerWidth<760?1280:1920}.mp4`; film.load();
-  const ok=()=>{clearTimeout(timer);drawn(start)};
+  const ok=()=>{clearTimeout(timer);drawn(()=>done||start())};
   film.addEventListener('canplaythrough',ok,{once:true}); timer=setTimeout(()=>{film.removeEventListener('canplaythrough',ok);finish()},9000);   /* a slow line: the picture instead of a wait */
 }
 /* the film rests while nobody sees it */

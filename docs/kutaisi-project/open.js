@@ -24,11 +24,12 @@ btn.addEventListener('click',()=>{
 });
 $('.sw',hero).addEventListener('click',()=>{held=true});               /* the visitor has chosen the light */
 const inked=Promise.race([Promise.all($$('.plan path',hero).flatMap(p=>p.getAnimations()).map(a=>a.finished)),sleep(6000)]).catch(()=>{}).then(()=>sleep(250)),drawn=f=>inked.then(f);          /* the plan is always drawn to the end, also where the page starts slowly */
-film.addEventListener('ended',finish); film.addEventListener('error',()=>drawn(finish)); for(const k of['play','pause'])film.addEventListener(k,say);
+film.addEventListener('ended',finish); hero.addEventListener('skip',()=>{film.pause();finish()});      /* 'skip' comes from the button that kurdiani.ge adds */
+ film.addEventListener('error',()=>drawn(finish)); for(const k of['play','pause'])film.addEventListener(k,say);
 if(still||scrollY>innerHeight*.6)finish();
 else{
   film.src=`${root}film/opening-${innerWidth<760?1280:1920}.mp4`; film.load();
-  const ok=()=>{clearTimeout(timer);drawn(start)};
+  const ok=()=>{clearTimeout(timer);drawn(()=>done||start())};
   film.addEventListener('canplaythrough',ok,{once:true}); timer=setTimeout(()=>{film.removeEventListener('canplaythrough',ok);finish()},9000);      /* a slow line: the photo instead of a wait */
 }
 /* the film rests while nobody sees it */

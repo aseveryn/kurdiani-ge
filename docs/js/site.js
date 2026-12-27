@@ -230,8 +230,7 @@
         var p = of.get(e.target); seen.unobserve(p.el);
         if (performance.now() - rowT > 260 || row > 8) row = 0;
         rowT = performance.now();
-        if (sheet === 'drawing') p.to(DRAWN, 1.1, row++ * .08);
-        else p.to(1, p.mode === 'load' ? 3.2 : 1.6, row++ * .11);
+        p.to(1, p.mode === 'load' ? 3.2 : 1.6, row++ * .11);
       });
     }, { threshold: .22 });
     plates.forEach(function (p) {
@@ -255,23 +254,7 @@
       es.forEach(function (e) { var p = of.get(e.target); if (p.tex && e.contentRect.width) { p.size(); p.paint(); } });
     });
     els.forEach(function (el) { boxes.observe(el); });
-
-    // the Drawing / Building switch
-    $$('[data-sheet]').forEach(function (sw) {
-      sw.addEventListener('click', function (e) {
-        var b = e.target.closest('button'); if (!b) return;
-        sheet = b.dataset.to; press1(sw, b);
-        var i = 0;
-        plates.forEach(function (p) {
-          if (p.mode === 'hover' || p.mode === 'scroll') return;
-          var r = p.el.getBoundingClientRect(), on = r.width && r.bottom > -200 && r.top < innerHeight + 200;
-          if (sheet === 'drawing') { if (on) { seen.unobserve(p.el); p.to(DRAWN, 1.2, i++ * .05); } else { if (p.el.classList.contains('built') || !p.tex) p.p = p.rest; p.goal = -1; p.el.classList.remove('built'); seen.observe(p.el); } }
-          else if (on) { seen.unobserve(p.el); p.to(1, 1.6, i++ * .05); } else seen.observe(p.el);
-        });
-      });
-    });
   }
-  var sheet = 'building';
   function press1(group, b) {
     $$('button', group).forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
   }
@@ -281,7 +264,7 @@
     var sc = $('.scene'); if (!sc) return;
     var img = $('.scene-photo img', sc), bar = $('.scene-times', sc), tall = matchMedia('(max-aspect-ratio: 4/5)');
     var S = { line: 0, build: 0, dusk: 0, shade: 0 }, G = { build: 1, dusk: 0 }, stage = 'wait', clock = 0, state = 'day';
-    var press = null, tex = {}, set = null, held = false, cv = $('canvas', sc), dirty = true, quick = false;
+    var press = null, tex = {}, set = null, cv = $('canvas', sc), dirty = true, quick = false;
     try { quick = !!sessionStorage.getItem('seen'); sessionStorage.setItem('seen', '1'); } catch (e) {}
 
     function travel() { return Math.max(1, sc.offsetHeight - innerHeight); }
@@ -297,7 +280,8 @@
       press1(bar, $('[data-time=' + s + ']', bar));
     }
     // "keep scrolling": the evening first, then whatever comes after the scene
-    $('.onward a', sc).addEventListener('click', function (e) {
+    var onward = $('.onward', sc);   // and it fills on the way: see main.css
+    $('a', onward).addEventListener('click', function (e) {
       e.preventDefault();
       var plainly = sc.classList.contains('plain'), next = !plainly && scrollY < travel() * .8 ? travel() * .92 : $('#after-scene').getBoundingClientRect().top + scrollY;
       scrollTo({ top: next, behavior: calm ? 'auto' : 'smooth' });
@@ -356,19 +340,16 @@
 
     function onscroll() {
       var y = clamp(scrollY / travel(), 0, 1);
-      G.dusk = ramp(y, .04, .80);
-      if (held) { if (scrollY > 2) { live.add(frame); wake(); return; } held = false; }   // on the way up to the drawing
-      if (y > .03 && G.build === 0) { G.build = 1; stage = 'go'; }
+      onward.style.setProperty('--y', Math.min(1, y / .9).toFixed(4)); onward.classList.toggle('full', y >= .9);
+      G.dusk = ramp(y, .04, .90);
       if (stage !== 'draw' && G.build) mark(G.dusk > cut() ? 'evening' : 'day');
       live.add(frame); wake();
     }
     addEventListener('scroll', onscroll, { passive: true });
-    ['wheel', 'touchstart', 'keydown'].forEach(function (n) { addEventListener(n, function () { held = false; }, { passive: true }); });
     bar.addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b) return;
       var to = b.dataset.time; mark(to);
-      if (to === 'drawing') { stage = 'go'; G.build = 0; if (scrollY > 2) { held = true; scrollTo({ top: 0, behavior: 'smooth' }); } }
-      else { stage = 'go'; held = false; G.build = 1; scrollTo({ top: to === 'evening' ? travel() * .92 : 0, behavior: 'smooth' }); }
+      stage = 'go'; G.build = 1; scrollTo({ top: to === 'evening' ? travel() * .92 : 0, behavior: 'smooth' });
       live.add(frame); wake();
     });
 
@@ -400,7 +381,6 @@
   if (root.classList.contains('draws') && calm) root.classList.remove('draws');
   startScene();
   if (root.classList.contains('draws')) startPlates();
-  else $$('[data-sheet]').forEach(function (el) { el.hidden = true; });
 
   // ===== the people in a story's drawings climb up once they are in view ====
   $$('.schemes').forEach(function (el) {

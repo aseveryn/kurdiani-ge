@@ -118,7 +118,6 @@ main:focus { outline: none; }
 .mark-built { opacity: var(--built); }
 .mark-light { fill: var(--lamp); opacity: var(--dusk); transition: opacity .25s; }
 @media (hover: hover) { .logo:hover .mark-light { opacity: 1; } }
-:root:has(.scene[data-time=drawing]) .logo { --built: 0; }
 :root:has(.scene[data-time=evening]) .logo { --dusk: 1; }
 /* it stays for the whole opening, so that its light can go on, and leaves with it:
    the way the scene travels, plus the logo itself */
@@ -133,7 +132,9 @@ main:focus { outline: none; }
 .site-nav .lang[aria-current=true] { color: #fff; }
 .site-nav a.special { background: var(--wine); margin-left: 6px; }   /* what the site is for: talk to the architects */
 @media (hover: hover) { .site-nav a.special:hover { background: #86263c; } }
-.site-nav > .menu-open { display: none; }
+.site-nav > .menu-open, .site-nav > .lang-go { display: none; }
+.lang-go { white-space: nowrap; }
+.pill .flag { width: 21px; height: 14px; border-radius: 2px; }
 .menu-open::before { content: ''; width: 18px; height: 8px; border: solid currentColor; border-width: 1.5px 0; }
 
 #menu { width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 20px var(--gut) 32px; border: 0; background: var(--night); color: var(--bone); overflow-y: auto; }
@@ -164,7 +165,7 @@ main:focus { outline: none; }
 .draws .scene.lost .scene-photo { visibility: visible; }
 .scene.plain { height: auto; }
 .scene-dusk, .scene-ink { opacity: 0; transition: opacity .2s; }
-.scene[data-time=evening] .scene-dusk, .scene[data-time=drawing] .scene-ink { opacity: 1; }
+.scene[data-time=evening] .scene-dusk { opacity: 1; }
 .scene-ink { position: absolute; inset: 0; background: var(--paper); }
 /* the pencil lines under the drawing: there before the script and the canvas are */
 .draws .scene .scene-ink { opacity: .2; transition: none; }
@@ -176,8 +177,17 @@ main:focus { outline: none; }
 .scene-words p { margin-top: clamp(12px, 1.6svh, 22px); font-size: clamp(17px, 1.35vw, 23px); line-height: 1.45; }
 .scene-bar { position: absolute; left: var(--gut); right: var(--gut); bottom: max(clamp(16px, 2.6vw, 36px), env(safe-area-inset-bottom)); display: grid; gap: 10px 12px; justify-items: start; }
 .scene-bar .pill { color: #f4eeea; }
-/* says that there is more below; a click goes to the evening first, then past the scene */
-.scene-bar .onward { justify-self: center; background: var(--on); color: #24181c; box-shadow: 0 0 0 1px rgba(36, 24, 28, .16); }
+/* says that there is more below; a click goes to the evening first, then past the
+   scene. The picture stands still while one scrolls and only the light changes,
+   which looks as if the page were stuck: so the button fills with the scroll (--y,
+   0 to 1, site.js) up to the moon, and when it is full it names what comes next */
+.scene-bar .onward { --y: 0; justify-self: center; background: linear-gradient(90deg, var(--lamp) calc(var(--y) * 100%), var(--on) 0); color: #24181c; box-shadow: 0 0 0 1px rgba(36, 24, 28, .16); }
+.onward a > span { display: grid; justify-items: center; }
+.onward a > span > span { grid-area: 1 / 1; }
+.onward:not(.full) a > span > span:last-child, .onward.full a > span > span:first-child { visibility: hidden; }
+.onward .moon { width: 17px; height: 17px; stroke-width: 1.8; animation: none; transition: fill .3s; }
+.onward.full .moon { fill: currentColor; }
+.scene.plain .onward .moon { display: none; }
 .onward svg { width: 14px; height: 16px; overflow: visible; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; animation: nudge 2.4s 1.5s ease-in-out infinite; }
 .onward :focus-visible { outline-color: #6d1a2d; }
 @keyframes nudge { 0%, 55%, 100% { transform: none; } 28% { transform: translateY(5px); } }
@@ -312,7 +322,6 @@ main:focus { outline: none; }
 .job-lead { position: relative; width: 100%; max-width: var(--w, none); }
 .job-lead .plate { aspect-ratio: var(--ar); max-height: 88vh; width: 100%; }
 .job-lead .plate img { cursor: zoom-in; }
-.job-lead .pill { position: absolute; left: clamp(10px, 1.4vw, 22px); bottom: clamp(10px, 1.4vw, 22px); }
 .job-body { display: grid; grid-template-columns: repeat(12, 1fr); padding: clamp(40px, 5vw, 88px) 0 clamp(44px, 5.4vw, 96px); }
 .job-body > div { grid-column: 6 / 13; display: grid; gap: .9em; }
 .job-body a { text-decoration: underline; text-underline-offset: .2em; text-decoration-thickness: 1px; }
@@ -471,14 +480,14 @@ main:focus { outline: none; }
 /* ---------- narrower ---------- */
 @media (max-width: 1100px) {
   .site-nav > .wide { display: none; }
-  .site-nav > .menu-open { display: inline-flex; }
+  .site-nav > .menu-open, .site-nav > .lang-go { display: inline-flex; }
 }
 @media (max-width: 860px) {
   .studio-photo, .studio-text { grid-column: 1 / -1; }
   .studio-text { margin-top: 32px; }
   .offer-list, .after a, .about { grid-template-columns: 1fr; }
   .about-images { position: static; }
-  .now-job { grid-template-columns: 1fr; }
+  .now-job { grid-template-columns: minmax(0, 1fr); }
   .now-shot { margin: 0 calc(-1 * var(--gut)); }
   .tile-grid { grid-template-columns: repeat(2, 1fr); }
   .job-body > div { grid-column: 1 / -1; }
@@ -535,7 +544,9 @@ main:focus { outline: none; }
 @media (max-width: 480px) {
   .site-nav .icon[href*='m.me'] { display: none; }
   .site-nav .icon { padding: 0 9px; }
-  .site-nav > .menu-open { padding: 0 12px 0 10px; }
+  .site-nav > .lang-go { padding: 0 8px 0 12px; gap: 7px; font-size: 15px; }
+  .site-nav > .menu-open { padding: 0 13px 0 9px; }
+  .menu-open span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }   /* room for the language */
   .site-nav, .logo { top: 14px; }
   .draws header:has(+ main > .scene) { --logo-end: 68px; }
 }
@@ -548,8 +559,10 @@ main:focus { outline: none; }
 @media (max-width: 374px) {
   .stats { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1.2fr) minmax(0, .82fr); }
   .stat-label { font-size: 12px; }
-  .site-nav .icon[href*='wa.me'] { display: none; }   /* WhatsApp waits in the menu */
 }
+/* the name must stay clear of the bar: WhatsApp waits in the menu */
+@media (max-width: 374px) { .site-nav .icon[href*='wa.me'] { display: none; } }
+@media (max-width: 335px) { .site-nav .icon { padding: 0 7px; } }
 
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { animation: none !important; transition-duration: .01ms !important; }
@@ -558,4 +571,4 @@ main:focus { outline: none; }
 @media print { .site-nav, .scene-bar, .tools { display: none; } }
 
 /* no script, no switches: the photographs simply stand there */
-@media (scripting: none) { .scene { height: auto; } .scene-times, [data-sheet], [data-filter], .menu-open { display: none; } }
+@media (scripting: none) { .scene { height: auto; } .scene-times, [data-filter], .menu-open { display: none; } }

@@ -132,10 +132,8 @@ STRINGS = {
         "hero_title": "From the first sketch to the finished building",
         "hero_line": "Paata and Keti Kurdiani, architects in Tbilisi. Houses, hotels, interiors and construction.",
         "studio_title": "An architecture studio in Tbilisi",
-        "drawing": "Drawing",
         "day": "Day",
         "evening": "Evening",
-        "building": "Building",
         "walk": "Explore the Ujarma resort",
         "onward": "Keep scrolling",
         "all": "All",
@@ -200,10 +198,8 @@ STRINGS = {
         "hero_title": "პირველი ესკიზიდან დასრულებულ შენობამდე",
         "hero_line": "პაატა და ქეთი ქურდიანი, არქიტექტორები თბილისში. სახლები, სასტუმროები, ინტერიერები და მშენებლობა.",
         "studio_title": "არქიტექტურული სტუდია თბილისში",
-        "drawing": "ნახაზი",
         "day": "დღე",
         "evening": "საღამო",
-        "building": "შენობა",
         "walk": "დაათვალიერეთ კურორტი უჯარმა",
         "onward": "განაგრძეთ ჩამოსქროლვა",
         "all": "ყველა",
@@ -268,10 +264,8 @@ STRINGS = {
         "hero_title": "От первого эскиза до готового здания",
         "hero_line": "Паата и Кети Курдиани, архитекторы в Тбилиси. Дома, гостиницы, интерьеры и строительство.",
         "studio_title": "Архитектурное бюро в Тбилиси",
-        "drawing": "Чертёж",
         "day": "День",
         "evening": "Вечер",
-        "building": "Здание",
         "walk": "Осмотреть курорт Уджарма",
         "onward": "Листайте дальше",
         "all": "Все",
@@ -889,6 +883,46 @@ def lang_links(lang, path, cls=""):
     )
 
 
+def _flag(body):
+    return f'<svg class="flag" viewBox="0 0 60 40" aria-hidden="true">{body}</svg>'
+
+
+# The two languages a visitor can choose: flag, code, and the name each calls itself
+_SMALL_CROSS = ("M-1.7-4.2Q0-3.9 1.7-4.2Q.9-2.5.9-.9Q2.5-.9 4.2-1.7Q3.9 0 4.2 1.7Q2.5.9.9.9Q.9 2.5 1.7 4.2Q0 3.9-1.7 4.2"
+                "Q-.9 2.5-.9.9Q-2.5.9-4.2 1.7Q-3.9 0-4.2-1.7Q-2.5-.9-.9-.9Q-.9-2.5-1.7-4.2Z")
+CHOICES = {
+    "ka": (_flag('<path fill="#fff" d="M0 0h60v40H0z"/><path fill="#da291c" d="M26 0h8v16h26v8H34v16h-8V24H0v-8h26z"/>'
+                 + "".join(f'<path fill="#da291c" transform="translate({x} {y})" d="{_SMALL_CROSS}"/>'
+                           for x in (13, 47) for y in (8, 32))), "GE", "ქართული"),
+    "en": (_flag('<path fill="#012169" d="M0 0h60v40H0z"/><path stroke="#fff" stroke-width="8" d="m0 0 60 40M60 0 0 40"/>'
+                 '<path fill="#c8102e" d="m0 0 30 20v2.7L0 2.7zM30 20l30 20v-2.7L30 17.3zM60 0 30 20v-2.7l30-20zM30 20 0 40v2.7l30-20z"/>'
+                 '<path stroke="#fff" stroke-width="13" d="M0 20h60M30 0v40"/><path stroke="#c8102e" stroke-width="8" d="M0 20h60M30 0v40"/>'),
+           "EN", "English"),
+}
+
+
+def other_language(lang, path):
+    """One button for phones: the flag and the code of the language one can
+    change to, on the same page."""
+    to = "en" if lang == "ka" else "ka"
+    flag, code, name = CHOICES[to]
+    return (f'<a class="lang-go" href="{url_for(to, path)}" hreflang="{to}" lang="{to}" '
+            f'title="{name}" aria-label="{code}, {name}">{flag}<span>{code}</span></a>')
+
+
+# The same button on a page made elsewhere that offers these two languages in a
+# list. It sits beside the list and works through it; on phones it takes its place.
+LANG_GO = ('<button type="button" id="lang-go" hidden>'
+           + "".join(f'<span lang="{c}" title="{name}">{flag}{code}</span>' for c, (flag, code, name) in CHOICES.items())
+           + '</button><style>#lang-go{display:none}@media(max-width:760px){select#lang:has(+#lang-go:not([hidden])){display:none}'
+           '#lang-go:not([hidden]){display:block;padding:0 16px 0 14px;min-height:48px;border-radius:99px;white-space:nowrap}'
+           '#lang-go span{display:flex;align-items:center;gap:8px}#lang-go .flag{width:21px;height:14px;border-radius:2px;flex:none}'
+           'html:lang(ka) #lang-go [lang=ka],html:not(:lang(ka)) #lang-go [lang=en]{display:none}}</style>'
+           "<script>(()=>{const s=document.getElementById('lang'),b=document.getElementById('lang-go');b.hidden=false;"
+           "b.addEventListener('click',()=>{s.value=document.documentElement.lang==='ka'?'en':'ka';"
+           "s.dispatchEvent(new Event('change',{bubbles:true}))})})()</script>")
+
+
 def languages(file, hide=True, to=None, kept=""):
     """Languages of a page made elsewhere. Its <select>: the order of LANGS, the
     page's own language chosen, HIDDEN_LANGS left out. An address that asks for a
@@ -914,6 +948,7 @@ def languages(file, hide=True, to=None, kept=""):
         script = ("<script>(()=>{const H=%s,u=new URL(location),s=document.getElementById('lang');let l=u.searchParams.get('lang');"
                   "if(H[l]){const o=new Option(H[l],l);o.hidden=true;s.add(o)}" % rest)
         script += "})()</script>"
+        script = LANG_GO + script
     with open(file, "w", encoding="utf-8", newline="") as f:
         text = text.replace(start + body + end, start + options + end + script)
         text, n = re.subn(r'<meta charset="utf-8">', lambda m: m[0] + language_entry(to, kept), text, count=1)
@@ -944,7 +979,33 @@ def studio_mark(file):
         f.write(text)
 
 
+def opening_button(file):
+    """The button that skips the opening of a page made elsewhere and fills as
+    the opening goes (js/opening.js). The cathedral has one of its own; where a
+    button leads on into the page after the opening, that one does it; the land
+    page gets one beside the pause."""
+    words = "".join(f'<span lang="{c}">{w}</span>' for c, w in
+                    (("ka", "გამოტოვება"), ("en", "Skip"), ("ru", "Пропустить")))    # as on the cathedral's page
+    with open(file, encoding="utf-8", newline="") as f:
+        text = f.read()
+    n = 1
+    if 'class="go"' in text:
+        text, n = re.subn(r'(<a class="go".*?)(</a>)', lambda m: f'{m[1]}<span class="pass">{words}</span>{m[2]}',
+                          text, count=1, flags=re.S)
+    elif 'class="quiet skip"' not in text:
+        text, n = re.subn(r'<div class="ctl">', lambda m: f'{m[0]}<button type="button" class="pass-go pass">{words}</button>',
+                          text, count=1)
+    text, m = re.subn("</body>", f'<script src="/js/opening.js?v={ASSET_TAGS["opening"]}"></script></body>', text, count=1)
+    if not (n and m):
+        sys.exit(f"{file}: no opening to put a button on")
+    with open(file, "w", encoding="utf-8", newline="") as f:
+        f.write(text)
+
+
 CLOSE_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg>'
+
+
+MOON_SVG = '<svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.6A8.6 8.6 0 0 1 9.4 4a8.6 8.6 0 1 0 10.6 10.6Z"/></svg>'
 
 
 def header_nav(lang, active, path=""):
@@ -963,8 +1024,8 @@ def header_nav(lang, active, path=""):
   <header>
     <a class="logo" href="{url_for(lang)}">{logo.svg()}<span>{SITE_NAME.replace(" ", "</span> <span>")}</span></a>
     <nav class="site-nav pill" aria-label="{html.escape(t(lang, "menu_primary"))}">
-      {pages("wide")}{link("contact", "#contact", "contact", "wide special")}<i class="wide"></i>{contact_links(lang, "icon")}<i class="wide"></i>{lang_links(lang, path, "lang wide")}
-      <button class="menu-open" type="button" aria-expanded="false" aria-controls="menu">{html.escape(t(lang, "menu"))}</button>
+      {other_language(lang, path)}{pages("wide")}{link("contact", "#contact", "contact", "wide special")}<i class="wide"></i>{contact_links(lang, "icon")}<i class="wide"></i>{lang_links(lang, path, "lang wide")}
+      <button class="menu-open" type="button" aria-expanded="false" aria-controls="menu"><span>{html.escape(t(lang, "menu"))}</span></button>
     </nav>
     <dialog id="menu" aria-label="{html.escape(t(lang, "menu_mobile"))}">
       <button class="menu-close" type="button" aria-label="{html.escape(t(lang, "close_menu"))}">{CLOSE_SVG}</button>
@@ -1300,11 +1361,6 @@ def render_project_page(p, lang, nxt):
     native = entries0[-1][0]
     width = f"--w:{round(native * 1.35)}px;" if native < 1280 else ""
     full = entries0[-1][1]
-    switch = ""
-    if drawn:
-        switch = (f'<div class="pill" data-sheet>'
-                  f'<button type="button" data-to="drawing" aria-pressed="false">{t(lang, "drawing")}</button>'
-                  f'<button type="button" data-to="building" aria-pressed="true">{t(lang, "building")}</button></div>')
     opening = plate(p, lang, "100vw", "load", large=True, loading="eager",
                     extra=f'fetchpriority="high" data-lightbox="{full}" role="button" tabindex="0" '
                           f'aria-label="{html.escape(title)} — {html.escape(t(lang, "view_image"))}"')
@@ -1323,7 +1379,7 @@ def render_project_page(p, lang, nxt):
           <h1 class="title">{html.escape(title)}</h1>
           <p>{html.escape(meta_line(p, lang))}</p>
         </header>
-        <div class="job-lead" style="{width}--ar:{ar0:.4f}">{opening}{switch}</div>
+        <div class="job-lead" style="{width}--ar:{ar0:.4f}">{opening}</div>
         {body}
         {"".join(parts)}
       </article>{nav}"""
@@ -1413,9 +1469,9 @@ def scene(lang):
           <p>{who}. <span>{what}</span></p>
         </div>
         <div class="scene-bar">
-          <div class="pill scene-times">{button("drawing", "false")}{button("day", "true")}{button("evening", "false")}</div>
+          <div class="pill scene-times">{button("day", "true")}{button("evening", "false")}</div>
           <div class="pill"><a href="/ujarma/?lang={lang}">{html.escape(t(lang, "walk"))} <span aria-hidden="true">&rarr;</span></a></div>
-          <div class="pill onward"><a href="#after-scene"><svg viewBox="0 0 14 16" aria-hidden="true"><path d="M7 1v13M1.5 8.5L7 14l5.5-5.5"/></svg>{html.escape(t(lang, "onward"))}</a></div>
+          <div class="pill onward"><a href="#after-scene"><svg viewBox="0 0 14 16" aria-hidden="true"><path d="M7 1v13M1.5 8.5L7 14l5.5-5.5"/></svg><span><span>{html.escape(t(lang, "onward"))}</span><span>{html.escape(t(lang, "about"))}</span></span>{MOON_SVG}</a></div>
         </div>
       </div>
     </section>
@@ -1452,13 +1508,13 @@ def home_studio(lang):
 # picture, not by date; the projects page lists everything by year.
 HOME_WORK = [
     ("orthodox-church-project", "bleed", "100vw"),
-    ("sagarejo-villa", "l7", "58vw"),
+    ("hotel-wave-project", "l7", "58vw"),
     ("hotel-tornado-project", "r4", "33vw"),
     ("resort-complex-at-kutaisi-airport", "bleed", "100vw"),
     ("condominium-on-aleksidze-str-tbilisi-georgia", "l5", "41vw"),
     ("yezidi-cultural-center-in-tbilisi", "r6", "50vw"),
     ("allergy-immunology-polyclinic-tbilisi-georgia", "full", "100vw"),
-    ("hotel-savaneti-in-ikalto-georgia", "l6", "50vw"),
+    ("sagarejo-villa", "l6", "50vw"),
     ("cgc-office-in-rustavi-georgia", "r6", "50vw"),
 ]
 
@@ -1641,10 +1697,6 @@ def render_projects(projects, lang):
         <h1 class="display">{html.escape(t(lang, "projects"))}</h1>
         <div class="tools">
           <div class="pill" data-filter hidden>{chips}</div>
-          <div class="pill" data-sheet>
-            <button type="button" data-to="drawing" aria-pressed="false">{t(lang, "drawing")}</button>
-            <button type="button" data-to="building" aria-pressed="true">{t(lang, "building")}</button>
-          </div>
         </div>
         <div class="tile-grid">{tiles}</div>
       </div>"""
@@ -1816,6 +1868,7 @@ def main():
     ASSET_TAGS["shell"] = fingerprint(os.path.join(DOCS, "css", "shell.css"))
     ASSET_TAGS["js"] = fingerprint(os.path.join(DOCS, "js", "site.js"))
     ASSET_TAGS["moves"] = fingerprint(os.path.join(DOCS, "js", "moves.js"))
+    ASSET_TAGS["opening"] = fingerprint(os.path.join(DOCS, "js", "opening.js"))
 
     # the Kutaisi land page (see KUTAISI_PATHS), in every language
     kdst = os.path.join(DOCS, "kutaisi-project")
@@ -1826,6 +1879,7 @@ def main():
         page = os.path.join(DOCS, *part.strip("/").split("/"), "index.html")
         languages(page, hide=False, to=KUTAISI_PATHS if lang == "en" else None)
         studio_mark(page)
+        opening_button(page)
 
     # self-contained presentations, served as they are but for the list of
     # languages. The Sagarejo villa and the
@@ -1841,6 +1895,7 @@ def main():
         languages(os.path.join(DOCS, *page.split("/"), "index.html"), to={c: 1 for c in offered}, kept=kept)
     for name in ("sagarejo-villa", "ujarma"):
         studio_mark(os.path.join(DOCS, name, "index.html"))
+        opening_button(os.path.join(DOCS, name, "index.html"))
 
     projects = load_projects()
     if not projects:
@@ -1871,6 +1926,7 @@ def main():
                       to={l["code"]: url_for(l["code"], p["slug"] + "/") for l in LANGS if every or l["code"] in offered}
                       if lang_def["code"] == DEFAULT_LANG else None)
             studio_mark(page)
+            opening_button(page)
 
     # entries with a link: have a tile but no project page of their own
     paged = [p for p in projects if not p["link"] and not p["own"]]
