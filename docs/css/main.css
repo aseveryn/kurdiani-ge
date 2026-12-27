@@ -468,6 +468,7 @@ main:focus { outline: none; }
   .schemes.wide figure { overflow: hidden; margin: 0 calc(-1 * var(--gut)); }
   .schemes.wide figcaption { padding: 0 var(--gut); }
   .schemes.wide svg { --near: 1; width: calc(100% * var(--near)); margin-left: calc(50% * (1 - var(--near))); }
+  .schemes svg { margin-bottom: calc(-100% * var(--below, 0)); }
   .schemes text { font-size: 25px; }
   .pgrid .it { width: var(--b2); }
   .services li { grid-template-columns: 1fr; }

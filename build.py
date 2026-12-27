@@ -466,7 +466,10 @@ def title_of(project, lang):
 
 
 def desc_of(project, lang):
-    text = project["descs"].get(lang) or project["descs"]["en"]
+    """What a project is, in a sentence or two: the opening line of its story,
+    or the text of project.md where there is no story."""
+    story = read_story(project, lang)
+    text = story["open"] if story else project["descs"].get(lang) or project["descs"]["en"]
     # "36 318 m²" must not break across lines
     return re.sub(r"(?<=\d) (?=\d{3}\b)", "\u00a0", text) if text else text
 
@@ -536,12 +539,14 @@ def derivative(src, dest, max_width, quality=85):
 @functools.lru_cache(maxsize=None)
 def ink(src, dest, width, quality=52):
     """A drawing (or any grey map) as a small AVIF for the shader in site.js.
-    There is no JPEG twin: a browser without AVIF just shows the photographs."""
+    There is no JPEG twin: a browser without AVIF just shows the photographs.
+    The address carries the version: a drawing kept by the browser from before
+    the photograph changed would lie over the wrong picture."""
     global _processed, _skipped
     path = os.path.join(DOCS, dest.lstrip("/"))
     if os.path.exists(path) and os.path.getmtime(path) >= os.path.getmtime(src):
         _skipped += 1
-        return dest
+        return f"{dest}?v={fingerprint(path)}"
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with Image.open(src) as im:
         im = im.convert("L")
@@ -549,7 +554,7 @@ def ink(src, dest, width, quality=52):
             im = im.resize((width, round(im.height * width / im.width)), Image.LANCZOS)
         im.save(path, "AVIF", quality=quality, speed=5)
     _processed += 1
-    return dest
+    return f"{dest}?v={fingerprint(path)}"
 
 
 @functools.lru_cache(maxsize=None)
@@ -1204,6 +1209,10 @@ def render_project_page(p, lang, nxt):
     # generic template, so prefer it when there is one
     if body_text:
         flat = " ".join(body_text.split())
+        story = read_story(p, lang)
+        if story:               # the place, the year and the architect
+            facts = story["facts"]
+            flat += "".join(f" {x}." for x in (facts[0][1], *(v for _, v in facts if re.match(r"\d{4}\D", v)), " ".join(facts[-1])))
         description = flat if len(flat) <= 300 else flat[:297].rsplit(" ", 1)[0] + "…"
     else:
         description = t(lang, "project_desc").format(title=title)

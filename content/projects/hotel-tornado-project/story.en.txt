@@ -12,7 +12,7 @@ Four smooth walls wind round the tower and narrow towards the foot, and balconie
 [04]
 
 ## The foot
-The tower had to rest on the ground, and the architect did not want to leave a plain flat surface there. That is where the folds come from: the whirlwind stands on them as if on legs. Under them are the large lower floors with a casino, and the first floor alone takes up 7,000 square metres.
+The tower had to rest on the ground, and the architect did not want to leave a plain flat surface there. That is where the folds come from: the whirlwind stands on them as if on legs. Under them are the large lower floors with a casino, and the ground floor alone takes up 7,000 square metres.
 [02 side]
 
 ## Inside the whirlwind
@@ -25,6 +25,6 @@ The owner of the plot was looking for investors and needed a project that people
 
 = Place | Kobuleti, Black Sea coast
 = Plot | 6.5 ha
-= First floor | 7,000 m²
+= Ground floor | 7,000 m²
 = Year | 2006, project
 = Architect | Paata Kurdiani

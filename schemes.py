@@ -21,9 +21,11 @@ def person(x, y, h, i, robe=False):
             f'Q{X(.14)} {Y(.82)} {X(.15)} {Y(.70)}{legs}"/></g>')
 
 
-def svg(w, h, body, y0=0, near=0):
-    """near: how much closer a phone looks at the middle of a wide drawing."""
-    near = f' style="--near:{near}"' if near else ""
+def svg(w, h, body, y0=0, near=0, below=0):
+    """near: how much closer a phone looks at the middle of a wide drawing.
+    below: empty paper under the ground, there only to match a neighbour; a
+    phone shows them one under the other and leaves it out."""
+    near = f' style="--near:{near}"' if near else f' style="--below:{below}"' if below else ""
     return (f'<svg viewBox="0 {y0} {w} {h}" aria-hidden="true" focusable="false"{near}>{"".join(body)}</svg>\n')
 
 
@@ -337,12 +339,6 @@ def polyclinic_air():
 
 
 DOME = ((206, 0), (174, 15), (152, 33), (133, 54), (116, 77), (101, 99), (86, 119), (67, 136), (42, 148), (17, 153), (0, 154))
-
-
-def dome_width(h):
-    for (w0, h0), (w1, h1) in zip(DOME, DOME[1:]):
-        if h0 <= h <= h1:
-            return w0 + (w1 - w0) * (h - h0) / (h1 - h0)
 
 
 def bare_tree(x, G, h, seed, lean=0):
@@ -840,7 +836,7 @@ def aleksidze_house():
     out.append(wine(quad(ridge, far, end, knee, 6, 5), 0, "f"))
     out.append(path("M262 44L470 98L574 184"))
     out += [person(x, G, 15, 8 + n) for n, x in enumerate((112, 124, 616, 652))]
-    return svg(760, 372, out, 30)
+    return svg(760, 372, out, 30, below=.165)
 
 
 def tornado_core():

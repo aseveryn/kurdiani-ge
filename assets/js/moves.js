@@ -154,7 +154,7 @@
     var shade = S.add('sh'), rays = S.add('w thin'), ghost = S.add('t dash'), other = S.add('l paper'), ours = S.add('l paper'), floors = S.add('t'), lit = S.add('w b'), ground = S.add('g'), disc = S.add('f', 'circle');
     disc.setAttribute('r', 15);
     var folk = [534, 546, 575, 604, 641, 662].map(function (x) { var e = S.person(x, G, 16); e.at = x; return e; });
-    var cut = calm ? 1 : 0, want = cut, v = 35.5, trip = -1, t = 0;
+    var cut = calm ? 1 : 0, want = cut, v = 32.4, trip = -1, t = 0;
     var press = S.buttons(S.words.slice(0, 2), function (n) { want = n; trip = -1; if (calm) cut = n; S.go(); });
     var knob = S.slider(S.words[2], S.words[3], v, function (x) { v = x; trip = -1; S.go(); });
     var opposite = [[A, G], [A, G - 9 * F], [B, G - 9 * F], [B, G]];
@@ -213,7 +213,7 @@
     S.run(function (dt) {
       if (trip >= 0) {                                 // the first look: the corner goes, then the sun does
         t += dt; if (t > 1.6) want = 1;
-        if (t > 4.4) { v = 35.5 + 48.4 * soft(t, 4.4, 9.4); knob.value = v; }
+        if (t > 4.4) { v = 32.4 + 51.5 * soft(t, 4.4, 9.4); knob.value = v; }
         if (t > 9.4) trip = -1;
       }
       cut += clamp(want - cut, -dt / 1.3, dt / 1.3);
