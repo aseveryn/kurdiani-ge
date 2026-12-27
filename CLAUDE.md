@@ -201,6 +201,10 @@ Reasoning is in the comments of `assets/css/main.css` and `assets/js/site.js`.
   way back: `studio_mark()` in build.py and `assets/css/shell.css`, which also
   knows what to drop on narrow screens.
 - `404.html` holds all three languages and shows the one of the address.
+  The digits are the plan of a house, drawn by `plan404.py` into
+  `content/404/plan.svg` (run it, then build.py). Its `plan.css` and `plan.js`
+  are written into that one page only, so no other page carries them; the old
+  `.notfound` rules in main.css are unused and can go with the next change there.
 - The drawing is the light file and shows first; colour starts only once the
   photo has arrived. Keep it that way, or slow connections see blank paper.
 - No script, no WebGL2, no AVIF or `prefers-reduced-motion`: plain

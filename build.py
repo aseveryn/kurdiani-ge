@@ -173,7 +173,8 @@ STRINGS = {
         "about_title": "Paata and Keti Kurdiani",
         "kutaisi_btn": "Kutaisi Project",
         "not_found": "Page not found",
-        "back_to_work": "Back to work",
+        "lost": "This page is not on the plan",
+        "lost_sub": "We looked in every room.",
         "brand": "Kurdiani Architects",
         "home_title": "Architects in Tbilisi, Georgia — Kurdiani Architects",
         "about_page_title": "Paata and Keti Kurdiani — Kurdiani Architects, Tbilisi",
@@ -240,7 +241,8 @@ STRINGS = {
         "about_title": "პაატა და ქეთი ქურდიანი",
         "kutaisi_btn": "ქუთაისის პროექტი",
         "not_found": "გვერდი ვერ მოიძებნა",
-        "back_to_work": "პროექტებზე დაბრუნება",
+        "lost": "ეს გვერდი გეგმაზე არ არის",
+        "lost_sub": "ყველა ოთახი შევამოწმეთ.",
         "brand": "ქურდიანი არქიტექტორები",
         "home_title": "არქიტექტურული სტუდია თბილისში — ქურდიანი არქიტექტორები",
         "about_page_title": "პაატა და ქეთი ქურდიანი — ქურდიანი არქიტექტორები, თბილისი",
@@ -307,7 +309,8 @@ STRINGS = {
         "about_title": "Паата и Кети Курдиани",
         "kutaisi_btn": "Проект в Кутаиси",
         "not_found": "Страница не найдена",
-        "back_to_work": "К проектам",
+        "lost": "Этой страницы нет на плане",
+        "lost_sub": "Мы заглянули в каждую комнату.",
         "brand": "Kurdiani Architects",
         "home_title": "Архитекторы в Тбилиси — архитектурное бюро Kurdiani Architects",
         "about_page_title": "Паата и Кети Курдиани — Kurdiani Architects, Тбилиси",
@@ -1719,24 +1722,33 @@ def render_about(lang):
 
 
 def render_404():
-    """The page for addresses that do not exist: the house that never got past
-    the drawing. GitHub Pages serves one file for all of them, so it carries
+    """The page for addresses that do not exist: a house whose rooms read 4 0 4, and
+    somebody who looks into every one of them (content/404/, the plan is drawn by
+    plan404.py). GitHub Pages serves one file for all of them, so it carries
     every language and shows the one of the address (/en/, /ru/); an address
     that names none follows the same rule as an arrival (language_entry)."""
-    S = scene_images()
+    def part(name):
+        with open(os.path.join(CONTENT, "404", name), encoding="utf-8") as f:
+            return re.sub(r"/\*.*?\*/\s*", "", f.read(), flags=re.S).strip()
 
     def body(lang):
+        rooms = (("projects", url_for(lang, "projects/")), ("about", url_for(lang, "about/")), ("contact", "#contact"))
+        # the plan has no words: it stands in the page once and moves to the language shown
         page = header_nav(lang, "", "")
         page += f"""
-      <div class="wrap page-top notfound">
-        <h1 class="display">{html.escape(t(lang, "not_found"))}</h1>
-        <a class="go" href="{url_for(lang, "projects/")}">{html.escape(t(lang, "back_to_work"))} <span aria-hidden="true">&rarr;</span></a>
-        <picture><source media="(max-aspect-ratio: 4/5)" srcset="{S["tall"]["ink"]}"><img src="{S["wide"]["ink"]}" alt=""></picture>
+      <div class="wrap page-top lost">
+        <div class="lost-words">
+          <h1 class="display">{html.escape(t(lang, "lost"))}</h1>
+          <p class="lead">{html.escape(t(lang, "lost_sub"))}</p>
+        </div>
+        <div class="plan">{part("plan.svg") if lang == DEFAULT_LANG else ""}</div>
+        <ol class="rooms">{"".join(f'<li><a href="{href}"><b>{i}</b><span>{html.escape(t(lang, key))}</span></a></li>' for i, (key, href) in enumerate(rooms, 1))}</ol>
       </div>"""
         return page, footer(lang)
 
     title = lambda lang: f'{t(lang, "not_found")} — {t(lang, "brand")}'
     page = head(DEFAULT_LANG, title(DEFAULT_LANG), "404.html", alternates=False)
+    page = page.replace("</head>", f"<style>{part('plan.css')}</style>\n</head>", 1)
     top, foot = body(DEFAULT_LANG)
     foot, script = foot.split("  <script>window.__i18n=", 1)
     others = [l["code"] for l in LANGS if l["code"] != DEFAULT_LANG]
@@ -1748,9 +1760,11 @@ def render_404():
     page += ("<script>(()=>{const N=%s,T=f=>{try{return f()}catch{}};let l=(/^\\/(\\w\\w)\\//.exec(location.pathname)||[])[1];"
              "if(!N[l]){l=T(()=>localStorage.getItem('lang'));if(!N[l]&&l!=='%s')"
              "l=T(()=>Intl.DateTimeFormat().resolvedOptions().timeZone)==='Asia/Tbilisi'||/^ka\\b/i.test(navigator.language)?'%s':'%s'}"
-             "if(!N[l])return;const p=document.getElementById('page');p.replaceChildren(document.getElementById('page-'+l).content);"
+             "if(!N[l])return;const p=document.getElementById('page'),g=p.querySelector('.plan svg');"
+             "p.replaceChildren(document.getElementById('page-'+l).content);p.querySelector('.plan').append(g);"
              "document.documentElement.lang=l;document.title=N[l]})()</script>\n"
              % (titles, DEFAULT_LANG, DEFAULT_LANG, OTHERS_LANG))
+    page += f"<script>{part('plan.js')}</script>\n"
     page += "  <script>window.__i18n=" + script
     write(os.path.join(DOCS, "404.html"), page)
 
