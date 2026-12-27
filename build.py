@@ -1460,6 +1460,55 @@ HOME_WORK = [
 ]
 
 
+def home_now(projects, lang):
+    """What is on the drawing board or on site, from content/home/now/now.<lang>.txt:
+        # heading
+        ! Stage | Stage | Stage     the way of every project
+        [slug 2] words              a project, the stage it is at, how it stands;
+                                    its picture is <slug>.jpg beside the file
+        = Name | Value              a fact about it"""
+    ndir, title, stages, jobs = os.path.join(CONTENT, "home", "now"), "", [], []
+    by = {p["slug"]: p for p in projects}
+    with open(os.path.join(ndir, f"now.{lang}.txt"), encoding="utf-8") as f:
+        for x in filter(None, map(str.strip, f)):
+            if x.startswith("# "):
+                title = x[2:]
+            elif x.startswith("! "):
+                stages = [y.strip() for y in x[2:].split("|")]
+            elif x.startswith("["):
+                (slug, at), words = x[1:x.index("]")].split(), x[x.index("]") + 1:].strip()
+                jobs.append((by[slug], int(at), words, []))
+            else:
+                jobs[-1][3].append([y.strip() for y in x.lstrip("= ").split("|", 1)])
+    esc, out = html.escape, []
+    for p, at, words, facts in jobs:
+        entries = []
+        for width in (700, 1400, 2000):
+            w, _ = derivative(os.path.join(ndir, p["slug"] + ".jpg"),
+                              os.path.join(DOCS, "img", "now", f'{p["slug"]}-{width}.jpg'), width)
+            entries.append((w, f'/img/now/{p["slug"]}-{width}.jpg'))
+        iw, ih = image_size(os.path.join(ndir, p["slug"] + ".jpg"))
+        img = picture(entries, entries[1][1], "(max-width: 860px) 100vw, 58vw",
+                      f'alt="{esc(title_of(p, lang))}" width="{iw}" height="{ih}" loading="lazy" decoding="async"')
+        way = "".join(f'<li{" class=done" if n < at else " aria-current=step" if n == at else ""}>{esc(name)}</li>'
+                      for n, name in enumerate(stages, start=1))
+        rows = "".join(f"<div><dt>{esc(k)}</dt><dd>{esc(v)}</dd></div>" for k, v in facts)
+        out.append(f"""
+      <div class="now-job">
+        <a class="now-shot" href="{href_of(p, lang)}" tabindex="-1" aria-hidden="true">{img}</a>
+        <div class="now-text">
+          <h3 class="job-name"><a href="{href_of(p, lang)}">{esc(title_of(p, lang))}</a></h3>
+          <ol class="stages">{way}</ol>
+          <p>{esc(words)}</p>
+          <dl>{rows}</dl>
+        </div>
+      </div>""")
+    return f"""
+    <section class="wrap now">
+      <h2 class="title">{esc(title)}</h2>{"".join(out)}
+    </section>"""
+
+
 def home_work(projects, lang):
     by = {p["slug"]: p for p in projects}
     jobs = []
@@ -1565,7 +1614,7 @@ def render_home(projects, lang):
     page = head(lang, t(lang, "home_title"), "", jsonld=jsonld, preload=preload,
                 og_image=f"{DOMAIN}/img/scene/wide-day-1280.jpg")
     page += header_nav(lang, "home", "")
-    page += scene(lang) + home_studio(lang) + home_work(projects, lang) + offer(lang)
+    page += scene(lang) + home_studio(lang) + home_now(projects, lang) + home_work(projects, lang) + offer(lang)
     page += footer(lang)
     write(os.path.join(DOCS, *filter(None, [lang_dir(lang)]), "index.html"), page)
 

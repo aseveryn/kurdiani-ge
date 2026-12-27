@@ -28,6 +28,9 @@ Each project gets its own page with a justified image grid and a lightbox;
 the home page shows a chosen eight, and the Projects page all of them. Every
 building appears first as a drawing and then turns into its photograph.
 
+What the studio is working on now is content/home/now/now.<lang>.txt with a picture
+beside it (format: home_now in build.py). Move the stage number when a project goes on.
+
 ## Working on the site
 
 ```sh
