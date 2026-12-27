@@ -93,7 +93,6 @@ SLUG_REDIRECTS = {
     "center-of-allergy-immunology-tbilisi-georgia": "projects/",
     "cgc-office-renovation": "projects/",
     "condominium-project": "projects/",
-    "hotel-wave-project": "projects/",
     "hotel-project-in-bakuriani": "projects/",
     "iraki-embassy-tbilisi-project": "projects/",
     "condominium": "projects/",

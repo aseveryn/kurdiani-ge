@@ -265,6 +265,30 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://kurdiani.ge/hotel-wave-project/</loc>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://kurdiani.ge/hotel-wave-project/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kurdiani.ge/en/hotel-wave-project/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://kurdiani.ge/ru/hotel-wave-project/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kurdiani.ge/en/hotel-wave-project/"/>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://kurdiani.ge/en/hotel-wave-project/</loc>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://kurdiani.ge/hotel-wave-project/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kurdiani.ge/en/hotel-wave-project/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://kurdiani.ge/ru/hotel-wave-project/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kurdiani.ge/en/hotel-wave-project/"/>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://kurdiani.ge/ru/hotel-wave-project/</loc>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://kurdiani.ge/hotel-wave-project/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kurdiani.ge/en/hotel-wave-project/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://kurdiani.ge/ru/hotel-wave-project/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kurdiani.ge/en/hotel-wave-project/"/>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://kurdiani.ge/hotel-tornado-project/</loc>
     <xhtml:link rel="alternate" hreflang="ka" href="https://kurdiani.ge/hotel-tornado-project/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://kurdiani.ge/en/hotel-tornado-project/"/>

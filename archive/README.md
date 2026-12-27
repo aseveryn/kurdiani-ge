@@ -5,7 +5,8 @@ Each folder in `projects/` is complete: photos, videos, cover, ink drawing and
 not read this folder and GitHub Pages does not serve it.
 
 On 2026-12-26 the owner cut the portfolio to the 11 strongest projects; these
-18 were taken off that day.
+18 were taken off that day. The hotel “Wave” in Kobuleti came
+back on 2026-12-27, so 17 are left here.
 
 ## Bring one back
 
