@@ -26,7 +26,6 @@ UI_KEYS = [
     ("prev", "Label above the previous project link"),
     ("next", "Label above the next project link"),
     ("about_title", "Heading at the top of the About page"),
-    ("site_title", "Short site name used in browser tabs"),
     ("brand", "Practice name as shown in titles"),
     ("home_title", "Home page title — what Google shows as the headline"),
     ("site_description", "Google search snippet for the site"),

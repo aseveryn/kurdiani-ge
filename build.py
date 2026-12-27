@@ -172,7 +172,6 @@ STRINGS = {
         "contact": "Contact",
         "about_title": "Paata and Keti Kurdiani",
         "kutaisi_btn": "Kutaisi Project",
-        "site_title": "paata kurdiani",
         "not_found": "Page not found",
         "back_to_work": "Back to work",
         "brand": "Kurdiani Architects",
@@ -240,7 +239,6 @@ STRINGS = {
         "contact": "კონტაქტი",
         "about_title": "პაატა და ქეთი ქურდიანი",
         "kutaisi_btn": "ქუთაისის პროექტი",
-        "site_title": "პაატა ქურდიანი",
         "not_found": "გვერდი ვერ მოიძებნა",
         "back_to_work": "პროექტებზე დაბრუნება",
         "brand": "ქურდიანი არქიტექტორები",
@@ -308,7 +306,6 @@ STRINGS = {
         "contact": "Контакты",
         "about_title": "Паата и Кети Курдиани",
         "kutaisi_btn": "Проект в Кутаиси",
-        "site_title": "Паата Курдиани",
         "not_found": "Страница не найдена",
         "back_to_work": "К проектам",
         "brand": "Kurdiani Architects",
@@ -1689,7 +1686,7 @@ def render_404():
       </div>"""
         return page, footer(lang)
 
-    title = lambda lang: f'{t(lang, "site_title")} - {t(lang, "not_found")}'
+    title = lambda lang: f'{t(lang, "not_found")} — {t(lang, "brand")}'
     page = head(DEFAULT_LANG, title(DEFAULT_LANG), "404.html", alternates=False)
     top, foot = body(DEFAULT_LANG)
     foot, script = foot.split("  <script>window.__i18n=", 1)
@@ -1719,7 +1716,7 @@ def render_redirect(path, target="/"):
   <meta http-equiv="refresh" content="0; url={target}">
   <link rel="canonical" href="{DOMAIN}{target.split("#")[0]}">
   <meta name="robots" content="noindex">
-  <title>{t(DEFAULT_LANG, "site_title")}</title>
+  <title>{SITE_NAME}</title>
 </head>
 <body><p><a href="{target}">kurdiani.ge</a></p></body>
 </html>
