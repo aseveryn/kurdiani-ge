@@ -673,7 +673,8 @@ def plate(p, lang, sizes, rise, large=False, extra="", loading="lazy", first=Fal
     style = ([f'--at:{p["focus"]}'] if p["focus"] else []) + ([f"--first:url({drawn[1 if large else 0]})"] if first and drawn else [])
     at = f' style="{";".join(style)}"' if style else ""
     img = picture(entries, entries[min(1, len(entries) - 1)][1], sizes,
-                  f'alt="{html.escape(title_of(p, lang))}" loading="{loading}" decoding="async" {extra}')
+                  f'alt="{html.escape(title_of(p, lang))}" loading="{loading}" decoding="async"'
+                  + (f" {extra}" if extra else ""))
     return f'<figure class="plate"{attrs}{at}>{img}</figure>'
 
 
@@ -811,7 +812,7 @@ def organization_ld(lang):
         "logo": f"{DOMAIN}/apple-touch-icon.png",
         "description": t(lang, "site_description"),
         "telephone": PHONE_NUMBER,
-        "email": "kurdiani.paata@gmail.com",
+        "email": "paata@kurdiani.ge",
         "address": {
             "@type": "PostalAddress",
             "streetAddress": "Aleksidze str. N 6, 52 B",
