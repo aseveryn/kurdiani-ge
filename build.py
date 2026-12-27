@@ -1969,7 +1969,7 @@ def render_redirect(path, target="/"):
   <meta charset="utf-8">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="refresh" content="0; url={target}">
-  <link rel="canonical" href="{DOMAIN}{target.split("#")[0]}">
+  <link rel="canonical" href="{DOMAIN}{re.split("[?#]", target)[0]}">
   <meta name="robots" content="noindex">
   <title>{SITE_NAME}</title>
 </head>
@@ -2092,6 +2092,8 @@ def main():
         render_redirect(lang_def["prefix"].lstrip("/") + "/contact" if lang_def["prefix"] else "contact",
                         url_for(lang_def["code"]) + "#contact")
     render_redirect("work")      # used to duplicate the home page
+    # The land page has /ge/ and /ru/ but English at its root, so people try /en/ too
+    render_redirect(KUTAISI_PATHS["en"].strip("/") + "/en", KUTAISI_PATHS["en"] + "?lang=en")
     for old, target in SLUG_REDIRECTS.items():
         for lang_def in LANGS:
             stub = (lang_def["prefix"].lstrip("/") + "/" if lang_def["prefix"]

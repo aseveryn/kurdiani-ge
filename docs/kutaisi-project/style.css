@@ -29,7 +29,7 @@ ul,ol{list-style:none;padding:0}dd{margin:0}
 .bar a{display:grid;place-items:center;padding:15px 4px 15px 20px;text-decoration:none}
 .bar .links a:hover{text-decoration:underline}
 .bar .to{background:var(--plot);padding:15px 20px;transition:background .2s}.bar .to:hover{background:#a8213b}
-.bar select{padding:0 38px 0 20px;appearance:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23fffbf6' stroke-width='1.6'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 18px center/10px}
+.bar select{padding:0 38px 0 20px;-webkit-appearance:none;appearance:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23fffbf6' stroke-width='1.6'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 18px center/10px}
 .bar select option{color:#22171c;background:#fff}
 .bar :focus-visible{outline-color:var(--ivory);outline-offset:-4px}
 
@@ -56,7 +56,7 @@ ul,ol{list-style:none;padding:0}dd{margin:0}
 .pic{position:relative;height:100%}
 .pic picture{position:absolute;inset:0;opacity:0;transition:opacity .9s}.pic picture.on{opacity:1}
 .pic img{width:100%;height:100%;object-fit:cover;object-position:var(--x) 50%}
-.hero::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgb(20 12 14/.84),rgb(20 12 14/.42) 38%,transparent 66%);pointer-events:none;transition:opacity 1.6s}
+.hero::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgb(20 12 14/.84),rgb(20 12 14/.42) 38%,transparent 66%);pointer-events:none;transition:opacity .35s ease-out}
 .plan{-webkit-mask:linear-gradient(90deg,transparent 32%,#000 47%);mask:linear-gradient(90deg,transparent 32%,#000 47%)}
 .site{--W:max(100vw,177.78svh,1031px);position:absolute;width:var(--W);aspect-ratio:16/9;left:calc(100vw - var(--W));top:calc(50% - .5*var(--W)*9/16);transition:width 4s cubic-bezier(.5,0,.4,1),left 4s cubic-bezier(.5,0,.4,1),top 4s cubic-bezier(.5,0,.4,1)}
 .hero:not([data-at=plan]) .site{left:calc((100vw - var(--W))*.56)}
@@ -73,8 +73,8 @@ ul,ol{list-style:none;padding:0}dd{margin:0}
 @keyframes show{to{opacity:1}}
 .js .hero>.frame{opacity:0;transition:opacity 1s}.js .hero[data-at=end]>.frame{opacity:1}
 .hero[data-at=end] .pic picture:not([data-t=day]){transition-duration:2.4s}
-.js .hero[data-at=plan]::after{opacity:0}.js .hero[data-at=plan] :is(h1,.head p){color:var(--ink)}
-.head :is(h1,p){transition:color 1.2s}
+.js .hero[data-at=plan]::after{opacity:0;transition:opacity .7s ease-in}
+.head :is(h1,p){transition:color 0s .19s}.js .hero[data-at=plan] :is(h1,.head p){color:var(--ink);transition-delay:.32s}      /* the words change colour in one step, at the moment when dark and light are equally readable; a slow change passes through the colour of the lawn */
 .head{z-index:1;position:absolute;left:var(--edge);bottom:clamp(28px,5svh,60px);max-width:min(47vw,60rem)}
 h1{font-size:clamp(3.2rem,7.2vw,8.4rem);letter-spacing:-.045em;line-height:.92;margin-left:-.04em;max-width:6.4em}
 :lang(ru) h1{font-size:clamp(2.8rem,5.9vw,6.9rem);letter-spacing:-.05em}:lang(ka) h1{font-size:clamp(2.6rem,5.2vw,6.2rem);line-height:1.12}

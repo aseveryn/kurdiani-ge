@@ -9,10 +9,10 @@
 .stage[data-at=end] .end[data-t=day]{opacity:1}
 .stage[data-at=end][data-t=eve] .end[data-t=eve]{opacity:1}
 .end[data-t=eve]{transition-duration:2.6s!important}
-.stage::after{transition:opacity 1.6s;opacity:0}
-.stage[data-at=film]::after,.stage[data-at=end]::after{opacity:1}.stage:not([data-at=plan]) .head{text-shadow:0 1px 18px rgb(20 14 8/.6)}
+.stage::after{transition:opacity .7s ease-in;opacity:0}
+.stage[data-at=film]::after,.stage[data-at=end]::after{opacity:1;transition:opacity .35s ease-out}.stage:not([data-at=plan]) .head{text-shadow:0 1px 18px rgb(20 14 8/.6)}
 .stage[data-at=film] .head,.stage[data-at=end] .head{color:#f6f0ea}
-.head{transition:color 1.2s}
+.head{transition:color 0s .32s,text-shadow 0s .32s}.stage:not([data-at=plan]) .head{transition-delay:.19s}      /* the words change colour in one step, at the moment when dark and light are equally readable; a slow change passes through the colour of the lawn */
 .ctl{position:absolute;z-index:2;right:var(--edge);bottom:clamp(28px,5svh,64px);display:flex;gap:10px;align-items:center}
 .pp{display:inline-flex;white-space:nowrap;align-items:center;gap:.65em;background:var(--pill);color:#f6f0ea;border-radius:99px;padding:14px 20px 15px 18px;font-size:.95rem;line-height:1}
 .pp i{width:11px;height:13px;background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%)}
@@ -60,6 +60,6 @@ a.screen img{display:block;width:100%;height:auto;aspect-ratio:16/9;max-height:1
 a.screen .see{padding-inline:32px}a.screen:hover .see{background:#fff}
 a.screen:focus-visible{outline:3px solid #f6f0ea;outline-offset:-6px}
 @media(max-width:760px){a.screen img{aspect-ratio:4/3}a.screen .see{padding-inline:26px}}
-@media(max-width:1000px){.bar .new{display:none}}
+@media(max-width:1000px){.bar .new{display:none}}@media(max-width:1080px){:lang(ka) .bar .new{display:none}}      /* the Georgian words are longer: the bar would touch the logo */
 @media print{.reel{display:none!important}.ctl,video,.end[data-t=eve]{display:none!important}.site>.end[data-t=day]{display:block!important;opacity:1!important}.stage::after{opacity:1!important}.hero .flat{display:none!important}.above{display:none!important}}
 .above figcaption{padding-left:0!important}
