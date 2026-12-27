@@ -254,38 +254,6 @@ def cafe_market():
     return svg(1200, 246, out, near=1.75)
 
 
-def shade(points):
-    return '<path class="sh" d="M' + "L".join(f"{x:.1f} {y:.1f}" for x, y in points) + 'Z"/>'
-
-
-def street(cut):
-    """Aleksidze street in section, 22 units a storey. The rays run along the
-    line of the cut: they pass over it, and a plain box stops the same rays."""
-    G, fl, tan, out = 292, 22, 1.75, []
-    a, b, x0, x1 = 150, 280, 440, 590                       # the house opposite; ours
-    top, knee = G - 12 * fl, G - 5 * fl
-    at = lambda gx, y: gx + (G - y) / tan                   # the ray that ends at gx, at the height y
-    ridge = x0 + (knee - top) / tan
-    front = lambda y: x0 if not cut or y >= knee else x0 + (knee - y) / tan
-    back = lambda y: x1 if not cut or y >= top + 40 else ridge + (y - top) * (x1 - ridge) / 40
-    corner = (x0, knee if cut else top)
-    out.append(shade((corner, (x0 - (G - corner[1]) / tan, G), (x0, G))))
-    out.append(path(f"M0 {G}H760", "g"))
-    out.append(path(f"M{a} {G}V{G - 9 * fl}H{b}V{G}"))
-    out.append(path("".join(f"M{a} {G - fl * n}H{b}" for n in range(1, 9)), "t"))
-    if cut:
-        out.append(path(f"M{x0} {G}V{knee}L{ridge:.1f} {top}L{x1} {top + 40}V{G}"))
-    else:
-        out.append(path(f"M{x0} {G}V{top}H{x1}V{G}"))
-    out.append(path("".join(f"M{front(G - fl * n):.1f} {G - fl * n}H{back(G - fl * n):.1f}" for n in range(1, 12)), "t"))
-    for n in range(5):
-        gx = x0 - (G - knee) / tan - 4 - 20 * n
-        end = (gx, G - 2) if cut else (at(gx, top) + 1, top - 2)
-        out.append(arrow(((at(gx, -30), -30), end), 2 * n))
-    out += [person(x, G, 14, 12 + n) for n, x in enumerate((296, 306, 330, 352, 411))]
-    return svg(760, 340, out, -34)
-
-
 def aleksidze_screen():
     """Two storeys behind the cut. The glass follows the slope, the sun falls
     straight on it, air goes in below the glass and out above it."""
@@ -422,54 +390,55 @@ def dome_after():
 
 
 def tower(out, cx, G, turn, R=72, H=232, floors=20):
-    """The turning tower. Two smooth walls, wide at the top and running out to
-    a point near the foot, wind round it; balconies fill what is between."""
-    rad = math.radians
+    """The tower. Four smooth walls stand round it, 90 degrees apart (counted in
+    the project's own film): one edge of each is upright, at the angle turn, the
+    other climbs away from it, and glass lies deep between the two. Balconies
+    fill the rest. Returns the walls and the glass."""
+    sin = lambda a: math.sin(math.radians(a))
     r = lambda h: R * (.94 + .10 * math.sin(math.pi * (.15 + .75 * h)))
-    lower = lambda h, s: turn + 180 * s - 78 + 119 * (1 - h)                            # edges of a wall, in degrees
-    upper = lambda h, s: turn + 180 * s + 25 * (1 - h)
-    span = lambda h: max(0, upper(h, 0) - lower(h, 0))
-    clip = lambda v: max(-90, min(90, (v + 180) % 360 - 180))
+    wide = lambda h: max(0, min(81, 120 * (h - .22)))                                   # of a wall, in degrees
     y = lambda h: G - H * h
-    out.append(path("M" + "L".join(f"{cx + s * r(k / 24):.1f} {y(k / 24):.1f}" for s, ks in ((-1, range(25)), (1, range(24, -1, -1))) for k in ks)))
+    ks = range(25)
+    out.append(path("M" + "L".join(f"{cx - r(k / 24):.1f} {y(k / 24):.1f}" for k in ks) + "M" + "L".join(f"{cx + r(k / 24):.1f} {y(k / 24):.1f}" for k in ks)))
     d = ""
     for f in range(1, floors):
         h = f / floors
-        walls = sorted(((lower(h, s) + 180) % 360 - 180, span(h)) for s in (0, 1))
-        free = [t for t in range(-90, 91, 3) if all((t - w0) % 360 >= wide for w0, wide in walls)]
-        k = 0
-        while k < len(free):                                                            # runs of open balcony
-            m = k
-            while m + 1 < len(free) and free[m + 1] == free[m] + 3:
-                m += 1
-            if m > k:
-                x0, x1 = (cx + r(h) * math.sin(rad(free[q])) for q in (k, m))
-                d += f"M{x0 - 4 * (free[k] == -90):.1f} {y(h):.1f}H{x1 + 4 * (free[m] == 90):.1f}"
-            k = m + 1
+        for s in range(-2, 3):                                                          # from an upright edge to the next wall
+            a, b = max(-90, turn + 90 * s), min(90, turn + 90 * (s + 1) - wide(h))
+            if b - a > 2:
+                d += f"M{cx + r(h) * sin(a) - 4 * (a == -90):.1f} {y(h):.1f}H{cx + r(h) * sin(b) + 4 * (b == 90):.1f}"
     out.append(path(d, "t"))
-    walls = []
-    for s in (0, 1):
-        for side in (-360, 0, 360):                                                     # a wall seen from the front
-            left, right = [], []
-            for k in range(61):
-                h = 1.035 - k / 60 * .835
-                a, b = lower(h, s) + side, upper(h, s) + side
-                a0, b0 = max(a, -90), min(b, 90)
-                if b0 > a0:
-                    left.append((cx + r(min(h, 1)) * math.sin(rad(a0)), y(h))); right.append((cx + r(min(h, 1)) * math.sin(rad(b0)), y(h)))
-            if len(left) > 2:
-                walls.append("M" + "L".join(f"{x:.1f} {v:.1f}" for x, v in left + right[::-1]) + "Z")
-    return walls
+    walls, glass = [], []
+    for s in range(-1, 3):
+        left, right, g0, g1 = [], [], [], []
+        for k in range(61):
+            h = 1.035 - k / 60 * .815
+            w, end = wide(h), turn + 90 * s
+            a, b = max(end - w, -90), min(end, 90)
+            if b <= a or w <= 0:
+                continue
+            q = r(min(h, 1))
+            x0, x1, deep = q * sin(a), q * sin(b), q * (1 - .42 * w / 81)
+            left.append((cx + x0, y(h))); right.append((cx + x1, y(h)))
+            p0, p1 = (min(x1, max(x0, deep * sin(max(-90, min(90, end - w * t))))) for t in (.80, .38))
+            if p1 - p0 > .4 and h < .99:
+                g0.append((cx + p0, y(h))); g1.append((cx + p1, y(h)))
+        for run, to in (((left, right), walls), ((g0, g1), glass)):
+            if len(run[0]) > 2:
+                to.append("M" + "L".join(f"{x:.1f} {v:.1f}" for x, v in run[0] + run[1][::-1]) + "Z")
+    return walls, glass
 
 
 def tornado_turn():
-    """The same tower from four sides: two walls climb round it."""
+    """The same tower four times on a quarter of the way round it."""
     G, out = 280, [path("M0 280H1200", "g")]
     for n in range(4):
         cx = 150 + 300 * n
-        walls = tower(out, cx, G - 20, -10 + 45 * n)
+        walls, glass = tower(out, cx, G - 20, -64 + 22.5 * n)
         for k, d in enumerate(walls):
             out.append(wine(d, 5 * n + 2 * k, "f"))
+        for k, d in enumerate(glass):
+            out.append(wine(d, 5 * n + 2 * k, "hole"))
         out.append(path(f"M{cx - 30} {G - 252}V{G - 264}M{cx + 30} {G - 252}V{G - 264}M{cx - 44} {G - 264}H{cx + 44}"))
         folds = [(-134, 0), (-104, -26), (-78, -7), (-48, -34), (-18, -9), (14, -36), (44, -9), (76, -30), (102, -7), (134, 0)]
         out.append('<path class="paper" d="M' + "L".join(f"{cx + x} {G + v}" for x, v in folds) + 'Z"/>')
@@ -925,15 +894,20 @@ def tornado_core():
     return svg(480, 346, out, -12)
 
 
+def moving(name, h, y0=0, near=1.5):
+    """An empty sheet; moves.js draws on it."""
+    return svg(1200, h, [], y0, near).replace("<svg ", f'<svg data-moves="{name}" ', 1)
+
+
 DRAWINGS = {
     "yezidi-cultural-center-in-tbilisi": {"ziggurat-ur": ur, "ziggurat-tbilisi": tbilisi},
     "allergy-immunology-polyclinic-tbilisi-georgia": {"span": polyclinic_span, "air": polyclinic_air},
-    "condominium-on-aleksidze-str-tbilisi-georgia": {"box": lambda: street(False), "cut": lambda: street(True), "screen": aleksidze_screen,
+    "condominium-on-aleksidze-str-tbilisi-georgia": {"sun": lambda: moving("sun", 392), "screen": aleksidze_screen,
                                                       "iceberg": aleksidze_berg, "house": aleksidze_house},
     "cgc-office-in-rustavi-georgia": {"protest": cgc_protest, "sides": cgc_sides},
     "cgc-office-renovation": {"before": dome_before, "after": dome_after, "cylinder": lambda: dome_reason(False), "bell": lambda: dome_reason(True)},
-    "iraki-embassy-tbilisi-project": {"gardens": embassy},
-    "hotel-tornado-project": {"turn": tornado_turn, "core": tornado_core},
+    "iraki-embassy-tbilisi-project": {"gardens": embassy, "bull": lambda: moving("bull", 372, 12)},
+    "hotel-tornado-project": {"tornado": lambda: moving("tornado", 408, 10), "turn": tornado_turn, "core": tornado_core},
     "hotel-wave-project": {"wave": wave_house, "section": wave_section},
     "hotel-project-in-bakuriani": {"boxes": bakuriani_boxes, "section": bakuriani_section},
     "hotel-savaneti-in-ikalto-georgia": {"wall": savaneti_wall, "hotel": savaneti_hotel},

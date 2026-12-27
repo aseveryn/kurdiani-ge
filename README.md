@@ -33,7 +33,7 @@ building appears first as a drawing and then turns into its photograph.
 ```sh
 python3 drawings.py <slug>                # draw a new project, once
 python3 schemes.py                        # line drawings used in the stories
-                                          # (wave.svg moves: assets/js/wave.js)
+                                          # (some move: assets/js/wave.js, moves.js)
 python3 build.py                          # regenerate docs/ (incremental)
 cd docs && python3 -m http.server 8765    # preview at localhost:8765
 ```

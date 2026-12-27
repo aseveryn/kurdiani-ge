@@ -349,6 +349,17 @@ main:focus { outline: none; }
 .schemes .paper { fill: var(--paper); }
 .schemes .sh { fill: var(--ink); opacity: .1; stroke: none; }
 .schemes .pill { display: flex; width: max-content; margin: 18px auto 0; }
+.knobs { margin-top: 18px; padding: 0 var(--gut); }
+.knobs .pill { margin-top: 0; }
+.schemes .dim { fill: var(--ink); opacity: .45; }
+.schemes .count { margin-top: 14px; text-align: center; color: var(--wine); font-size: var(--lead); line-height: 1.3; }
+/* a slider under a drawing that moves (moves.js) */
+.slide { display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 10px; color: var(--soft); font-size: 16px; }
+.slide input { -webkit-appearance: none; appearance: none; flex: 0 1 420px; min-width: 0; height: 44px; border-radius: 22px; margin: 0; background: linear-gradient(var(--ink), var(--ink)) center / 100% 1px no-repeat; cursor: pointer; }
+.slide span { white-space: nowrap; }
+.slide input::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; border: 0; border-radius: 50%; background: var(--wine); }
+.slide input::-moz-range-thumb { width: 26px; height: 26px; border: 0; border-radius: 50%; background: var(--wine); }
+@media (scripting: none) { .schemes:has(svg[data-moves]) { display: none; } }
 .words a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
 .schemes .a { transition: opacity .8s calc(.15s + var(--i) * 60ms); }
 .draws .schemes:not(.seen) .a { opacity: 0; transition: none; }
@@ -370,6 +381,13 @@ main:focus { outline: none; }
 .about-text .lead:lang(ka) { font-size: clamp(19px, 1.75vw, 29px); }
 .about-text h2 { font-size: clamp(26px, 2.5vw, 42px); line-height: 1.2; letter-spacing: -.02em; }
 .about-text .role { color: var(--soft); margin: 2px 0 18px; }
+.about-text h3 { font-size: clamp(20px, 1.6vw, 26px); font-weight: 400; line-height: 1.3; letter-spacing: -.01em; margin-bottom: 8px; }
+.about-text h2 + p:not(.role) { margin-top: 16px; }
+.about-text section + .part { margin-top: clamp(28px, 2.9vw, 50px); }
+.about-text .part a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; }
+.about-text .facts { margin-top: clamp(26px, 2.6vw, 44px); }
+.about-text .facts dt { grid-column: 1 / 5; }
+.about-text .facts dd { grid-column: 5 / 13; }
 .more-link { display: inline-block; font-size: 1.12em; padding: 6px 0; border-bottom: 1px solid; }
 .notfound { position: relative; max-width: none; height: 100vh; height: 100svh; min-height: 560px; overflow: hidden; }
 .notfound img { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; object-position: 50% 32%; mix-blend-mode: multiply; }

@@ -1022,7 +1022,8 @@ def read_story(p, lang):
         [a.svg b.svg] One | Two     drawings from schemes.py, side by side; one
                                     alone takes the whole width, or that of the
                                     text if it is no wide one
-        [wave.svg] One | Two | Three   the one that moves: caption, two buttons
+        [wave.svg] One | Two | Three   one that moves (wave.js, moves.js): its
+                                    caption, then the words on its controls
         = Name | Value              a line of the facts at the end
     {words|slug} in a paragraph links to another project."""
     for code in (lang, "en"):
@@ -1069,9 +1070,10 @@ def render_story(p, lang, story, built):
                 for name, cap in zip(what, captions))
             one = "" if len(what) > 1 else " wide" if re.search(r'viewBox="\S+ \S+ 1200 ', cells) else " one"
             moves = ""
-            if "<svg data-wave" in cells:                       # two more captions name its buttons
-                moves = f' data-words="{esc("|".join(captions[1:3]))}"'
-                cells += f'<script src="/js/wave.js?v={ASSET_TAGS["wave"]}" defer></script>'
+            live = re.search(r"<svg data-(wave|moves)", cells)
+            if live:                                            # more captions name its controls
+                moves = f' data-words="{esc("|".join(captions[1:]))}"'
+                cells += f'<script src="/js/{live[1]}.js?v={ASSET_TAGS[live[1]]}" defer></script>'
             return f'<div class="schemes{one}"{moves}>{cells}</div>', "schemes"
         entries, ar = by_stem[what[0]]
         kind = next((w for w in what[1:] if w in ("side", "small", "half")), "whole")
@@ -1657,6 +1659,7 @@ def main():
     ASSET_TAGS["css"] = fingerprint(os.path.join(DOCS, "css", "main.css"))
     ASSET_TAGS["js"] = fingerprint(os.path.join(DOCS, "js", "site.js"))
     ASSET_TAGS["wave"] = fingerprint(os.path.join(DOCS, "js", "wave.js"))
+    ASSET_TAGS["moves"] = fingerprint(os.path.join(DOCS, "js", "moves.js"))
 
     # the Kutaisi land page (see KUTAISI_PATHS), in every language
     kdst = os.path.join(DOCS, "kutaisi-project")

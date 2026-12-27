@@ -4,7 +4,7 @@
 In 1916 New York passed a rule: the higher a building rises, the further it steps back from the street, so that the sun can get down there. That is how skyscrapers got their steps. For a time in Tbilisi, too, a new house was not to take the light from the street and the buildings opposite.
 Paata Kurdiani did not make steps. He cut the upper floors off along a single slope, and the limit became the face of the house.
 " I am used to finding a way out of any situation, and a good one. | Paata Kurdiani
-[box.svg cut.svg] Without the cut the house leaves the street in the shade | The cut follows the rays, and the sun reaches the pavement. Diagram
+[sun.svg] Move the sun. In the morning the cut lets light into the street, and in the afternoon the sun shines on the slope. Diagram | Without the cut | With the cut | Morning | Evening
 
 ## An iceberg
 Above the straight balconies rises a dark, slanting face of glass. When Paata Kurdiani drew this house, he was thinking of an iceberg.
