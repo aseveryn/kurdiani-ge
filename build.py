@@ -181,6 +181,10 @@ STRINGS = {
         "how_title": "How we work",
         "how_page_title": "How we work, from the plot to the finished building — Kurdiani Architects",
         "how_description": "The five steps of a project with Kurdiani Architects in Tbilisi: first talk and site, sketch, working drawings, permit, construction. What you have after each step and how long it takes.",
+        "hotels_title": "Hotel and resort design",
+        "hotels_page_title": "Hotel and resort architects in Georgia — Kurdiani Architects",
+        "hotels_description": "Six hotels and resorts in Kakheti, Kobuleti, Bakuriani and at Kutaisi airport, from 8 to 300 rooms. What shapes a hotel, how long its design takes and what it costs.",
+        "hotels_link": "Our hotels and resorts",
         "project_desc": (
             "{title} — an architecture project by Kurdiani Architects, "
             "the Tbilisi practice of Paata and Keti Kurdiani."
@@ -250,6 +254,10 @@ STRINGS = {
         "how_title": "როგორ ვმუშაობთ",
         "how_page_title": "როგორ ვმუშაობთ: ნაკვეთიდან დასრულებულ შენობამდე — ქურდიანი არქიტექტორები",
         "how_description": "პროექტის ხუთი ნაბიჯი: საუბარი და ნაკვეთი, ესკიზი, სამუშაო ნახაზები, ნებართვა, მშენებლობა. რას იღებთ თითო ნაბიჯის ბოლოს და რამდენ ხანს გრძელდება.",
+        "hotels_title": "სასტუმროებისა და კურორტების პროექტირება",
+        "hotels_page_title": "სასტუმროს პროექტირება საქართველოში — ქურდიანი არქიტექტორები",
+        "hotels_description": "ექვსი სასტუმრო და კურორტი კახეთში, ქობულეთში, ბაკურიანსა და ქუთაისის აეროპორტთან, 8-დან 300 ნომრამდე. რა განსაზღვრავს სასტუმროს ფორმას, რამდენ ხანს გრძელდება პროექტირება და რა ღირს.",
+        "hotels_link": "ჩვენი სასტუმროები და კურორტები",
         "project_desc": (
             "{title} — არქიტექტურული პროექტი. ქურდიანი არქიტექტორები, "
             "პაატა და ქეთი ქურდიანების სტუდია თბილისში."
@@ -319,6 +327,10 @@ STRINGS = {
         "how_title": "Как мы работаем",
         "how_page_title": "Как мы работаем: от участка до готового здания — Kurdiani Architects",
         "how_description": "Пять шагов проекта в Kurdiani Architects: разговор и участок, эскиз, рабочие чертежи, разрешение, стройка. Что у вас на руках после каждого шага и сколько он занимает.",
+        "hotels_title": "Проектирование гостиниц и курортов",
+        "hotels_page_title": "Проектирование гостиниц и курортов в Грузии — Kurdiani Architects",
+        "hotels_description": "Шесть гостиниц и курортов в Кахетии, Кобулети, Бакуриани и у аэропорта Кутаиси, от 8 до 300 номеров. Что задаёт форму гостиницы, сколько длится проектирование и сколько оно стоит.",
+        "hotels_link": "Наши гостиницы и курорты",
         "project_desc": (
             "{title} — архитектурный проект бюро Kurdiani Architects, "
             "студии Пааты и Кети Курдиани в Тбилиси."
@@ -1216,7 +1228,7 @@ def rich(words, lang):
 def render_story(p, lang, story, built):
     """The chapters of read_story() as HTML."""
     esc, title, slug = html.escape, title_of(p, lang), p["slug"]
-    by_stem = {os.path.splitext(f)[0]: built[i] for i, f in enumerate(p["images"], start=1)}
+    by_stem = {os.path.splitext(f)[0]: built[i] for i, f in enumerate(p["images"], start=1)} | p.get("borrowed", {})
 
     def figure(what, captions):
         if what[0].endswith(".svg"):
@@ -1420,6 +1432,8 @@ def render_project_page(p, lang, nxt):
     body = f'<div class="job-body"><div class="lead">{desc_html}</div></div>' if desc_html else '<div class="job-body"></div>'
     if story:
         body = f'<p class="title story-open">{html.escape(story["open"])}</p>'
+    more = (f'<p class="work-more"><a class="go" href="{url_for(lang, HOTELS)}">{html.escape(t(lang, "hotels_link"))} '
+            '<span aria-hidden="true">&rarr;</span></a></p>') if p["category"] == "hotel" else ""
     page += f"""
       <article class="wrap page-top">
         <header class="job-head">
@@ -1428,7 +1442,7 @@ def render_project_page(p, lang, nxt):
         </header>
         <div class="job-lead" style="{width}--ar:{ar0:.4f}">{opening}</div>
         {body}
-        {"".join(parts)}
+        {"".join(parts)}{more}
       </article>{nav}"""
     page += footer(lang)
     write(os.path.join(DOCS, *filter(None, [lang_dir(lang), slug]), "index.html"), page)
@@ -1517,7 +1531,7 @@ def scene(lang):
         </div>
         <div class="scene-bar">
           <div class="pill scene-times">{button("day", "false")}{button("evening", "false")}</div>
-          <div class="pill"><a href="/ujarma/?lang={lang}">{html.escape(t(lang, "walk"))} <span aria-hidden="true">&rarr;</span></a></div>
+          <div class="pill"><a href="{url_for(lang, "ujarma/")}">{html.escape(t(lang, "walk"))} <span aria-hidden="true">&rarr;</span></a></div>
           <div class="pill onward"><a href="#after-scene"><svg viewBox="0 0 14 16" aria-hidden="true"><path d="M7 1v13M1.5 8.5L7 14l5.5-5.5"/></svg><span><span>{html.escape(t(lang, "onward"))}</span><span>{html.escape(t(lang, "about"))}</span></span>{MOON_SVG}</a></div>
         </div>
       </div>
@@ -1919,6 +1933,68 @@ def render_how(projects, lang):
     return page["open_answers"]
 
 
+HOTELS = "hotel-design/"
+
+
+def render_hotels(projects, lang):
+    """What the studio has done for hotels, for those who look for just that: the
+    six projects, what shaped them, time and price. content/hotel-design/ is
+    written like the story of a project (read_story); a picture from another
+    project is [its-slug/03 side]. The first chapter stands above the projects."""
+    place = os.path.join(CONTENT, "hotel-design")
+    slug, title = HOTELS.strip("/"), t(lang, "hotels_title")
+    page = {"slug": slug, "dir": place, "titles": {lang: title}, "images": sorted(os.listdir(os.path.join(place, "images")))}
+    built = {i: build_image(slug, os.path.join(place, "images"), f) for i, f in enumerate(page["images"], start=1)}
+    story = read_story(page, lang)
+    known = {p["slug"]: p for p in projects}
+    page["borrowed"] = {}
+    for _, blocks in story["chapters"]:
+        for name in (b[1][0] for b in blocks if b[0] == "fig" and re.fullmatch(r"[\w-]+/\w+", b[1][0])):
+            whose, stem = name.split("/")
+            page["borrowed"][name] = build_image(whose, os.path.join(known[whose]["dir"], "images"), stem + ".jpg")
+
+    # the one that stands opens the page
+    house = known["hotel-savaneti-in-ikalto-georgia"]
+    entries, ar = build_image(house["slug"], os.path.join(house["dir"], "images"), "02.jpg")
+    img = picture(entries, entries[-1][1], "100vw", f'alt="{html.escape(title_of(house, lang))}" fetchpriority="high" decoding="async"')
+    hotels = [p for p in projects if p["category"] == "hotel"]
+    tiles = "".join(project_tile(p, lang) for p in hotels)
+    (heading, blocks), *rest = story["chapters"]
+    words = "".join(f"<p>{rich(b[1], lang)}</p>" for b in blocks)
+
+    url = f"{DOMAIN}{url_for(lang, HOTELS)}"
+    listed = grid_jsonld(hotels, lang, HOTELS, t(lang, "hotels_page_title"))["@graph"]
+    jsonld = graph(
+        lang, *listed,
+        {
+            "@type": "Service",
+            "@id": f"{url}#service",
+            "name": title,
+            "serviceType": title,
+            "description": t(lang, "hotels_description"),
+            "url": url,
+            "provider": {"@id": f"{DOMAIN}/#organization"},
+            "areaServed": {"@type": "Country", "name": "Georgia"},
+        },
+        breadcrumb_ld(lang, [(t(lang, "projects"), "projects/"), (title, HOTELS)]),
+    )
+    out = head(lang, t(lang, "hotels_page_title"), HOTELS, description=t(lang, "hotels_description"), jsonld=jsonld,
+               og_image=f"{DOMAIN}{entries[-1][1]}")
+    out += header_nav(lang, "hotels", HOTELS)
+    out += f"""
+      <article class="wrap page-top">
+        <header class="job-head"><h1 class="title">{html.escape(title)}</h1></header>
+        <div class="job-lead" style="--ar:{ar:.4f}"><a href="{href_of(house, lang)}"><figure class="plate" style="--at:50% 0%">{img}</figure></a></div>
+        <p class="title story-open">{html.escape(story["open"])}</p>
+        <section class="chapter"><h2>{html.escape(heading)}</h2><div class="words">{words}</div></section>
+        <div class="tile-grid six">{tiles}</div>
+        {render_story(page, lang, {**story, "chapters": rest}, built)}
+        <p class="work-more"><a class="go" href="{url_for(lang, HOW)}">{html.escape(t(lang, "how_title"))} <span aria-hidden="true">&rarr;</span></a></p>
+      </article>"""
+    out += footer(lang)
+    write(os.path.join(DOCS, *filter(None, [lang_dir(lang), slug]), "index.html"), out)
+
+
 def render_404():
     """The page for addresses that do not exist: a house whose rooms read 4 0 4, and
     somebody who looks into every one of them (content/404/, the plan is drawn by
@@ -2028,22 +2104,12 @@ def main():
         closing(page)
         opening_button(page)
 
-    # self-contained presentations, served as they are but for the list of
-    # languages. The Sagarejo villa and the
-    # Ujarma resort have project tiles (see sync_sagarejo.py, sync_ujarma.py);
-    # the second villa is unlisted (see sync_sagarejo2.py)
-    for name in ("sagarejo-villa", "sagarejo-villa2", "ujarma"):
-        sdst = os.path.join(DOCS, name)
-        if os.path.isdir(sdst):
-            shutil.rmtree(sdst)
-        shutil.copytree(os.path.join(CONTENT, name), sdst)
+    # the second Sagarejo villa is unlisted and served as it is (see sync_sagarejo2.py)
+    sdst = os.path.join(DOCS, "sagarejo-villa2")
+    if os.path.isdir(sdst):
+        shutil.rmtree(sdst)
+    shutil.copytree(os.path.join(CONTENT, "sagarejo-villa2"), sdst)
     offered = [l["code"] for l in LANGS if l["code"] not in HIDDEN_LANGS]
-    for page, kept in (("sagarejo-villa", "villa-lang"), ("ujarma", "ujarma-lang"), ("ujarma/walk", "ujarma-lang")):
-        languages(os.path.join(DOCS, *page.split("/"), "index.html"), to={c: 1 for c in offered}, kept=kept)
-    for name in ("sagarejo-villa", "ujarma"):
-        studio_mark(os.path.join(DOCS, name, "index.html"))
-        closing(os.path.join(DOCS, name, "index.html"))
-        opening_button(os.path.join(DOCS, name, "index.html"))
 
     projects = load_projects()
     if not projects:
@@ -2076,10 +2142,12 @@ def main():
             studio_mark(page)
             closing(page)
             opening_button(page)
+    # the 3D view of Ujarma has one address for every language
+    languages(os.path.join(DOCS, "ujarma", "walk", "index.html"), to={c: 1 for c in offered}, kept="ujarma-lang")
 
     # entries with a link: have a tile but no project page of their own
     paged = [p for p in projects if not p["link"] and not p["own"]]
-    paths = ["", "projects/", "about/", HOW] + [p["slug"] + "/" for p in projects if not p["link"]]
+    paths = ["", "projects/", "about/", HOW, HOTELS] + [p["slug"] + "/" for p in projects if not p["link"]]
     for lang_def in LANGS:
         lang = lang_def["code"]
         render_home(projects, lang)
@@ -2091,6 +2159,7 @@ def main():
             )
         render_about(lang)
         waiting = render_how(projects, lang)
+        render_hotels(projects, lang)
     if waiting:
         print(f"{HOW} is not ready to publish: {waiting} answers missing in content/how-we-work/")
 

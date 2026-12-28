@@ -97,6 +97,54 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://kurdiani.ge/hotel-design/</loc>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://kurdiani.ge/hotel-design/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kurdiani.ge/en/hotel-design/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://kurdiani.ge/ru/hotel-design/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kurdiani.ge/en/hotel-design/"/>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://kurdiani.ge/en/hotel-design/</loc>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://kurdiani.ge/hotel-design/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kurdiani.ge/en/hotel-design/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://kurdiani.ge/ru/hotel-design/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kurdiani.ge/en/hotel-design/"/>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://kurdiani.ge/ru/hotel-design/</loc>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://kurdiani.ge/hotel-design/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kurdiani.ge/en/hotel-design/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://kurdiani.ge/ru/hotel-design/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kurdiani.ge/en/hotel-design/"/>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://kurdiani.ge/ujarma/</loc>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://kurdiani.ge/ujarma/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kurdiani.ge/en/ujarma/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://kurdiani.ge/ru/ujarma/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kurdiani.ge/en/ujarma/"/>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://kurdiani.ge/en/ujarma/</loc>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://kurdiani.ge/ujarma/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kurdiani.ge/en/ujarma/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://kurdiani.ge/ru/ujarma/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kurdiani.ge/en/ujarma/"/>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://kurdiani.ge/ru/ujarma/</loc>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://kurdiani.ge/ujarma/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kurdiani.ge/en/ujarma/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://kurdiani.ge/ru/ujarma/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kurdiani.ge/en/ujarma/"/>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://kurdiani.ge/orthodox-church-project/</loc>
     <xhtml:link rel="alternate" hreflang="ka" href="https://kurdiani.ge/orthodox-church-project/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://kurdiani.ge/en/orthodox-church-project/"/>
@@ -118,6 +166,30 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://kurdiani.ge/en/orthodox-church-project/"/>
     <xhtml:link rel="alternate" hreflang="ru" href="https://kurdiani.ge/ru/orthodox-church-project/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kurdiani.ge/en/orthodox-church-project/"/>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://kurdiani.ge/sagarejo-villa/</loc>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://kurdiani.ge/sagarejo-villa/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kurdiani.ge/en/sagarejo-villa/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://kurdiani.ge/ru/sagarejo-villa/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kurdiani.ge/en/sagarejo-villa/"/>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://kurdiani.ge/en/sagarejo-villa/</loc>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://kurdiani.ge/sagarejo-villa/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kurdiani.ge/en/sagarejo-villa/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://kurdiani.ge/ru/sagarejo-villa/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kurdiani.ge/en/sagarejo-villa/"/>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://kurdiani.ge/ru/sagarejo-villa/</loc>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://kurdiani.ge/sagarejo-villa/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kurdiani.ge/en/sagarejo-villa/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://kurdiani.ge/ru/sagarejo-villa/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kurdiani.ge/en/sagarejo-villa/"/>
     <priority>0.8</priority>
   </url>
   <url>
@@ -455,13 +527,5 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://kurdiani.ge/kutaisi-project/ru/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kurdiani.ge/kutaisi-project/"/>
     <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://kurdiani.ge/ujarma/</loc>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://kurdiani.ge/sagarejo-villa/</loc>
-    <priority>0.8</priority>
   </url>
 </urlset>

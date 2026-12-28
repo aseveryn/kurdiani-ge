@@ -16,7 +16,7 @@ async function finish(){                                              /* the las
   try{await picture('eve').decode()}catch{}
   if(done&&!held)light('eve');
 }
-function fetchFilm(){if(!film.src){film.src=`film/opening-${innerWidth<760?1280:1920}.mp4`;film.load()}}
+function fetchFilm(){if(!film.src){film.src=`${root}film/opening-${innerWidth<760?1280:1920}.mp4`;film.load()}}
 async function start(){
   done=held=false; fetchFilm();
   if(film.readyState>2)stage.dataset.at='plan';else btn.classList.add('wait');      /* not there yet: the picture stays until it plays */
@@ -54,4 +54,4 @@ see.addEventListener('click',async()=>{
 reel.addEventListener('ended',()=>{if(document.fullscreenElement)document.exitFullscreen();if(reel.webkitDisplayingFullscreen)reel.webkitExitFullscreen();reel.load();rest()});                    /* back to the still picture and its button */
 new IntersectionObserver(([e])=>{if(!e.isIntersecting&&document.pictureInPictureElement!==reel&&!document.fullscreenElement)reel.pause()}).observe(stand);
 /* the walk opens in the language of the page */
-const door=()=>$('a.screen').href='walk/?lang='+lang; door(); $('#lang').addEventListener('change',door);
+const door=()=>$('a.screen').href=root+'walk/?lang='+lang; door(); $('#lang').addEventListener('change',door);

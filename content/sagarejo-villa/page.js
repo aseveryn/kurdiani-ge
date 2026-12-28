@@ -3,9 +3,10 @@ const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelecto
 
 /* old links to the 3D model (#kitchen, #plan ...) still open it, on a computer */
 {const h=location.hash.slice(1),old=['exterior','terrace','kitchen','living','hall','wc','bedroom1','bedroom2','bedroom3','bedroom4','bath1','bath2','bath3','bath4','landing','plan','site','axonometric','wireframe'];
- if(old.includes(h)&&matchMedia('(min-width:900px) and (hover:hover) and (pointer:fine)').matches)location.replace('walk/#'+h)}
+ if(old.includes(h)&&matchMedia('(min-width:900px) and (hover:hover) and (pointer:fine)').matches)location.replace((document.documentElement.dataset.root||'')+'walk/#'+h)}
 
-/* language: ?lang=ka, else what was chosen last, else English */
+/* language: ?lang=ka, else what was chosen last, else English. On kurdiani.ge (root is set there) every language has an address of its own, and the address decides */
+const root=document.documentElement.dataset.root||'';
 let lang='en';
 function speak(l,keep){
   if(!T.name[l])return;
@@ -15,12 +16,13 @@ function speak(l,keep){
   $$('[data-n]:not(.shot)').forEach(n=>n.textContent=(l==='en'?n.dataset.n:n.dataset.n.replace(',','\u00a0').replace('.',','))+'\u00a0'+{en:'m²',ru:'м²',ka:'მ²'}[l]);
   $$('[data-alt]').forEach(n=>n.alt=T[n.dataset.alt][l]);
   if(keep){
+    if(root)return history.replaceState(null,'',(l==='ka'?'':'/'+l)+root+location.search+location.hash);
     try{localStorage.setItem('villa-lang',l)}catch{}
     const u=new URL(location); u.searchParams.set('lang',l); history.replaceState(null,'',u);
   }
 }
 {
-  let l=new URLSearchParams(location.search).get('lang');
+  let l=root?document.documentElement.lang:new URLSearchParams(location.search).get('lang');
   if(!l)try{l=localStorage.getItem('villa-lang')}catch{}
   if(l&&l!=='en')speak(l);
 }
@@ -41,7 +43,7 @@ async function finish(){
   try{await picture('eve').decode()}catch{}
   if(done&&!held&&!still)light('eve');
 }
-function load(){film.src=`film/opening-${tall.matches?'tall':'wide'}.mp4`;film.load()}
+function load(){film.src=`${root}film/opening-${tall.matches?'tall':'wide'}.mp4`;film.load()}
 async function start(){
   done=held=false; if(!film.src)load();
   if(film.readyState>2)stage.dataset.at='plan';else btn.classList.add('wait');      /* not there yet: the picture stays until it plays */
@@ -73,7 +75,7 @@ $$('.floor').forEach(f=>{f.addEventListener('pointerover',e=>mark(e.target.datas
 $$('.storey li a').forEach(a=>{for(const [k,v] of[['mouseenter',1],['mouseleave',0],['focus',1],['blur',0]])a.addEventListener(k,()=>mark(v?a.dataset.r:undefined))});
 
 /* every picture exists by day and in the evening from the same place; the second one is fetched when the picture comes into view */
-const url=(n,t,w)=>`pics/${n}-${t}-${w}.avif`;
+const url=(n,t,w)=>`${root}pics/${n}-${t}-${w}.avif`;
 function other(f){
   if($$('picture',f).length>1)return;
   const a=$('picture',f),t=a.dataset.t==='day'?'eve':'day',b=a.cloneNode(true),re=s=>s.replaceAll(`-${a.dataset.t}-`,`-${t}-`),s=$('source',b),i=$('img',b);
@@ -103,7 +105,7 @@ const V=$('.view'),im=$('.pan img'),pan=$('.pan'); let at=0,vt='day';
 function whole(){pan.classList.remove('big');im.style.width=im.style.height=''}
 function show(i,t){
   at=(i+shots.length)%shots.length; const f=shots[at],n=f.dataset.n,w=innerWidth*devicePixelRatio>1700?2720:1600; vt=t||f.dataset.t; press($('.sw',V),vt); $('.cap p',V).textContent=im.alt=T['c_'+n][lang];
-  im.onerror=()=>{im.onerror=null;im.src=`pics/${n}-${vt}-1600.jpg`}; im.style.opacity=.35; im.src=url(n,vt,w); im.decode().catch(()=>{}).then(()=>im.style.opacity=1);
+  im.onerror=()=>{im.onerror=null;im.src=`${root}pics/${n}-${vt}-1600.jpg`}; im.style.opacity=.35; im.src=url(n,vt,w); im.decode().catch(()=>{}).then(()=>im.style.opacity=1);
   for(const d of[1,-1]){const g=shots[(at+d+shots.length)%shots.length];new Image().src=url(g.dataset.n,g.dataset.t,w)}
 }
 const step=d=>{whole();show(at+d)};

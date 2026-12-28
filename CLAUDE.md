@@ -43,9 +43,9 @@ content/
   sagarejo-villa/   # self-contained 3D presentation of the Sagarejo house,
                     # copied from ~/projects/sagarejo-house/site. Refresh it
                     # with `python3 sync_sagarejo.py`, then rebuild. Served at
-                    # /sagarejo-villa/ and in the sitemap; its tile is
-                    # content/projects/sagarejo-villa (`link:` in project.md opens
-                    # that page instead of generating a project page).
+                    # /sagarejo-villa/, /en/... and /ru/... (`own: yes` in
+                    # content/projects/sagarejo-villa/project.md); the words of each
+                    # language are put into its own index.<lang>.html by outside.py.
                     # The sync also adds the round back arrow beside the title
                     # (BACK in sync_sagarejo.py); the source page has none
   sagarejo-villa2/  # second house for the same plot ("Horizon"), copied from
@@ -56,8 +56,13 @@ content/
                     # ~/projects/sagarejo-house/ujarma/site with
                     # `python3 sync_ujarma.py`, then rebuild. The flagship: the
                     # landing page opens with it, its tile is
-                    # content/projects/ujarma. `{lang}` in the tile's `link:`
-                    # passes the language on, so nobody lands in English
+                    # content/projects/ujarma. An address for every language since
+                    # 2026-12-28 (`own: yes`, outside.py); old links with ?lang=
+                    # lead to the right one. The 3D view ujarma/walk/ keeps one
+                    # address and ?lang=
+  hotel-design/     # the page about hotels and resorts, for people who search for
+                    # that: story.<lang>.txt is written like the story of a project
+                    # (render_hotels in build.py), pictures come from the projects
   orthodox-church-project/  # the cathedral "Spiral" (competition of 1989): page with an
                     # opening flight, a scene moved by scrolling and a 3D view,
                     # copied from ~/projects/sagarejo-house/church/site with

@@ -1,7 +1,8 @@
 'use strict';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)],still=matchMedia('(prefers-reduced-motion:reduce)').matches,clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),ease=(v,a,b)=>{v=clamp((v-a)/(b-a));return v*v*(3-2*v)};
 
-/* language: ?lang=ka, else what was chosen last, else English */
+/* language: ?lang=ka, else what was chosen last, else English. On kurdiani.ge (root is set there) every language has an address of its own, and the address decides */
+const root=document.documentElement.dataset.root||'';
 let lang='en';
 function speak(l,keep){
   if(!T.name[l])return;
@@ -10,19 +11,20 @@ function speak(l,keep){
   $$('[data-l]').forEach(n=>n.setAttribute('aria-label',T[n.dataset.l][l]));
   $$('[data-alt]').forEach(n=>n.alt=T[n.dataset.alt][l]);
   if(keep){
+    if(root)return history.replaceState(null,'',(l==='ka'?'':'/'+l)+root+location.search+location.hash);
     try{localStorage.setItem('ujarma-lang',l)}catch{}
     const u=new URL(location); u.searchParams.set('lang',l); history.replaceState(null,'',u);
   }
 }
 {
-  let l=new URLSearchParams(location.search).get('lang');
+  let l=root?document.documentElement.lang:new URLSearchParams(location.search).get('lang');
   if(!l)try{l=localStorage.getItem('ujarma-lang')}catch{}
   if(l&&l!=='en')speak(l);
 }
 $('#lang').addEventListener('change',e=>speak(e.target.value,true));
 
 /* every picture exists by day and in the evening from the same place; the second one is fetched when the picture comes into view */
-const url=(n,t,w)=>`pics/${n}-${t}-${w}.avif`;
+const url=(n,t,w)=>`${root}pics/${n}-${t}-${w}.avif`;
 const press=(s,t)=>$$('button',s).forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));
 function other(f){
   if($$('picture',f).length>1)return;
@@ -71,7 +73,7 @@ const V=$('.view'),im=$('.pan img'),pan=$('.pan'); let at=0,vt='day';
 function whole(){pan.classList.remove('big');im.style.width=im.style.height=''}
 function show(i,t){
   at=(i+shots.length)%shots.length; const f=shots[at],n=f.dataset.n; vt=t||f.dataset.t; press($('.sw',V),vt); $('.cap p',V).textContent=im.alt=T['c_'+n][lang];
-  im.onerror=()=>{im.onerror=null;im.src=`pics/${n}-${vt}-1600.jpg`}; im.style.opacity=.35; im.src=url(n,vt,2720); im.decode().catch(()=>{}).then(()=>im.style.opacity=1);
+  im.onerror=()=>{im.onerror=null;im.src=`${root}pics/${n}-${vt}-1600.jpg`}; im.style.opacity=.35; im.src=url(n,vt,2720); im.decode().catch(()=>{}).then(()=>im.style.opacity=1);
   for(const d of[1,-1]){const g=shots[(at+d+shots.length)%shots.length];new Image().src=url(g.dataset.n,g.dataset.t,2720)}
 }
 const step=d=>{whole();show(at+d)};

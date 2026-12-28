@@ -5,5 +5,5 @@ title_ru: Курорт Уджарма, Кахетия
 category: hotel
 year: 2026
 order: 0
-link: /ujarma/?lang={lang}
+own: yes
 ---

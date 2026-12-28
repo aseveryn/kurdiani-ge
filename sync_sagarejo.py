@@ -6,40 +6,26 @@ site/ is the walk through the 3D model, served at /sagarejo-villa/walk/ behind a
 button that only computers show. Both are plain static files with relative URLs.
 On the way in they get page metadata, the same analytics as every other page and
 a way back. The walk is kept out of search results: the page before it is the one
-to find.
+to find. Since 2026-12-28 that page has an address for every language
+(/sagarejo-villa/, /en/..., /ru/..., see outside.py).
 
 Run `python3 build.py` afterwards to publish the copy into docs/.
 """
-import hashlib
 import os
-import re
 import shutil
 
 from build import CF_BEACON_TOKEN, DOMAIN, ga_snippet
+from outside import once, write_all
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.expanduser("~/projects/sagarejo-house")
 DST = os.environ.get("VILLA_DST") or os.path.join(HERE, "content", "sagarejo-villa")
 URL = f"{DOMAIN}/sagarejo-villa/"
-TITLE = "Sagarejo House, a family home in Kakheti"
-DESC = ("A two-storey, four-bedroom house of brick, concrete and glass on a hillside in "
-        "Sagarejo, Kakheti. Film, pictures by day and in the evening, floor plans.")
 
 BEACON = ("<!-- Cloudflare Web Analytics --><script type='module' "
           "src='https://static.cloudflareinsights.com/beacon.min.js' "
           f"data-cf-beacon='{{\"token\": \"{CF_BEACON_TOKEN}\"}}'>"
           "</script><!-- End Cloudflare Web Analytics -->")
-
-HEAD = f"""<meta name="description" content="{DESC}">
-<link rel="canonical" href="{URL}">
-<meta property="og:type" content="website">
-<meta property="og:title" content="{TITLE}">
-<meta property="og:description" content="{DESC}">
-<meta property="og:url" content="{URL}">
-<meta property="og:image" content="{URL}og.jpg">
-<meta name="twitter:card" content="summary_large_image">
-{ga_snippet()}
-"""
 
 BACK_CSS = """<style>
 @view-transition{navigation:auto}
@@ -57,7 +43,7 @@ BACK = """<a id="back" href="/" title="Kurdiani Architects" aria-label="Kurdiani
 <script>
 (function () {
   var a = document.getElementById('back'), n = history.length, from = document.referrer;
-  if (from.indexOf(location.origin + '/') !== 0 || from.indexOf(location.origin + '/sagarejo-villa/') === 0) {
+  if (from.indexOf(location.origin + '/') !== 0 || from.indexOf('/sagarejo-villa/') > 0) {
     a.addEventListener('click', function () { var l = document.documentElement.lang; a.href = l === 'ka' ? '/' : '/' + l + '/'; });
     return;
   }
@@ -71,7 +57,7 @@ BACK = """<a id="back" href="/" title="Kurdiani Architects" aria-label="Kurdiani
 """
 
 
-# The walk: its arrow leads to the brochure page
+# The walk: its arrow leads to the brochure page one came from, else to the English one, as the walk itself is in English
 WALK_CSS = """<style>
 #back{position:fixed;z-index:4;left:clamp(12px,2.4vw,32px);top:calc(clamp(12px,2vw,24px) + clamp(34px,4.6vw,58px)/2 - 20px);display:grid;place-items:center;width:44px;height:44px;border-radius:22px;background:var(--pill);color:#f4eeea;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);-webkit-tap-highlight-color:transparent;transition:background .2s}
 #back svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6}
@@ -82,7 +68,8 @@ header{left:calc(clamp(12px,2.4vw,32px) + 56px)}
 @media(max-width:374px){h1{font-size:25px}}
 </style>
 """
-WALK_BACK = """<a id="back" href="../" title="Back to the house" aria-label="Back to the house"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M14 8H2.5M7 3 2 8l5 5"/></svg></a>
+WALK_BACK = """<a id="back" href="/en/sagarejo-villa/" title="Back to the house" aria-label="Back to the house"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M14 8H2.5M7 3 2 8l5 5"/></svg></a>
+<script>{const m=/^https?:\\/\\/[^/]+((?:\\/(?:en|ru))?\\/sagarejo-villa\\/)(?:[?#]|$)/.exec(document.referrer);if(m)document.getElementById('back').href=m[1]}</script>
 """
 
 
@@ -96,16 +83,10 @@ def write(path, text):
         f.write(text)
 
 
-def dress(text):
-    # a mark that changes with the file, so nobody gets a new page with an old script
-    def marked(m):
-        with open(os.path.join(DST, m[2]), "rb") as f:
-            return f'{m[1]}{m[2]}?v={hashlib.md5(f.read()).hexdigest()[:8]}"'
-    text = re.sub(r'((?:href|src)=")([\w-]+\.(?:css|js))"', marked, text)
-    bar = '<nav class="bar">'
-    assert text.count("</head>") == 1 and text.count("</body>") == 1 and text.count(bar) == 1
-    return (text.replace("</head>", HEAD + BACK_CSS + "</head>").replace(bar, BACK + bar)
-            .replace("</body>", BEACON + "\n</body>"))
+def dress(text, lang):
+    text = once(text, "</head>", BACK_CSS + "</head>")
+    text = once(text, '<nav class="bar">', BACK + '<nav class="bar">')
+    return once(text, "</body>", BEACON + "\n</body>")
 
 
 def dress_walk(text):
@@ -123,7 +104,9 @@ shutil.copytree(os.path.join(ROOT, "villa", "site"), DST, ignore=shutil.ignore_p
 shutil.copytree(os.path.join(ROOT, "site"), os.path.join(DST, "walk"),
                 ignore=shutil.ignore_patterns(".DS_Store", "grass.webp"))
 shutil.copy2(os.path.join(ROOT, "villa", "og.jpg"), os.path.join(DST, "og.jpg"))
-write(os.path.join(DST, "index.html"), dress(read(os.path.join(DST, "index.html"))))
+page = os.path.join(DST, "index.html")
+write_all(read(page), DST, "sagarejo-villa", dress)
+os.remove(page)
 write(os.path.join(DST, "walk", "index.html"), dress_walk(read(os.path.join(DST, "walk", "index.html"))))
 
 size = sum(os.path.getsize(os.path.join(r, f)) for r, _, fs in os.walk(DST) for f in fs)

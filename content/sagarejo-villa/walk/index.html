@@ -43,7 +43,8 @@ header{left:calc(clamp(12px,2.4vw,32px) + 56px)}
 <body class="paper">
 <canvas id="gl" aria-label="Drawing of the house. Drag to move, scroll to zoom, choose a room to step inside."></canvas>
 <div id="labels" aria-hidden="true"></div>
-<a id="back" href="../" title="Back to the house" aria-label="Back to the house"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M14 8H2.5M7 3 2 8l5 5"/></svg></a>
+<a id="back" href="/en/sagarejo-villa/" title="Back to the house" aria-label="Back to the house"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M14 8H2.5M7 3 2 8l5 5"/></svg></a>
+<script>{const m=/^https?:\/\/[^/]+((?:\/(?:en|ru))?\/sagarejo-villa\/)(?:[?#]|$)/.exec(document.referrer);if(m)document.getElementById('back').href=m[1]}</script>
 <header>
   <h1 id="title">Sagarejo House</h1>
   <p id="sub" lang="ka">სახლი საგარეჯოში</p>

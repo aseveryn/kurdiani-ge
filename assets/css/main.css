@@ -300,6 +300,7 @@ main:focus { outline: none; }
 .svc-name { font-size: clamp(20px, 1.6vw, 26px); line-height: 1.28; letter-spacing: -.01em; }
 .svc-name:lang(ka) { font-size: clamp(18px, 1.4vw, 23px); line-height: 1.4; }
 .svc-note { color: var(--soft); text-wrap: pretty; }
+.svc-note a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
 
 /* ---------- all projects ---------- */
 .page-top { padding-top: clamp(120px, 15vh, 190px); }
@@ -307,6 +308,7 @@ main:focus { outline: none; }
 .tools .pill { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
 .tools .pill::-webkit-scrollbar { display: none; }
 .tools .pill > button { flex: none; }
+.tile-grid.six { margin-top: clamp(40px, 4.6vw, 80px); }
 .tile-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(34px, 3.8vw, 64px) clamp(14px, 1.6vw, 26px); }
 .tile .plate { aspect-ratio: 10 / 7; }
 .tile-text { padding-top: 12px; }
