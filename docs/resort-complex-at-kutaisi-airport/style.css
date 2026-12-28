@@ -206,3 +206,9 @@ footer :focus-visible{outline-color:var(--bone)}
  .js .hero.two .head.light{color:#f8f4ee;pointer-events:none;user-select:none;-webkit-user-select:none;-webkit-mask-image:linear-gradient(90deg,#000 45.4%,transparent 54.5%);mask-image:linear-gradient(90deg,#000 45.4%,transparent 54.5%)}
  .js .hero.two:not([data-at=plan]) .head{-webkit-mask-position:0 0;mask-position:0 0;transition:-webkit-mask-position .95s .12s cubic-bezier(.3,.1,.6,1),mask-position .95s .12s cubic-bezier(.3,.1,.6,1)}
 }
+
+/* the idea: the ram over the picture from above (drawing and its look: ../../page/idea.py) */
+.idea{padding:clamp(80px,15svh,180px) 0 clamp(70px,12svh,150px)}.idea .lead{padding:0 var(--edge)}.idea .lead h2{max-width:10em}.fleece{margin-top:clamp(40px,7svh,90px)!important}
+.myth{list-style:none;padding:clamp(26px,4.5svh,52px) var(--edge) 0;display:grid;grid-template-columns:repeat(3,1fr);gap:var(--gap)}.myth b{font-weight:400;font-size:clamp(1.3rem,1.1rem + .7vw,1.75rem);line-height:1.2}.myth a{text-decoration-color:#a9aea3}.myth p{margin-top:.5em;max-width:24em;color:var(--soft)}
+.airs{padding-bottom:0}.airs+.plan-of{padding-top:clamp(90px,17svh,210px)}
+@media(max-width:760px){.myth{grid-template-columns:1fr;gap:26px}}
