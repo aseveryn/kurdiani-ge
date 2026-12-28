@@ -10,6 +10,7 @@ function speak(l,keep){
   $$('[data-k]').forEach(n=>n.textContent=T[n.dataset.k][l]);
   $$('[data-l]').forEach(n=>n.setAttribute('aria-label',T[n.dataset.l][l]));
   $$('[data-alt]').forEach(n=>n.alt=T[n.dataset.alt][l]);
+  if(keep)told();
   if(keep){
     if(root)return history.replaceState(null,'',(l==='ka'?'':'/'+l)+root+location.search+location.hash);
     try{localStorage.setItem('aragveli-lang',l)}catch{}
@@ -21,6 +22,7 @@ function speak(l,keep){
   if(!l)try{l=localStorage.getItem('aragveli-lang')}catch{}
   if(l&&l!=='en')speak(l);
 }
+function told(){$$('.frame3d iframe').forEach(f=>f.contentWindow?.postMessage({lang},location.origin))}
 $('#lang').addEventListener('change',e=>speak(e.target.value,true));
 
 /* every picture exists by day and in the evening from the same place; the second one is fetched when the picture comes into view */
@@ -57,6 +59,13 @@ shots.forEach((f,i)=>{
 const all=()=>$$('main img[loading=lazy]').forEach(i=>{i.fetchPriority='low';i.loading='eager'});
 addEventListener('beforeprint',all);
 if(innerWidth>1000&&!navigator.connection?.saveData){const go=()=>setTimeout(all,2500); document.readyState==='complete'?go():addEventListener('load',go,{once:true})}
+
+/* the 3D flight: loaded only after the click, in the light in which the picture above it stands */
+$('.fly .see').addEventListener('click',e=>{
+  const b=e.currentTarget,f=document.createElement('iframe'),eve=$('#towers .shot').dataset.t==='eve';
+  f.src=root+b.dataset.flight+'?lang='+lang+(eve?'&eve':''); f.title=b.textContent; f.allow='fullscreen'; f.addEventListener('load',()=>{f.classList.add('on');f.focus()});
+  b.remove(); $('.frame3d').append(f);
+});
 
 /* the plan and the list point at each other: a building marks its row, a row its building; a click on either leads to the chapter */
 const big=$('.side'),list=$('.prog ul');
