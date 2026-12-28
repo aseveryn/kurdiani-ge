@@ -1506,9 +1506,22 @@ def studio_shots(lang, dirname):
     return "".join(shots)
 
 
+# The opening film, homereel/reel.py in sagarejo-house, prints these seconds: how long
+# it lasts, when the sky of its last picture lies behind the words, and from when
+# each project is in sight. The part in a span is left out on phones.
+REEL_LASTS, REEL_CLEAR = 16.7, 14.6
+REEL = [
+    (0, "sagarejo-villa/", {"en": "House in Sagarejo", "ka": "სახლი საგარეჯოში", "ru": "Дом в Сагареджо"}),
+    (4.23, "orthodox-church-project/", {"en": "Spiral, a cathedral design", "ka": "სპირალი, სამების ტაძრის პროექტი", "ru": "Спираль, проект собора"}),
+    (7.6, "resort-complex-at-kutaisi-airport/", {"en": "Resort at Kutaisi Airport", "ka": "კომპლექსი ქუთაისის აეროპორტთან", "ru": "Курорт у аэропорта Кутаиси"}),
+    (11.73, "ujarma/", {"en": "Ujarma<span>, a resort in Kakheti</span>", "ka": "კურორტი უჯარმა<span>, კახეთი</span>", "ru": "Курорт Уджарма<span>, Кахетия</span>"}),
+]
+
+
 def scene_images():
     """The opening's files: Ujarma by day (several sizes) and in the evening, the
-    plan that draws itself and the flight from it into the place. Wide and tall."""
+    plan that draws itself and the film that starts from it. Wide and tall."""
+    reel = lambda name: scene_dir(os.path.join("..", "reel", name))
     out = {}
     for kind, widths, films in (("wide", (1280, 1920, 2560), (1280, 1920)), ("tall", (780, 1170), (720, 900))):
         day = []
@@ -1520,23 +1533,30 @@ def scene_images():
         derivative(scene_dir(f"{kind}-dusk.jpg"),
                    os.path.join(DOCS, "img", "scene", f"{kind}-dusk-{big}.jpg"), big)
         plan = os.path.join(DOCS, "img", "scene", f"plan-{kind}.svg")
-        shutil.copyfile(scene_dir(f"plan-{kind}.svg"), plan)
+        shutil.copyfile(reel(f"plan-{kind}.svg"), plan)
         out[kind] = {
             "day": day,
             "dusk": f"/img/scene/{kind}-dusk-{big}.avif",
             "plan": f"/img/scene/plan-{kind}.svg?v={fingerprint(plan)}",
-            "film": [film("scene", scene_dir(f"open-{kind}-{w}.mp4")) for w in films],
+            "film": [film("scene", reel(f"reel-{kind}-{w}.mp4")) for w in films],
         }
     return out
 
 
+# Who gets the upright pictures: phones, and narrow windows even when they are almost
+# square, or the buildings stand behind the words. site.js and main.css say the same.
+SCENE_TALL = "(max-aspect-ratio: 4/5), (max-width: 559px) and (max-aspect-ratio: 1/1)"
+SCENE_WIDE = "(min-aspect-ratio: 4001/5000) and (min-width: 560px), (min-aspect-ratio: 1001/1000)"
+
+
 def scene(lang):
-    """The opening: the plan of a resort draws itself, the camera flies from it
-    into the finished place, then the evening comes. It plays by itself, once in
-    a visit, and never holds the page: the button skips it and then leads on."""
+    """The opening: the plan of a house draws itself, the camera flies from it
+    into the place and on through three more projects; the last, Ujarma, stays
+    and its evening comes. It plays by itself, once in a visit, and never holds
+    the page: the button skips it and then leads on. REEL: what is seen when."""
     S = scene_images()
     srcset = lambda e, ext: ", ".join(f"{os.path.splitext(u)[0]}.{ext} {w}w" for w, u in e)
-    tall = "(max-aspect-ratio: 4/5)"
+    tall = SCENE_TALL
     day = (f'<picture>'
            f'<source media="{tall}" type="image/avif" srcset="{srcset(S["tall"]["day"], "avif")}" sizes="100vw">'
            f'<source media="{tall}" srcset="{srcset(S["tall"]["day"], "jpg")}" sizes="100vw">'
@@ -1555,8 +1575,10 @@ def scene(lang):
     first = ("(function(s){try{if(matchMedia('(prefers-reduced-motion:reduce)').matches||sessionStorage.getItem('opening')"
              "||(navigator.connection||{}).saveData)return}catch(e){return}s.dataset.at='plan';"
              "s.querySelectorAll('.scene-plan [data-srcset]').forEach(function(e){e.srcset=e.dataset.srcset})})(document.currentScript.closest('.scene'))")
+    names = "".join(f'<a href="{url_for(lang, path)}" data-from="{at}"{" class=on" if i == len(REEL) - 1 else ""}>'
+                    f'<b>{name[lang]}</b><em aria-hidden="true">&rarr;</em></a>' for i, (at, path, name) in enumerate(REEL))
     return f"""
-    <section class="scene" data-at="end" data-time="day" data-films="{films}">
+    <section class="scene" data-at="end" data-time="day" data-lasts="{REEL_LASTS}" data-clear="{REEL_CLEAR}" data-films="{films}">
       <div class="scene-box">
         <div class="scene-plan" aria-hidden="true">{later("plan")}</div>
         <script>{first}</script>
@@ -1571,7 +1593,7 @@ def scene(lang):
       <div class="scene-bar">
         <div class="scene-light"><div class="pill scene-times">{button("day", "true")}{button("evening", "false")}</div>
           <div class="pill"><button type="button" class="scene-again" aria-label="{html.escape(t(lang, "replay"))}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.6 8.6a5.7 5.7 0 1 1-1.4-4.4L14 6M14 2.4V6h-3.6"/></svg><span>{html.escape(t(lang, "replay"))}</span></button></div></div>
-        <div class="pill"><a href="{url_for(lang, "ujarma/")}">{html.escape(t(lang, "walk"))} <span aria-hidden="true">&rarr;</span></a></div>
+        <div class="scene-names">{names}</div>
         <div class="pill onward"><a href="#after-scene"><span><svg viewBox="0 0 14 16" aria-hidden="true"><path d="M7 1v13M1.5 8.5L7 14l5.5-5.5"/></svg>{html.escape(t(lang, "about"))}</span><span>{html.escape(t(lang, "skip_opening"))}</span></a></div>
       </div>
     </section>
@@ -1770,7 +1792,7 @@ def render_home(projects, lang):
     S = scene_images()
     preload = "".join(
         f'  <link rel="preload" as="image" type="image/svg+xml" media="{media}" href="{S[kind]["plan"]}">\n'
-        for kind, media in (("tall", "(max-aspect-ratio: 4/5)"), ("wide", "(min-aspect-ratio: 4001/5000)")))
+        for kind, media in (("tall", SCENE_TALL), ("wide", SCENE_WIDE)))
     page = head(lang, t(lang, "home_title"), "", jsonld=jsonld, preload=preload,
                 og_image=f"{DOMAIN}/img/scene/wide-day-1280.jpg")
     page += header_nav(lang, "home", "")

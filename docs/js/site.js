@@ -261,10 +261,16 @@
   // in the page itself (scene() in build.py) decides which of the two comes first.
   function startScene() {
     var sc = $('.scene'); if (!sc) return;
-    var film = $('video', sc), bar = $('.scene-times', sc), onward = $('.onward', sc), emblem = $('.logo'), dusk = $('.scene-dusk', sc);
-    var tall = matchMedia('(max-aspect-ratio: 4/5)'), films = JSON.parse(sc.dataset.films);
-    var PLAN = 2.6, FLIGHT = 8, inked = 0, waited = 0, ready = false, evening = 0, again = 0;
+    var film = $('video', sc), bar = $('.scene-times', sc), onward = $('.onward', sc), emblem = $('.logo'), dusk = $('.scene-dusk', sc), names = $$('.scene-names a', sc);
+    var tall = matchMedia('(max-aspect-ratio: 4/5), (max-width: 559px) and (max-aspect-ratio: 1/1)'), films = JSON.parse(sc.dataset.films);
+    var PLAN = 2.4, FLIGHT = +sc.dataset.lasts, CLEAR = +sc.dataset.clear, shown = null, inked = 0, waited = 0, ready = false, evening = 0, again = 0;
 
+    // the project in sight has its name in the corner, and the name leads to it
+    function name(t) {
+      var on = names[0]; names.forEach(function (n) { if (t >= +n.dataset.from) on = n; });
+      if (on === shown) return; shown = on;
+      names.forEach(function (n) { n.classList.toggle('on', n === on); });
+    }
     function light(time) {
       clearTimeout(evening); press1(bar, $('[data-time=' + time + ']', bar)); sc.dataset.want = time;
       // bone words only once the evening is really there
@@ -283,14 +289,14 @@
     film.addEventListener('canplaythrough', function () { ready = true; });
 
     function start() {
-      clearTimeout(evening); light('day'); inked = waited = 0;
+      clearTimeout(evening); light('day'); name(0); inked = waited = 0;
       sc.dataset.at = 'plan'; sc.classList.remove('clear');
       film.pause(); fetchFilm(); if (film.readyState) film.currentTime = 0;
       live.add(frame); wake();
     }
     function finish(quiet) {
       if (sc.dataset.at === 'end') return;
-      sc.dataset.at = 'end'; film.pause(); emblem.style.setProperty('--built', 1);
+      sc.dataset.at = 'end'; film.pause(); name(1e9); emblem.style.setProperty('--built', 1);
       try { sessionStorage.setItem('opening', '1'); } catch (e) {}
       if (!quiet) night().then(function () { evening = setTimeout(function () { light('evening'); }, 2200); }, function () {});
     }
@@ -306,7 +312,8 @@
         if (inked >= PLAN) { if (ready) fly(); else if ((waited += dt) > (again ? 6 : 1.6) || film.error) return finish(), false; }
       }
       var t = at === 'film' ? film.currentTime : 0, y = (inked + t) / (PLAN + FLIGHT);
-      if (t > 5.2) sc.classList.add('clear');   // the sky comes into sight: the paper behind the words can go
+      name(t);
+      if (t > CLEAR) sc.classList.add('clear');   // the sky comes into sight: the paper behind the words can go
       onward.style.setProperty('--y', y.toFixed(4));
       emblem.style.setProperty('--built', ramp(y, .25, .8).toFixed(3));
     }
