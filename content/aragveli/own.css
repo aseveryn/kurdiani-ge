@@ -9,9 +9,10 @@ h1{font-size:clamp(3.4rem,8.6vw,10rem);line-height:.92}:lang(ru) h1{font-size:cl
 .side{width:min(100%,86svh)!important}
 .side path{stroke:none;transition:fill .25s}.side .s-band{fill:#aab0a8}.side .s-glass{fill:#d5dad5}.side .s-core{fill:#c6cbc4}.side .s-roof{fill:#b9d0dc}.side .s-land{fill:none;stroke:var(--ink);stroke-width:2;pointer-events:none}
 .side .s-band.on{fill:var(--ink)}.side .s-core.on{fill:var(--ink)}.side .s-roof.on{fill:#3d7fa6}.side .s-glass.on{fill:#aebbc0}
+.side .s-under{fill:#dfe3de}.side .s-under.on{fill:var(--ink)}.side .s-ramp{fill:none;stroke:#f0b44c;stroke-width:4;stroke-linecap:round;opacity:0;pointer-events:none;transition:opacity .25s}.side .s-ramp.on{opacity:1}.side .s-back{stroke-width:2}.side .s-back.on{opacity:.55}
 .prog a::after{width:100%;height:1px;background:#c9cdc6}.prog a.hot::after,.prog a:focus-visible::after{height:2px}
 /* the figures of the project */
-.nums{display:grid;grid-template-columns:repeat(5,auto);justify-content:space-between;gap:1.6em var(--gap);margin:clamp(48px,8svh,96px) 0 0}.nums div{display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:.35em}.nums dt{color:var(--soft)}.nums dd{margin:0;font-size:clamp(1.55rem,2.3vw,2.5rem);line-height:1;white-space:nowrap}
+.nums{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:1.6em var(--gap);margin:clamp(48px,8svh,96px) 0 0}.nums div{display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:.35em}.nums dt{color:var(--soft)}.nums dd{margin:0;font-size:clamp(1.55rem,2.3vw,2.5rem);line-height:1;white-space:nowrap}
 @media(max-width:760px){.nums{grid-template-columns:1fr 1fr;justify-content:stretch}.nums dd{font-size:1.75rem}}
 /* small plan beside a text: cut at its square, or it runs under the words */
 .key{overflow:hidden!important}
