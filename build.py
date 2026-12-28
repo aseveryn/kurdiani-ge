@@ -2311,11 +2311,12 @@ def main():
 
     # the second Sagarejo villa is unlisted and served as it is. Off the site since
     # 28 December 2026 for its weight; sync_sagarejo2.py brings it back
-    ssrc, sdst = os.path.join(CONTENT, "sagarejo-villa2"), os.path.join(DOCS, "sagarejo-villa2")
-    if os.path.isdir(sdst):
-        shutil.rmtree(sdst)
-    if os.path.isdir(ssrc):
-        shutil.copytree(ssrc, sdst)
+    for unlisted in ("sagarejo-villa2", "ka-review"):
+        ssrc, sdst = os.path.join(CONTENT, unlisted), os.path.join(DOCS, unlisted)
+        if os.path.isdir(sdst):
+            shutil.rmtree(sdst)
+        if os.path.isdir(ssrc):
+            shutil.copytree(ssrc, sdst)
     offered = [l["code"] for l in LANGS if l["code"] not in HIDDEN_LANGS]
 
     projects = load_projects()

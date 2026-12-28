@@ -1,0 +1,1475 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<title>kurdiani.ge — ქართული ტექსტების შემოწმება</title>
+<style>
+:root{
+  --bg:#eff0ed;
+  --card:#ffffff;
+  --ink:#22252a;
+  --muted:#5c6168;
+  --line:#d6d8d3;
+  --accent:#6d1a2d;
+  --accent-soft:#f8ecee;
+  --err:#b42318;
+  --err-bg:#fef3f2;
+  --warn:#b54708;
+  --warn-bg:#fffaeb;
+  --style:#175cd3;
+  --style-bg:#eff8ff;
+  --ok:#067647;
+  --ok-bg:#ecfdf3;
+  --radius:14px;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font:16px/1.55 -apple-system,"Segoe UI","Noto Sans Georgian","BPG Arial",system-ui,sans-serif;
+  padding-bottom:118px;
+}
+header.top{
+  background:#1f2124;
+  color:#f5f3ef;
+  padding:22px 20px 26px;
+}
+.wrap{max-width:960px;margin:0 auto}
+.top-row{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+  margin-bottom:14px;
+}
+.brand{
+  font-weight:600;
+  letter-spacing:.01em;
+  font-size:15px;
+  opacity:.92;
+  color:#f5f3ef;
+  text-decoration:none;
+}
+.ui-lang{
+  display:inline-flex;
+  background:#31343a;
+  border-radius:99px;
+  padding:3px;
+  gap:2px;
+}
+.ui-lang button{
+  border:0;
+  background:transparent;
+  color:#cfd2d7;
+  padding:6px 13px;
+  border-radius:99px;
+  font:inherit;
+  font-size:13px;
+  font-weight:600;
+  cursor:pointer;
+}
+.ui-lang button.active{
+  background:#ffffff;
+  color:#1f2124;
+}
+h1{
+  margin:0 0 8px;
+  font-size:clamp(24px,4vw,32px);
+  line-height:1.2;
+  font-weight:600;
+}
+.lead{
+  margin:0 0 14px;
+  color:#d3d5d9;
+  max-width:74ch;
+  font-size:15px;
+}
+.steps{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+  gap:10px;
+  margin:0 0 16px;
+}
+.step{
+  background:#2a2d33;
+  border:1px solid #3c4048;
+  border-radius:10px;
+  padding:10px 12px;
+  font-size:13.5px;
+  color:#e4e6ea;
+  line-height:1.45;
+}
+.step b{color:#fff}
+.reviewer-row{
+  display:flex;
+  gap:12px;
+  flex-wrap:wrap;
+  align-items:center;
+}
+.reviewer-row input{
+  background:#2d3036;
+  border:1px solid #454952;
+  color:#fff;
+  padding:9px 14px;
+  border-radius:10px;
+  font:inherit;
+  font-size:14px;
+  min-width:250px;
+}
+.reviewer-row input::placeholder{color:#9ea3ac}
+.stats-pill{
+  font-size:13px;
+  color:#d7d9dd;
+  background:#2d3036;
+  padding:8px 14px;
+  border-radius:10px;
+}
+.banner{
+  display:none;
+  background:var(--ok-bg);
+  color:var(--ok);
+  border-bottom:1px solid #abefc6;
+  padding:11px 20px;
+  font-size:14px;
+  font-weight:500;
+}
+.banner.show{display:block}
+.toolbar{
+  position:sticky;
+  top:0;
+  z-index:20;
+  background:rgba(239,240,237,.95);
+  backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);
+  padding:12px 20px;
+}
+.toolbar-inner{
+  max-width:960px;
+  margin:0 auto;
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+}
+.filters{
+  display:flex;
+  gap:6px;
+  flex-wrap:wrap;
+}
+.chip{
+  border:1px solid #c9ccc6;
+  background:#fff;
+  color:var(--ink);
+  border-radius:99px;
+  padding:6px 13px;
+  font:inherit;
+  font-size:13px;
+  font-weight:500;
+  cursor:pointer;
+  transition:.15s;
+}
+.chip:hover{border-color:#888}
+.chip.active{
+  background:#1f2124;
+  color:#fff;
+  border-color:#1f2124;
+}
+.progress-bar{
+  width:100%;
+  height:4px;
+  background:#d8dad5;
+  border-radius:4px;
+  overflow:hidden;
+  margin-top:10px;
+}
+.progress-fill{
+  height:100%;
+  width:0%;
+  background:var(--ok);
+  transition:width .25s ease;
+}
+main{padding:12px 20px 30px}
+section.group{margin-top:30px}
+section.group h2{
+  font-size:20px;
+  font-weight:600;
+  margin:0 0 6px;
+}
+section.group .group-desc{
+  margin:0 0 16px;
+  color:var(--muted);
+  font-size:14px;
+}
+.card{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:18px 20px;
+  margin-bottom:14px;
+  box-shadow:0 1px 2px rgba(0,0,0,.03);
+  transition:border-color .15s;
+}
+.card.answered{
+  border-left:4px solid var(--ok);
+}
+.card-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-bottom:12px;
+}
+.meta-left{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex-wrap:wrap;
+}
+.item-id{
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+  font-size:12px;
+  font-weight:700;
+  color:var(--muted);
+  background:#f1f2ef;
+  padding:3px 8px;
+  border-radius:6px;
+}
+.badge{
+  font-size:12px;
+  font-weight:600;
+  padding:3px 9px;
+  border-radius:99px;
+}
+.badge.error{background:var(--err-bg);color:var(--err)}
+.badge.consistency{background:var(--warn-bg);color:var(--warn)}
+.badge.style{background:var(--style-bg);color:var(--style)}
+.page-link{
+  font-size:13px;
+  color:var(--accent);
+  text-decoration:none;
+  font-weight:500;
+}
+.page-link:hover{text-decoration:underline}
+.current-box{
+  background:#f7f7f4;
+  border:1px solid #e4e5e0;
+  border-radius:10px;
+  padding:12px 14px;
+  margin-bottom:10px;
+}
+.box-label{
+  font-size:11px;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:.05em;
+  color:var(--muted);
+  margin-bottom:4px;
+}
+.current-text{
+  font-size:15.5px;
+  line-height:1.6;
+}
+.current-text mark{
+  background:#fde2b8;
+  color:inherit;
+  padding:1px 4px;
+  border-radius:4px;
+}
+.ref-text{
+  margin-top:6px;
+  font-size:13px;
+  color:var(--muted);
+}
+.note{
+  font-size:14px;
+  color:#383c42;
+  margin:0 0 14px;
+  line-height:1.5;
+}
+.options{
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+.opt{
+  display:flex;
+  align-items:flex-start;
+  gap:10px;
+  border:1px solid #dcded9;
+  border-radius:10px;
+  padding:10px 12px;
+  cursor:pointer;
+  transition:.12s;
+  background:#fff;
+}
+.opt:hover{border-color:#9a9ea6;background:#fafaf8}
+.opt.selected{
+  border-color:var(--accent);
+  background:var(--accent-soft);
+}
+.opt input[type="radio"]{
+  margin-top:3px;
+  accent-color:var(--accent);
+  transform:scale(1.1);
+  flex-shrink:0;
+}
+.opt-body{flex:1;min-width:0}
+.opt-tag{
+  display:inline-block;
+  font-size:12px;
+  font-weight:700;
+  color:var(--muted);
+  margin-right:6px;
+}
+.opt.selected .opt-tag{color:var(--accent)}
+.opt-val{font-size:15px;line-height:1.5}
+.custom-input, .comment-input{
+  width:100%;
+  margin-top:8px;
+  padding:9px 12px;
+  border:1px solid #c9ccc6;
+  border-radius:8px;
+  font:inherit;
+  font-size:14px;
+  resize:vertical;
+  background:#fff;
+  color:var(--ink);
+}
+.custom-input:focus, .comment-input:focus{
+  outline:2px solid rgba(109,26,45,.22);
+  border-color:var(--accent);
+}
+.comment-wrap{margin-top:10px}
+.comment-wrap label{
+  display:block;
+  font-size:12px;
+  color:var(--muted);
+  margin-bottom:2px;
+}
+.dock{
+  position:fixed;
+  left:0;right:0;bottom:0;
+  z-index:30;
+  background:#1f2124;
+  color:#fff;
+  border-top:1px solid #353840;
+  padding:12px 20px;
+}
+.dock-inner{
+  max-width:960px;
+  margin:0 auto;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+}
+.dock-status{font-size:14px;color:#d6d8dd}
+.dock-status strong{color:#fff}
+.dock-actions{
+  display:flex;
+  gap:7px;
+  flex-wrap:wrap;
+}
+.btn{
+  border:0;
+  border-radius:99px;
+  padding:9px 14px;
+  font:inherit;
+  font-size:13px;
+  font-weight:600;
+  cursor:pointer;
+  transition:.15s;
+}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:#8b223a}
+.btn-sec{background:#343840;color:#fff}
+.btn-sec:hover{background:#454a54}
+.btn-ghost{background:transparent;color:#c3c7cf;border:1px solid #494e58}
+.btn-ghost:hover{color:#fff;border-color:#7d8390}
+.toast{
+  position:fixed;
+  right:20px;
+  bottom:86px;
+  background:#067647;
+  color:#fff;
+  padding:10px 16px;
+  border-radius:10px;
+  font-size:14px;
+  font-weight:500;
+  box-shadow:0 6px 24px rgba(0,0,0,.25);
+  opacity:0;
+  pointer-events:none;
+  transform:translateY(8px);
+  transition:.2s;
+  z-index:40;
+  max-width:calc(100vw - 40px);
+}
+.toast.show{opacity:1;transform:translateY(0)}
+.empty-msg{
+  text-align:center;
+  padding:40px 20px;
+  color:var(--muted);
+  display:none;
+}
+@media (max-width:680px){
+  body{padding-bottom:164px}
+  .card{padding:15px}
+  .dock-inner{flex-direction:column;align-items:stretch}
+  .dock-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .dock-actions .btn{text-align:center;padding:10px 8px;font-size:12.5px}
+  #btnReset{grid-column:1 / -1}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="top-row">
+      <a class="brand" href="/">← kurdiani.ge · ქართული ტექსტების შემოწმება</a>
+      <div class="ui-lang" role="group" aria-label="Interface language">
+        <button type="button" data-ui="ka" class="active">ქართული</button>
+        <button type="button" data-ui="ru">Русский</button>
+      </div>
+    </div>
+    <h1 id="t-title">ქართული ტექსტების შემოწმება — kurdiani.ge</h1>
+    <p class="lead" id="t-lead">
+      საიტის 25-ვე ქართული გვერდი წავიკითხეთ. ტექსტების უმეტესობა ძალიან კარგია, აქ კი შეკრებილია მხოლოდ ის 37 ადგილი, სადაც არის შეცდომა, ტერმინების შეუსაბამობა ან უკეთესი ვარიანტის არჩევაა საჭირო.
+    </p>
+    <div class="steps" id="stepsBox"></div>
+    <div class="reviewer-row">
+      <input type="text" id="reviewerName" placeholder="რედაქტორის სახელი (მაგ., პაატა / ქეთი)">
+      <div class="stats-pill" id="topStats">0 / 37</div>
+    </div>
+  </div>
+</header>
+
+<div class="banner" id="linkBanner"><div class="wrap" id="linkBannerText"></div></div>
+
+<div class="toolbar">
+  <div class="toolbar-inner">
+    <div class="filters" id="filterBar">
+      <button type="button" class="chip active" data-filter="all" id="f-all">ყველა</button>
+      <button type="button" class="chip" data-filter="error" id="f-error">🔴 შეცდომა / არათარგმნილი</button>
+      <button type="button" class="chip" data-filter="consistency" id="f-consistency">🟠 ტერმინი / შეუსაბამობა</button>
+      <button type="button" class="chip" data-filter="style" id="f-style">🔵 სტილი / არჩევანი</button>
+      <button type="button" class="chip" data-filter="pending" id="f-pending">⏳ დარჩენილი</button>
+    </div>
+  </div>
+  <div class="wrap">
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+  </div>
+</div>
+
+<main class="wrap" id="app"></main>
+<div class="empty-msg" id="emptyMsg">ამ ფილტრში პუნქტები არ დარჩა.</div>
+
+<div class="dock">
+  <div class="dock-inner">
+    <div class="dock-status" id="dockStatus">შეფასებულია: <strong>0 / 37</strong></div>
+    <div class="dock-actions">
+      <button type="button" class="btn btn-primary" id="btnCopy">📋 პასუხების კოპირება</button>
+      <button type="button" class="btn btn-sec" id="btnLink">🔗 ბმული პასუხებით</button>
+      <button type="button" class="btn btn-sec" id="btnDownload">⬇️ JSON</button>
+      <button type="button" class="btn btn-ghost" id="btnImport">📂 JSON გახსნა</button>
+      <button type="button" class="btn btn-ghost" id="btnReset">↺ გასუფთავება</button>
+      <input type="file" id="importFile" accept=".json,application/json" hidden>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = "kurdiani_ka_review_v1";
+
+const UI = {
+  ka: {
+    title: "ქართული ტექსტების შემოწმება — kurdiani.ge",
+    lead: "საიტის 25-ვე ქართული გვერდი წავიკითხეთ. ტექსტების უმეტესობა ძალიან კარგია, აქ კი შეკრებილია მხოლოდ ის 37 ადგილი, სადაც არის შეცდომა, ტერმინების შეუსაბამობა ან უკეთესი ვარიანტის არჩევაა საჭირო.",
+    steps: [
+      "<b>1. აირჩიეთ ვარიანტი</b> — თითოეულ ბარათზე მონიშნეთ სასურველი ვარიანტი ან ჩაწერეთ თქვენი.",
+      "<b>2. ავტომატურად ინახება</b> — გვერდის დახურვის შემთხვევაში პასუხები არ დაიკარგება.",
+      "<b>3. გამოგზავნეთ უკან</b> — ბოლოს დააჭირეთ „პასუხების კოპირება“, „ბმული პასუხებით“ ან „JSON“."
+    ],
+    reviewerPlaceholder: "თქვენი სახელი (მაგ., პაატა / ქეთი)",
+    fAll: "ყველა",
+    fError: "🔴 შეცდომა / არათარგმნილი",
+    fConsistency: "🟠 ტერმინი / შეუსაბამობა",
+    fStyle: "🔵 სტილი / არჩევანი",
+    fPending: "⏳ დარჩენილი",
+    bError: "შეცდომა / არათარგმნილი",
+    bConsistency: "ტერმინი / შეუსაბამობა",
+    bStyle: "სტილი / არჩევანი",
+    nowLabel: "ახლა საიტზე",
+    keep: "დატოვეთ როგორც არის",
+    varA: "ვარიანტი A",
+    varB: "ვარიანტი B",
+    custom: "ჩემი ვარიანტი",
+    customPh: "ჩაწერეთ სწორი ქართული ვარიანტი...",
+    commentLbl: "შენიშვნა (არასავალდებულო)",
+    commentPh: "დამატებითი კომენტარი...",
+    answered: "შეფასებულია",
+    btnCopy: "📋 პასუხების კოპირება",
+    btnLink: "🔗 ბმული პასუხებით",
+    btnDownload: "⬇️ JSON",
+    btnImport: "📂 JSON გახსნა",
+    btnReset: "↺ გასუფთავება",
+    empty: "ამ ფილტრში პუნქტები არ დარჩა.",
+    copied: "პასუხები დაკოპირდა! შეგიძლიათ ჩასვათ WhatsApp-ში, Telegram-ში ან ელფოსტაში.",
+    linkCopied: "შევსებული ბმული დაკოპირდა! გაგზავნეთ ეს ბმული და ყველა თქვენი პასუხი მასშივე იქნება.",
+    loadedFromLink: (n, who) => `ბმულიდან ჩაიტვირთა ${n} პასუხი${who ? ` (რედაქტორი: ${who})` : ""}.`,
+    downloaded: "JSON ფაილი ჩამოიტვირთა.",
+    imported: "პასუხები წარმატებით ჩაიტვირთა.",
+    resetConfirm: "წავშალოთ ყველა არჩეული პასუხი?",
+    openPage: "გვერდის ნახვა ↗"
+  },
+  ru: {
+    title: "Проверка грузинских текстов — kurdiani.ge",
+    lead: "Проверены все 25 грузинских страниц сайта. В целом грузинский очень сильный; здесь собраны только 37 мест, где есть ошибка, разнобой терминов или спорная фраза на выбор носителя.",
+    steps: [
+      "<b>1. Выберите вариант</b> — отметьте готовый вариант или впишите свой в нужных карточках.",
+      "<b>2. Автосохранение</b> — ответы сразу сохраняются в браузере и не пропадут при закрытии вкладки.",
+      "<b>3. Отправьте обратно</b> — нажмите «Скопировать ответы», «Ссылка с ответами» или «JSON»."
+    ],
+    reviewerPlaceholder: "Ваше имя (напр., Паата / Кети)",
+    fAll: "Все",
+    fError: "🔴 Ошибка / Не переведено",
+    fConsistency: "🟠 Термин / Разнобой",
+    fStyle: "🔵 Стиль / На выбор",
+    fPending: "⏳ Не оценено",
+    bError: "Ошибка / Не переведено",
+    bConsistency: "Термин / Разнобой",
+    bStyle: "Стиль / На выбор",
+    nowLabel: "Сейчас на сайте",
+    keep: "Оставить как есть",
+    varA: "Вариант A",
+    varB: "Вариант B",
+    custom: "Свой вариант",
+    customPh: "Введите правильный грузинский вариант...",
+    commentLbl: "Комментарий (необязательно)",
+    commentPh: "Пояснение или заметка...",
+    answered: "Оценено",
+    btnCopy: "📋 Скопировать ответы",
+    btnLink: "🔗 Ссылка с ответами",
+    btnDownload: "⬇️ JSON",
+    btnImport: "📂 Открыть JSON",
+    btnReset: "↺ Сбросить",
+    empty: "По этому фильтру пунктов не осталось.",
+    copied: "Ответы скопированы! Можно вставить в WhatsApp, Telegram или чат.",
+    linkCopied: "Ссылка со всеми ответами скопирована! Отправьте её обратно — при открытии форма сразу заполнится.",
+    loadedFromLink: (n, who) => `Загружено ${n} ответов из ссылки${who ? ` (редактор: ${who})` : ""}.`,
+    downloaded: "JSON-файл скачан.",
+    imported: "Ответы загружены из файла.",
+    resetConfirm: "Сбросить все выбранные ответы?",
+    openPage: "Открыть страницу ↗"
+  }
+};
+
+const GROUPS = [
+  {
+    id: "global",
+    title_ka: "1. საერთო ტერმინები და ერთიანი სტილი (მთელი საიტისთვის)",
+    title_ru: "1. Общие термины и единый стиль (на весь сайт)",
+    desc_ka: "აქ მიღებული გადაწყვეტილება ერთნაირად გავრცელდება ყველა გვერდზე.",
+    desc_ru: "Решение по каждому пункту здесь можно сразу применить единообразно ко всем страницам."
+  },
+  {
+    id: "core",
+    title_ka: "2. მთავარი გვერდები (მთავარი, ჩვენ შესახებ, პროცესი, ფასები, სასტუმროები)",
+    title_ru: "2. Основные страницы (Главная, О нас, Процесс, Цены, Отели)",
+    desc_ka: "სტუდიის ძირითადი საინფორმაციო გვერდები.",
+    desc_ru: "Ключевые разделы сайта студии."
+  },
+  {
+    id: "microsites",
+    title_ka: "3. მსხვილი პროექტების მიკროსაიტები (არაგველი, უჯარმა, საგარეჯო, ქუთაისი)",
+    title_ru: "3. Микросайты крупных проектов (Арагвели, Уджарма, Сагареджо, Кутаиси)",
+    desc_ka: "სპეციალური პრეზენტაციის გვერდები და 3D ტურები.",
+    desc_ru: "Специальные презентационные страницы и 3D-туры."
+  },
+  {
+    id: "cases",
+    title_ka: "4. პორტფოლიოს დანარჩენი პროექტები",
+    title_ru: "4. Остальные проекты из портфолио",
+    desc_ka: "ტაძარი, კლინიკა, ალექსიძე, ელიავა, სავანეთი, ეზიდების ცენტრი, ერაყის საელჩო, CGC, ბაკურიანი, ტალღა, ტორნადო.",
+    desc_ru: "Собор, клиника Готуа, Алексидзе, Элиава, Саванети, Езидский центр, Посольство Ирака, CGC, Бакуриани, Волна, Торнадо."
+  }
+];
+
+const ITEMS = [
+  // ================= GROUP 1: GLOBAL =================
+  {
+    id: "G-01",
+    group: "global",
+    severity: "consistency",
+    page: "მთელი საიტი (CGC, ტალღა, ალექსიძე, არაგველი, უჯარმა...)",
+    url: "https://kurdiani.ge/hotel-wave-project/",
+    currentHtml: "7 გვერდზე წერია <mark>შუშა / შუშის</mark> („შუშის გუმბათი“ CGC-ზე, „შუშის თხემი“ ტალღაზე), ხოლო სხვაგან (და იმავე „ტალღაზეც“!) — <mark>მინა / მინის</mark> („მინის გუმბათი“ გვერდზე „როგორ ვმუშაობთ“, „მინის ფერდი“ ტალღაზე).",
+    note_ka: "ერთსა და იმავე შენობაზე („ტალღა“, CGC) გვერდიგვერდ გამოიყენება „შუშა“ და „მინა“. არქიტექტურაში „მინა“ უფრო ლიტერატურულია, „შუშა“ — სასაუბრო. გავაერთიანოთ?",
+    note_ru: "Даже внутри одной страницы («Волна») и для одного купола CGC вперемешку используются «შუშა» и «მინა». В архитектуре «მინა» строже и литературнее. Унифицировать?",
+    optA: "ყველგან „მინა / მინის“ (არქიტექტურული სტანდარტი)",
+    optB: "დავტოვოთ როგორც არის (კონტექსტის მიხედვით: მინა/შუშა)"
+  },
+  {
+    id: "G-02",
+    group: "global",
+    severity: "consistency",
+    page: "გოთუას კლინიკა · ჩვენ შესახებ · როგორ ვმუშაობთ",
+    url: "https://kurdiani.ge/allergy-immunology-polyclinic-tbilisi-georgia/",
+    currentHtml: "კლინიკის გვერდზე, მთავარზე და „ჩვენ შესახებ“ წერია <mark>ბომბსაცავი</mark>, ხოლო „როგორ ვმუშაობთ“-ზე იმავე ობიექტზე — <mark>ბომბსაფარი</mark>.",
+    note_ka: "ერთსა და იმავე ბომბსაფარზე ორი სხვადასხვა სიტყვაა გამოყენებული. რომელია უფრო სწორი და ბუნებრივი?",
+    note_ru: "Для одного и того же бомбоубежища использованы два разных термина. Какой оставить везде?",
+    optA: "ყველგან „ბომბსაფარი“ (უფრო ზუსტი სტანდარტული ტერმინი)",
+    optB: "ყველგან „ბომბსაცავი“"
+  },
+  {
+    id: "G-03",
+    group: "global",
+    severity: "consistency",
+    page: "უჯარმა · ქუთაისის კურორტი · ქუთაისის მიწა",
+    url: "https://kurdiani.ge/ujarma/",
+    currentHtml: "უჯარმაზე წერია <mark>დაკეცილი სახურავი</mark> („დაკეცილ ლითონის სახურავშიც“), ხოლო ქუთაისის გვერდებზე — <mark>ნაკეცი სახურავი</mark> / <mark>ნაკეცი სიბრტყეები</mark>.",
+    note_ka: "ინგლისური folded roof ორნაირადაა თარგმნილი. „დაკეცილი“ უფრო დაკეცილ ქსოვილს/ქაღალდს ჰგავს, „ნაკეცი“ ან „ნაკეცებიანი“ — არქიტექტურულ ფორმას.",
+    note_ru: "Английское «folded roof» переведено по-разному: на Уджарме «დაკეცილი» («сложенная»), в Кутаиси «ნაკეცი» («складчатая»).",
+    optA: "ყველგან „ნაკეცი სახურავი“ / „ნაკეცებიანი სახურავი“",
+    optB: "„დაკეცილი სახურავი“ უჯარმაზეც კარგად ჟღერს"
+  },
+  {
+    id: "G-04",
+    group: "global",
+    severity: "consistency",
+    page: "სპირალი (ტაძარი) · საგარეჯო",
+    url: "https://kurdiani.ge/orthodox-church-project/",
+    currentHtml: "ტაძრის გვერდზე: „გადააადგილეთ <mark>თაგვით</mark> ან თითით“, საგარეჯოზე: „იარეთ ოთახიდან ოთახში <mark>მაუსით</mark> ან ისრებით“.",
+    note_ka: "კომპიუტერის მაუსი ორნაირადაა ნახსენები. თანამედროვე ქართულ UX-ში ჩვეულებრივ „მაუსით“ უფრო ბუნებრივად იკითხება.",
+    note_ru: "Компьютерная мышь названа на одной странице «თაგვით», на другой «მაუსით». В современном грузинском UX чаще говорят «მაუსით».",
+    optA: "ყველგან „მაუსით“",
+    optB: "ყველგან „თაგვით“"
+  },
+  {
+    id: "G-05",
+    group: "global",
+    severity: "consistency",
+    page: "მთავარი · ჩვენ შესახებ · ფუტერი · საგარეჯო",
+    url: "https://kurdiani.ge/",
+    currentHtml: "მთავარზე და „ჩვენ შესახებ“: <mark>პაატა და ქეთი ქურდიანი</mark>; ფუტერში და საგარეჯოზე: <mark>არქიტექტორები პაატა და ქეთი ქურდიანები</mark>.",
+    note_ka: "გვარის მხოლობითი და მრავლობითი რიცხვი შერეულია. ორივე გვხვდება, მაგრამ ერთიანი სტილი უფრო სუფთაა.",
+    note_ru: "Фамилия в паре «Паата и Кети» на части страниц в ед. ч. («ქურდიანი»), в футере во мн. ч. («ქურდიანები»).",
+    optA: "ყველგან მხოლობითში: „პაატა და ქეთი ქურდიანი“ (უფრო მკაცრი ნორმა)",
+    optB: "ყველგან მრავლობითში: „პაატა და ქეთი ქურდიანები“ (უფრო თბილი)"
+  },
+  {
+    id: "G-06",
+    group: "global",
+    severity: "consistency",
+    page: "ფუტერი · ქუთაისი · უჯარმა · ფასები",
+    url: "https://kurdiani.ge/kutaisi-project/ge/",
+    currentHtml: "ქუთაისზე: <mark>36,318</mark>, <mark>3.63 ჰა</mark>, <mark>წერილი N152</mark>, <mark>N1</mark>; ფუტერში: <mark>ალექსიძის ქ. N 6</mark>; დანარჩენ გვერდებზე: <mark>36 318</mark>, <mark>6,4 ჰექტარი</mark>, <mark>1000 კვ.მ</mark>.",
+    note_ka: "ათწილადებისა და ათასეულების ჩაწერა სხვადასხვაა (3.63 და 36,318 ინგლისური წესით vs 6,4 და 36 318 ქართულ-ევროპული წესით), ასევე ლათინური N გამოიყენება №-ის ნაცვლად.",
+    note_ru: "Разнобой в форматировании чисел (3.63 / 36,318 по-английски vs 6,4 / 36 318 по-грузински/европейски) и латинская N вместо знака №.",
+    optA: "ქართული სტანდარტით: ათასეულები ჰარით (36 318, 1 000), ათწილადი მძიმით (3,63 ჰა) და „№“",
+    optB: "დავტოვოთ წერტილი ათწილადებში (3.63), მხოლოდ N შევცვალოთ №-ით"
+  },
+  {
+    id: "G-07",
+    group: "global",
+    severity: "consistency",
+    page: "ქუთაისის კურორტი · ქუთაისის მიწა",
+    url: "https://kurdiani.ge/resort-complex-at-kutaisi-airport/",
+    currentHtml: "გვერდის &lt;title&gt; და ფუტერი ქუთაისის კურორტზე: <mark>— Kurdiani Architects</mark>; ქუთაისის მიწაზე: <mark>Kurdiani Architects-ის</mark>. სხვა ყველა ქართულ გვერდზე წერია <mark>ქურდიანი არქიტექტორები</mark>.",
+    note_ka: "ქართული გვერდების სათაურებში (Google-ში გამოსაჩენად) და ტექსტში ყველგან ქართული დასახელებაა, გარდა ქუთაისის ორი გვერდისა.",
+    note_ru: "В <title> и тексте почти всех грузинских страниц используется «ქურდიანი არქიტექტორები», кроме двух страниц Кутаиси, где осталась латиница «Kurdiani Architects».",
+    optA: "ქართულ გვერდებზე ტექსტსა და &lt;title&gt;-ში ყველგან „ქურდიანი არქიტექტორები“ (ლოგო დარჩეს ლათინური)",
+    optB: "სტუდიის სახელი ყველგან ლათინურით „Kurdiani Architects“ იყოს"
+  },
+
+  // ================= GROUP 2: CORE PAGES =================
+  {
+    id: "C-01",
+    group: "core",
+    severity: "style",
+    page: "მთავარი (/) · ჩვენ შესახებ (/about/)",
+    url: "https://kurdiani.ge/",
+    currentHtml: "მშენებლობის განხორციელება — <mark>პროექტის გატარება მშენებლობის გავლით</mark> დასრულებულ შენობამდე.",
+    ref: "EN: Taking a project through construction to a finished building.",
+    note_ka: "„გატარება ... გავლით“ ტავტოლოგიურია და ინგლისური ფრაზის სიტყვასიტყვით კალკია.",
+    note_ru: "«გატარება ... გავლით» — тавтология и дословная калька с английского «taking through».",
+    optA: "პროექტის ბოლომდე მიყვანა — მშენებლობის ეტაპიდან დასრულებულ შენობამდე.",
+    optB: "პროექტის თანხლება მშენებლობის მთელ ეტაპზე, დასრულებულ შენობამდე."
+  },
+  {
+    id: "C-02",
+    group: "core",
+    severity: "style",
+    page: "ფუტერი (ყველა ძირითადი გვერდი)",
+    url: "https://kurdiani.ge/#contact",
+    currentHtml: "მოგვიყევით თქვენი ნაკვეთის ან შენობის შესახებ და გეტყვით, <mark>რა შეიძლება მასზე გაკეთდეს</mark>.",
+    ref: "EN: Tell us about your plot or building and we will tell you what can be done with it.",
+    note_ka: "ნაკვეთისთვის „მასზე გაკეთდეს“ ნორმალურია, მაგრამ „შენობის“ შემდეგ ოდნავ უხერხულად ჟღერს („შენობაზე გაკეთდეს“).",
+    note_ru: "После «ნაკვეთის» («участка») фраза «მასზე გაკეთდეს» звучит нормально, но после «შენობის» («здания») — слегка шероховато.",
+    optA: "მოგვიყევით თქვენი ნაკვეთის ან შენობის შესახებ და გეტყვით, რა შეიძლება იქ გაკეთდეს.",
+    optB: "მოგვიყევით თქვენი ნაკვეთის ან შენობის შესახებ და გეტყვით, რა შესაძლებლობები აქვს."
+  },
+  {
+    id: "C-03",
+    group: "core",
+    severity: "style",
+    page: "ჩვენ შესახებ (/about/)",
+    url: "https://kurdiani.ge/about/",
+    currentHtml: "„შინაგანად თავს ქართველად ვგრძნობ, — ამბობს პაატა, — და იმედი მაქვს, რომ ჩემს ნამუშევრებსაც აქვს <mark>ქართული სურნელი</mark>.“",
+    note_ka: "თუ ეს პაატას ზუსტი ციტატაა, რა თქმა უნდა, უნდა დარჩეს. თუ თარგმანია (რუს. «грузинский дух/колорит»), ხომ არ სჯობს „ქართული სული“ ან „ქართული ხასიათი“?",
+    note_ru: "Если это точная авторская цитата Пааты — оставляем. Если перевод («грузинский дух/оттенок»), проверьте, естественно ли «ქართული სურნელი» («грузинский запах/аромат»).",
+    optA: "…ჩემს ნამუშევრებსაც აქვს ქართული სული.",
+    optB: "…ჩემს ნამუშევრებსაც აქვს ქართული ელფერი / ხასიათი."
+  },
+  {
+    id: "C-04",
+    group: "core",
+    severity: "style",
+    page: "ჩვენ შესახებ (/about/)",
+    url: "https://kurdiani.ge/about/",
+    currentHtml: "„ახლა კრისტალურად სუფთა ტბორი მაქვს, <mark>ბედნიერი თევზებით</mark>, და შემიძლია, <mark>რამდენი ხნითაც საჭიროა, დავტოვო</mark>.“",
+    note_ka: "„დავტოვო“ ოდნავ დაუმთავრებლად იკითხება (უყურადღებოდ / რამდენი ხნითაც მინდა). ასევე შესამოწმებელია, თავად ქეთის ციტატას ზუსტად შეესაბამება თუ არა.",
+    note_ru: "«დავტოვო» без уточнения («без присмотра») читается чуть оборванно; заодно стоит сверить точность цитаты с Кети.",
+    optA: "„ახლა კრისტალურად სუფთა ტბორი მაქვს, ბედნიერი თევზებით, და შემიძლია, რამდენი ხნითაც მჭირდება, უყურადღებოდ დავტოვო.“",
+    optB: "„…და შემიძლია, რამდენი ხნითაც საჭიროა, მშვიდად დავტოვო.“"
+  },
+  {
+    id: "C-05",
+    group: "core",
+    severity: "error",
+    page: "ფასები (/architect-fees/)",
+    url: "https://kurdiani.ge/architect-fees/",
+    currentHtml: "ჩვეულებრივ, <mark>არაუმეტეს ორ კვირაში</mark> იღებთ გეგმებს, ჭრილებსა და შენობის გამოსახულებებს.",
+    note_ka: "„არაუმეტეს“ მოითხოვს ნათესაობით ბრუნვას („არაუმეტეს ორი კვირისა“). „არაუმეტეს ორ კვირაში“ გრამატიკულად უხერხულია.",
+    note_ru: "После «არაუმეტეს» требуется родительный падеж («ორი კვირისა»), а «არაუმეტეს ორ კვირაში» грамматически неловко.",
+    optA: "ჩვეულებრივ, ორ კვირაში (ან უფრო მალე) იღებთ გეგმებს, ჭრილებსა და შენობის გამოსახულებებს.",
+    optB: "ჩვეულებრივ, ორ კვირამდე ვადაში იღებთ გეგმებს, ჭრილებსა და შენობის გამოსახულებებს."
+  },
+  {
+    id: "C-06",
+    group: "core",
+    severity: "style",
+    page: "ფასები (/architect-fees/)",
+    url: "https://kurdiani.ge/architect-fees/",
+    currentHtml: "1) „<mark>ასეთ რამეებს</mark> სწორედ ინჟინრები ითვლიან.“<br>2) „<mark>ამით დაწყება ღირს.</mark>“<br>3) „ფასის ათი ნაწილი: ერთი ესკიზია, ცხრა დანარჩენი სამუშაო, <mark>აქ სამ გადახდად</mark>.“",
+    note_ka: "სამი მცირე სტილისტური ადგილი ფასების გვერდზე: „ასეთ რამეებს“ ცოტა სასაუბროა, „ამით დაწყება ღირს“ და „აქ სამ გადახდად“ კი თარგმანს ჰგავს.",
+    note_ru: "Три мелких стилистических шероховатости на странице цен: разговорное «ასეთ რამეებს» («такие штуки») и две кальки.",
+    optA: "1) „ასეთ კონსტრუქციებს სწორედ ინჟინრები ითვლიან.“ · 2) „სწორედ ამით ჯობს დაწყება.“ · 3) „…ამ მაგალითში — სამ გადახდად.“",
+    optB: "დავტოვოთ უბრალო სასაუბრო ტონი, შევცვალოთ მხოლოდ 3-ე („ამ მაგალითში — სამ გადახდად“)"
+  },
+  {
+    id: "C-07",
+    group: "core",
+    severity: "error",
+    page: "სასტუმროების პროექტირება (/hotel-design/)",
+    url: "https://kurdiani.ge/hotel-design/",
+    currentHtml: "კახეთში კურორტ <mark>„უჯარმას“</mark> ესკიზი მზადაა, ახლა პროექტს ვათანხმებთ და მშენებლობის ნებართვებს ვიღებთ.",
+    note_ka: "ბრუნვის შეცდომა: „უჯარმა“ ნათესაობით ბრუნვაში იკვეცება → „უჯარმის“ (შეადარეთ: „უჯარმის ციხე“ სწორად წერია თვითონ უჯარმის გვერდზე).",
+    note_ru: "Явная падежная ошибка: перед «ესკიზი» нужен родительный падеж — «უჯარმის» (ср. «უჯარმის ციხე» на странице Уджармы), а не дательный «უჯარმას».",
+    optA: "კახეთში კურორტ „უჯარმის“ ესკიზი მზადაა…"
+  },
+  {
+    id: "C-08",
+    group: "core",
+    severity: "error",
+    page: "სასტუმროების პროექტირება · ქუთაისის კურორტი · როგორ ვმუშაობთ",
+    url: "https://kurdiani.ge/hotel-design/",
+    currentHtml: "1) „ნომრების <mark>კარები</mark> ბაღის გარშემო გალერეებზე გადის.“ (2 გვერდზე)<br>2) „როგორ ვმუშაობთ“-ზე ჩამონათვალში: „<mark>როდის გსურთ გახსნა</mark>“ (საცხოვრებელ სახლზეც ვრცელდება).",
+    note_ka: "1) ქართული ლიტერატურული ნორმით „კარი“ მრავლობითში არ იხმარება („ნომრების კარი“). 2) „გახსნა“ უხდება სასტუმროს/რესტორანს, მაგრამ კორპუსზე უფრო „დასრულება“.",
+    note_ru: "1) По литературной норме грузинского правильно «კარი» в ед. ч., а не разговорное «კარები». 2) «Когда хотите открыть» подходит отелям, а для жилых домов — «завершить».",
+    optA: "1) „ნომრების კარი ბაღის გარშემო გალერეებზე გადის.“ · 2) „როდის გსურთ დასრულება ან გახსნა“",
+    optB: "შევასწოროთ მხოლოდ „კარები“ → „კარი“"
+  },
+
+  // ================= GROUP 3: MICROSITES =================
+  {
+    id: "M-01",
+    group: "microsites",
+    severity: "error",
+    page: "საგარეჯოს 3D სეირნობა (/sagarejo-villa/walk/)",
+    url: "https://kurdiani.ge/sagarejo-villa/walk/",
+    currentHtml: "ქართული გვერდიდან „3D სეირნობა“ ხსნის <mark>სრულიად ინგლისურ გვერდს</mark>: <code>Exterior · Sagarejo House</code>, <code>Ground floor ±0</code>, <code>Kitchen</code>, <code>Living</code>, <code>Go round the house</code>, <code>Morning / Evening</code> (თუნდაც <code>?lang=ka</code> დაემატოს).",
+    note_ka: "უჯარმის 3D ტური (/ujarma/walk/?lang=ka) ქართულადაა თარგმნილი, საგარეჯოს 3D ტური კი მთლიანად ინგლისურადაა დარჩენილი.",
+    note_ru: "3D-тур Уджармы переведён на грузинский, а 3D-тур Сагареджо открывается целиком на английском даже с грузинской страницы.",
+    optA: "ვთარგმნოთ საგარეჯოს 3D ტურის მთელი ინტერფეისი ქართულად (უჯარმის მსგავსად)",
+    optB: "დავტოვოთ ინგლისურად და ღილაკზე მივაწეროთ „(ინგლისურად)“"
+  },
+  {
+    id: "M-02",
+    group: "microsites",
+    severity: "style",
+    page: "სახლი საგარეჯოში (/sagarejo-villa/)",
+    url: "https://kurdiani.ge/sagarejo-villa/",
+    currentHtml: "ქვესათაური: „<mark>მზარეულობა</mark>, სადილი და საუბარი მაგიდასთან“",
+    ref: "EN: Cooking, dining and talking at the table",
+    note_ka: "ქართულში „მზარეულობა“ უფრო მზარეულის პროფესიას ნიშნავს, ვიდრე სახლში კერძის მომზადებას.",
+    note_ru: "В грузинском «მზარეულობა» означает скорее профессию повара, а не домашнюю готовку.",
+    optA: "კერძის მომზადება, სადილი და საუბარი მაგიდასთან",
+    optB: "სამზარეულო, სადილი და საუბარი მაგიდასთან"
+  },
+  {
+    id: "M-03",
+    group: "microsites",
+    severity: "style",
+    page: "არაგველი (/aragveli/)",
+    url: "https://kurdiani.ge/aragveli/",
+    currentHtml: "1) დიაგრამაში: „<mark>თითო თითოეულ კოშკზე</mark>, ერთმანეთისკენ მიმართული“<br>2) ციფრებში: „<mark>დონე</mark>: 34“",
+    ref: "EN: One on each tower, facing each other · Levels: 34",
+    note_ka: "1) „თითო თითოეულ“ გამეორებაა. 2) „დონე: 34“ ინგლისური „34 levels“-ის კალკია — ხომ არ სჯობს „სართული: 34“ (თუ მიწისქვეშა/ტექნიკური დონეებიც შედის)?",
+    note_ru: "1) Повтор «თითო თითოეულ». 2) «დონე: 34» — калька с «34 levels»; уточните, оставить «დონე» (с учётом подземных уровней) или написать «სართული».",
+    optA: "1) „ორივე კოშკზე თითო, ერთმანეთისკენ დახრილი“ · 2) „სართული: 34“",
+    optB: "1) „ორივე კოშკზე თითო, ერთმანეთისკენ დახრილი“ · 2) დავტოვოთ „დონე: 34“"
+  },
+  {
+    id: "M-04",
+    group: "microsites",
+    severity: "style",
+    page: "არაგველი (/aragveli/) · ტორნადო (/hotel-tornado-project/)",
+    url: "https://kurdiani.ge/aragveli/",
+    currentHtml: "1) რენდერის წარწერები: „<mark>ახედვა ბაღიდან</mark>“ (არაგველი), „<mark>ახედვა დარბაზიდან</mark>“ (ტორნადო)<br>2) არაგველი: „მეტროს სადგურიდან <mark>პირდაპირ</mark> დაახლოებით 300 მეტრში.“",
+    ref: "EN: Looking up from the garden / hall · ~300 m in a straight line from the metro",
+    note_ka: "1) „ახედვა“ წარწერისთვის ცოტა უჩვეულოდ ჟღერს. 2) „პირდაპირ 300 მეტრში“ შეიძლება წაიკითხოს როგორც „წინ/პირდაპირ იარეთ“, ხოლო „პირდაპირი ხაზით“ ზუსტად გადმოსცემს მანძილს.",
+    note_ru: "1) «ახედვა ბაღიდან / დარბაზიდან» звучит непривычно как подпись к ракурсу. 2) «პირდაპირ» читается как «прямо [вперёд]», а «по прямой» точнее — «პირდაპირი ხაზით».",
+    optA: "1) „ხედი ქვემოდან, ბაღიდან / დარბაზიდან“ · 2) „მეტროს სადგურიდან პირდაპირი ხაზით დაახლოებით 300 მეტრში.“",
+    optB: "1) „ბაღიდან / დარბაზიდან ზემოთ“ · 2) „მეტროს სადგურიდან პირდაპირი ხაზით დაახლოებით 300 მეტრში.“"
+  },
+  {
+    id: "M-05",
+    group: "microsites",
+    severity: "style",
+    page: "უჯარმა (/ujarma/)",
+    url: "https://kurdiani.ge/ujarma/",
+    currentHtml: "1) „<mark>ფრენა ვიზუალიზაციაში</mark>, დღის სინათლიდან საღამოს განათებამდე.“<br>2) „მოდელი სურათებზე მარტივია და <mark>პირველად დაახლოებით 7 მბ იტვირთება</mark>.“<br>3) „<mark>ლავანდებს შორის</mark> ბილიკი კი მინის ფოიემდე მიდის.“",
+    note_ka: "1) რუსული «пролёт по визуализации»-ს კალკი. 2) „პირველად იტვირთება“ → „პირველ ჩატვირთვაზე“. 3) იმავე გვერდზე ზემოთ „ლავანდა“ მხოლობითშია, აქ კი მრავლობითში („ლავანდებს შორის“).",
+    note_ru: "1) Калька «пролёт по визуализации». 2) «პირველად იტვირთება» = «впервые грузится», точнее «при первой загрузке». 3) «ლავანდებს» во мн. ч. (выше на странице правильно в ед. ч. «ლავანდა»).",
+    optA: "1) „ვირტუალური ფრენა კურორტის თავზე…“ · 2) „…პირველ ჩატვირთვაზე დაახლოებით 7 მბ იტვირთება.“ · 3) „ლავანდის ბუჩქებს შორის ბილიკი…“",
+    optB: "შევასწოროთ მხოლოდ 2-ე და 3-ე, „ფრენა ვიზუალიზაციაში“ დავტოვოთ"
+  },
+  {
+    id: "M-06",
+    group: "microsites",
+    severity: "error",
+    page: "უჯარმის 3D ტური (/ujarma/walk/?lang=ka)",
+    url: "https://kurdiani.ge/ujarma/walk/?lang=ka",
+    currentHtml: "წინასწარი პროექტი. მცენარეები, ავეჯი და მოპირკეთება <mark>ნაჩვენებია მაგალითად</mark>.",
+    ref: "EN: Plants, furniture and finishes are shown as an example.",
+    note_ka: "„ნაჩვენებია მაგალითად“ კალკია („მაგალითად“ წინადადების ბოლოს ჩართული სიტყვასავით ჟღერს).",
+    note_ru: "«ნაჩვენებია მაგალითად» — калька с «показаны для примера»; в грузинском «მაგალითად» в конце фразы звучит как вводное «например».",
+    optA: "მცენარეები, ავეჯი და მოპირკეთება ნაჩვენებია საილუსტრაციოდ.",
+    optB: "მცენარეები, ავეჯი და მოპირკეთება სანიმუშოდ არის ნაჩვენები."
+  },
+  {
+    id: "M-07",
+    group: "microsites",
+    severity: "style",
+    page: "ქუთაისის კურორტი · ქუთაისის მიწა",
+    url: "https://kurdiani.ge/resort-complex-at-kutaisi-airport/",
+    currentHtml: "1) <mark>რგოლი სასტუმროები</mark> (ორივე გვერდზე)<br>2) <mark>ბურთის მოედანი</mark> და სათაური „<mark>ცურვა და ბურთით თამაში</mark>“",
+    ref: "EN: Ring hotels · ball court · Swimming and ball games",
+    note_ka: "1) „რგოლი სასტუმროები“ (არსებითი განსაზღვრებად) უხეშად ჟღერს — შეადარეთ „წრიული საცხოვრებელი კომპლექსი“ სხვა პროექტზე. 2) „ბურთის მოედანი“ ინგლისური ball court-ის კალკია.",
+    note_ru: "1) «რგოლი სასტუმროები» — дословная калька с «Ring hotels». 2) «ბურთის მოედანი» («площадка мяча») — калька с «ball court».",
+    optA: "1) „წრიული სასტუმროები“ (ან „რგოლისებრი სასტუმროები“) · 2) „სათამაშო მოედანი“ და „ცურვა და სპორტული თამაშები“",
+    optB: "1) „რგოლისებრი სასტუმროები“ · 2) „მრავალფუნქციური სპორტული მოედანი“ და „აუზი და სპორტული მოედნები“"
+  },
+  {
+    id: "M-08",
+    group: "microsites",
+    severity: "style",
+    page: "ქუთაისის კურორტი (/resort-complex-at-kutaisi-airport/)",
+    url: "https://kurdiani.ge/resort-complex-at-kutaisi-airport/",
+    currentHtml: "1) „გარედან მოხრილი ლითონის <mark>ფარები ერთმანეთს ფარავს</mark>…“<br>2) „81 ნომერი <mark>გარეთ გარსის</mark> თეთრ პანელებს შორის მინის ზოლებიდან <mark>იყურება</mark>.“<br>3) „36 318 მ² ერთიანი <mark>არასასოფლო-სამეურნეო საკუთრებით</mark>“",
+    note_ka: "1) ტავტოლოგია „ფარები… ფარავს“. 2) „გარეთ გარსის… იყურება“ გადატვირთულია. 3) იურიდიულად „არასასოფლო-სამეურნეო“ არის მიწის სტატუსი/დანიშნულება და არა საკუთრება.",
+    note_ru: "1) Тавтология «ფარები… ფარავს». 2) Перегруженное «გარეთ გარსის… იყურება». 3) Юридически несельскохозяйственным бывает статус/назначение земли, а не «собственность».",
+    optA: "1) „ლითონის მოხრილი პანელები/ფარები ერთმანეთს გადაფარავს…“ · 2) „81 ნომერი თეთრ პანელებს შორის მოქცეული მინის ზოლებით გარეთ იხსნება.“ · 3) „ერთიანი არასასოფლო-სამეურნეო დანიშნულების ნაკვეთი“",
+    optB: "შევასწოროთ მხოლოდ 3-ე (იურიდიული ფორმულირება)"
+  },
+  {
+    id: "M-09",
+    group: "microsites",
+    severity: "error",
+    page: "ქუთაისის მიწა (/kutaisi-project/ge/)",
+    url: "https://kurdiani.ge/kutaisi-project/ge/",
+    currentHtml: "1) „<mark>ტექნოჰაბი კი საკონფერენციო ნაკადს მოაქვს</mark>“<br>2) იმავე ბლოკში ზემოთ წერია <mark>ქუთაისის ტექჰაბი</mark>, ქვემოთ კი <mark>ტექნოჰაბი</mark>.",
+    note_ka: "აშკარა გრამატიკული შეცდომა: ზმნას „მოაქვს“ სუბიექტი მიცემითში სჭირდება, ობიექტი კი სახელობითში („ტექნოჰაბს მოაქვს საკონფერენციო ნაკადი“), ან სხვა ზმნა („ქმნის“). პლუს ტექჰაბი/ტექნოჰაბი ერთიანი უნდა იყოს.",
+    note_ru: "Явная грамматическая ошибка с глаголом «მოაქვს»: субъект должен быть в дательном, объект — в именительном («ტექნოჰაბს მოაქვს საკონფერენციო ნაკადი»). Плюс разнобой ტექჰაბი / ტექნოჰაბი.",
+    optA: "„ტექნოჰაბს კი საკონფერენციო ნაკადი მოაქვს“ (და ყველგან „ტექნოჰაბი“)",
+    optB: "„ტექნოჰაბი კი საკონფერენციო ნაკადს ქმნის“ (და ყველგან „ტექნოჰაბი“)"
+  },
+  {
+    id: "M-10",
+    group: "microsites",
+    severity: "error",
+    page: "ქუთაისის მიწა (/kutaisi-project/ge/)",
+    url: "https://kurdiani.ge/kutaisi-project/ge/",
+    currentHtml: "1) „<mark>საქართველოს გაერთიანებული აეროპორტების</mark> მეშვეობით“ (სხვაგან სწორადაა „საქართველოს აეროპორტების გაერთიანება“)<br>2) „ნაგებობები რკინიგზასთან ახლოს თანხმდება <mark>GR-თან</mark> (2019).“<br>3) თარიღის აცდენა: ტექსტში <mark>2026 წლის 31 ივლისისთვის</mark>, ფუტერში <mark>2026 წლის 30 ივლისის მდგომარეობით</mark>.",
+    note_ka: "1) კომპანიის ოფიციალური ქართული სახელწოდებაა „საქართველოს აეროპორტების გაერთიანება“. 2) GR ინგლისური აბრევიატურაა (Georgian Railway). 3) გადასამოწმებელია ზუსტი თარიღი — 30 თუ 31 ივლისი.",
+    note_ru: "1) Официальное название UAG — «საქართველოს აეროპორტების გაერთიანება», а не калька «გაერთიანებული აეროპორტები». 2) GR — английская аббревиатура. 3) Расхождение дат на одной странице: 30 vs 31 июля.",
+    optA: "1) „საქართველოს აეროპორტების გაერთიანების მეშვეობით“ · 2) „…თანხმდება „საქართველოს რკინიგზასთან“ (2019).“ · 3) ორივეგან ერთი თარიღი (მიუთითეთ კომენტარში: 30 თუ 31)"
+  },
+  {
+    id: "M-11",
+    group: "microsites",
+    severity: "error",
+    page: "ქუთაისის მიწა (/kutaisi-project/ge/)",
+    url: "https://kurdiani.ge/kutaisi-project/ge/",
+    currentHtml: "1) „<mark>ინდექსი ჩამოთვლის რა არის საქმეში</mark> და ასევე ღიად — რა რჩება მოსამზადებელი…“<br>2) „ევროკავშირისა და ბრიტანეთის <mark>ვიზიტებმა</mark> 2026 წლის პირველ ნახევარში <mark>რეკორდი დაამყარეს</mark> (+23.4%)“",
+    note_ka: "1) აკლია მძიმე „რა“-ს წინ. 2) უსულო ქვემდებარესთან ლიტერატურულ ქართულში ზმნა მხოლობითში ჯობს („დაამყარა“), ხოლო „ვიზიტებმა რეკორდი დაამყარა“ ჯობს ბუნებრივად გადაეწყოს.",
+    note_ru: "1) Пропущена запятая перед «რა». 2) С неодушевлённым подлежащим в литературном грузинском глагол ставится в ед. ч. («დაამყარა»), а саму кальку лучше сделать живее.",
+    optA: "1) „ინდექსი ჩამოთვლის, რა არის საქმეში და ასევე ღიად უთითებს, რა რჩება მოსამზადებელი…“ · 2) „…ვიზიტების რაოდენობამ რეკორდულ ნიშნულს მიაღწია (+23,4%)“",
+    optB: "1) მხოლოდ მძიმის დამატება · 2) „…ვიზიტებმა რეკორდი დაამყარა“"
+  },
+  {
+    id: "M-12",
+    group: "microsites",
+    severity: "style",
+    page: "ქუთაისის მიწა (/kutaisi-project/ge/)",
+    url: "https://kurdiani.ge/kutaisi-project/ge/",
+    currentHtml: "სათაური: „<mark>წყალტუბოს სათამაშო უპირატესობა</mark>“<br>ტექსტში: „აქ განიხილება როგორც <mark>ოფციონალობა</mark> და არა ძირითადი სცენარი.“",
+    ref: "EN: Tskaltubo's gaming advantage · Treated here as optionality",
+    note_ka: "სიტყვა „ბიზნესის“ გარეშე „სათამაშო უპირატესობა“ ბუნდოვნად ჟღერს (სათამაშო/თამაში). „ოფციონალობა“ კი ინგლისური optionality-ის ხისტი კალკია.",
+    note_ru: "Без слова «ბიზნესის» заголовок «სათამაშო უპირატესობა» звучит двусмысленно («игровое/игрушечное»), а «ოფციონალობა» — тяжёлая калька с «optionality».",
+    optA: "„წყალტუბოს სამორინეს შეღავათი“ (ან „სათამაშო ბიზნესის უპირატესობა“) · „აქ განიხილება როგორც დამატებითი შესაძლებლობა და არა ძირითადი სცენარი.“",
+    optB: "„წყალტუბოს სათამაშო ბიზნესის უპირატესობა“ · „აქ განიხილება როგორც დამატებითი ოფცია…“"
+  },
+  {
+    id: "M-13",
+    group: "microsites",
+    severity: "style",
+    page: "ქუთაისის მიწა (/kutaisi-project/ge/)",
+    url: "https://kurdiani.ge/kutaisi-project/ge/",
+    currentHtml: "ინგლისური ბიზნეს-ტერმინები ქართულ ტექსტში: <mark>select-service ან upper-midscale ბრენდი</mark>, <mark>meet-and-greet</mark>, <mark>e-commerce ფულფილმენტი</mark>, <mark>fly-in მოთხოვნისთვის</mark>, <mark>გამოყენების მიქსი</mark>, <mark>რითეილი</mark>, <mark>რისკშემცირებული გზა</mark> + ორი PDF ბრიფი „(ინგლისურად)“ მინიშნების გარეშე.",
+    note_ka: "ინვესტორების გვერდზე დასაშვებია საერთაშორისო ტერმინები, მაგრამ ზოგიერთი („fly-in მოთხოვნა“, „გამოყენების მიქსი“, „რისკშემცირებული“) ქართულად მძიმედ იკითხება. როგორ სჯობს?",
+    note_ru: "На инвесторской странице много англицизмов и тяжёлых композитов, а у двух PDF-брифов нет пометки «(ინგლისურად)» (на Уджарме такая пометка есть).",
+    optA: "მძიმე კალკები ვთარგმნოთ („საცალო ვაჭრობა“, „დაბალრისკიანი გზა“, „მრავალფუნქციური გამოყენება“, „ავიამგზავრთა მოთხოვნა“) და PDF-ებს მივაწეროთ „(ინგლისურად)“",
+    optB: "ბიზნეს-ტერმინები დავტოვოთ ინვესტორებისთვის, მხოლოდ PDF-ებს მივაწეროთ „(ინგლისურად)“"
+  },
+
+  // ================= GROUP 4: CASE STUDIES =================
+  {
+    id: "P-01",
+    group: "cases",
+    severity: "error",
+    page: "კაფის პროექტი ელიავაზე · პროექტები",
+    url: "https://kurdiani.ge/cafe-project-at-eliava-str-in-tbilisi-georgia/",
+    currentHtml: "სათაური და &lt;title&gt;: <mark>კაფის პროექტი</mark> ელიავას ქუჩაზე, თბილისი",
+    note_ka: "ბრუნვის შეცდომა: სიტყვა „კაფე“ (-ე ფუძიანი) ნათესაობითში არ იკვეცება — სწორია „კაფეს პროექტი“ (უჯარმის გვერდზე სწორად წერია „კაფეს მაგიდები“!).",
+    note_ru: "Явная ошибка склонения в заголовке и на /projects/: слово «კაფე» (на -ე) не усекается — правильно «კაფეს პროექტი» (на Уджарме верно написано «კაფეს მაგიდები»).",
+    optA: "კაფეს პროექტი ელიავას ქუჩაზე, თბილისი"
+  },
+  {
+    id: "P-02",
+    group: "cases",
+    severity: "error",
+    page: "სპირალი. სამების ტაძრის პროექტი (/orthodox-church-project/)",
+    url: "https://kurdiani.ge/orthodox-church-project/",
+    currentHtml: "1) ეპიგრაფი: „<mark>დასაბამად ქმნა ღმერთმა ცაი და ქუეყანაი.</mark>“ (დაბადება 1:1)<br>2) ფილმის ბმულების რიგი ქართულ გვერდზე: <mark>უყურეთ რუსულად · უყურეთ ინგლისურად · უყურეთ ქართულად</mark>",
+    note_ka: "1) ბიბლიის ძველქართულ კანონიკურ ტექსტშია „ღმერთმან“ და „ცაჲ და ქუეყანაჲ“ — აქ ძველი და ახალი ფორმები შერეულია. 2) ქართულ გვერდზე ქართული ფილმი პირველი უნდა იდგეს.",
+    note_ru: "1) В библейской цитате смешаны старая («ცაი და ქუეყანაი») и современная («ღმერთმა») орфография. 2) На грузинской странице ссылка на грузинский фильм стоит последней — после русского и английского.",
+    optA: "1) ძველქართული კანონიკური: „დასაბამად ქმნა ღმერთმან ცაჲ და ქუეყანაჲ.“ · 2) პირველი იყოს „უყურეთ ქართულად“",
+    optB: "1) თანამედროვე ქართული: „თავდაპირველად ღმერთმა შექმნა ცა და მიწა.“ · 2) პირველი იყოს „უყურეთ ქართულად“"
+  },
+  {
+    id: "P-03",
+    group: "cases",
+    severity: "style",
+    page: "სპირალი. სამების ტაძრის პროექტი (/orthodox-church-project/)",
+    url: "https://kurdiani.ge/orthodox-church-project/",
+    currentHtml: "1) „<mark>ააცალეთ</mark> ტაძარს ზედა ნაწილი და შიგნით ყვავილს დაინახავთ.“<br>2) „ინტერიერის მოწყობა <mark>ახალი შემოთავაზებაა</mark>“",
+    note_ka: "1) „ააცალეთ“ ტაძრისთვის ცოტა სასაუბროა (იქვე სურათის alt-ში წერია „ზედა ნაწილი მოხსნილია“). 2) „ახალი შემოთავაზებაა“ ოდნავ კალკს ჰგავს.",
+    note_ru: "1) «ააცალეთ» («сдерите/снимите») чуть разговорно для собора. 2) «ახალი შემოთავაზებაა» («новое предложение») слегка калькировано.",
+    optA: "1) „მოხსენით ტაძარს ზედა ნაწილი…“ · 2) „ინტერიერის გადაწყვეტა ახალი ვერსიაა“",
+    optB: "1) „ააცალეთ“ კარგად და ცოცხლად ჟღერს, შევცვალოთ მხოლოდ 2-ე"
+  },
+  {
+    id: "P-04",
+    group: "cases",
+    severity: "error",
+    page: "გოთუას სამედიცინო ცენტრი (/allergy-immunology-polyclinic-tbilisi-georgia/)",
+    url: "https://kurdiani.ge/allergy-immunology-polyclinic-tbilisi-georgia/",
+    currentHtml: "ბმული: „<mark>გახსნის შესახებ „ინტერპრესნიუსი“ წერდა</mark>“ → მიდის <strong>ინგლისურ</strong> სტატიაზე (<code>interpressnews.ge/en/article/148167-...</code>). ასევე ტექსტსა და სლაიდერზე დარჩენილია სიტყვა „პოლიკლინიკა“.",
+    note_ka: "ქართული გვერდიდან „ინტერპრესნიუსის“ ქართული ვერსიის ბმული ჯობს (თუ არსებობს). ასევე შესამოწმებელია, ისტორიულ კონტექსტში „პოლიკლინიკა“ დავტოვოთ თუ ყველგან „კლინიკა / სამედიცინო ცენტრი“ იყოს.",
+    note_ru: "Ссылка на Interpressnews с грузинской страницы ведёт на английскую статью (/en/article/...). Плюс проверьте: оставить ли «პოლიკლინიკა» в тексте/слайдере или заменить на «კლინიკა».",
+    optA: "შევცვალოთ ბმული ქართულ IPN სტატიაზე, ტექსტში „პოლიკლინიკა“ დავტოვოთ (თავიდან ასე პროექტდებოდა)",
+    optB: "შევცვალოთ ბმული ქართულზე და სლაიდერზეც „პოლიკლინიკა“ → „კლინიკა“"
+  },
+  {
+    id: "P-05",
+    group: "cases",
+    severity: "style",
+    page: "სასტუმრო „სავანეთი“ · სასტუმროების პროექტირება",
+    url: "https://kurdiani.ge/hotel-savaneti-in-ikalto-georgia/",
+    currentHtml: "1) „ერთი გასახდელი ნაწილობრივ <mark>სახლშია მოყოლილი</mark>“ (2 გვერდზე)<br>2) „წვრილი ბაგირებით მაგრდება, როგორც <mark>ბორბალი მანებით</mark>“<br>3) „შესასვლელთან კი <mark>ვარდები მიცოცავს</mark>.“",
+    note_ka: "1) „სახლშია მოყოლილი“ სასაუბროა. 2) „მანა“ (ბორბლის სხივი/спица) სწორი, მაგრამ იშვიათი სიტყვაა — ყველა მკითხველი გაიგებს? 3) ვარდებისთვის „მიცოცავს“ ცოტა ხისტია.",
+    note_ru: "1) «სახლშია მოყოლილი» — разговорно. 2) «ბორბალი მანებით» («колесо спицами») — словарное, но редкое слово; поймёт ли читатель? 3) «ვარდები მიცოცავს» («розы ползут»).",
+    optA: "1) „…ნაწილობრივ შენობაშია მოქცეული“ · 2) „როგორც ბორბალი მანებით“ დავტოვოთ · 3) „შესასვლელთან კი ხვიარა ვარდები ადის.“",
+    optB: "1) „…შენობაშია მოქცეული“ · 2) „როგორც ველოსიპედის ბორბალი სხივებით“ · 3) „შესასვლელთან კი ვარდები ეხვევა.“"
+  },
+  {
+    id: "P-06",
+    group: "cases",
+    severity: "error",
+    page: "ერაყის საელჩოს პროექტი (/iraki-embassy-tbilisi-project/)",
+    url: "https://kurdiani.ge/iraki-embassy-tbilisi-project/",
+    currentHtml: "მათ სანახავად პაატა ქურდიანი სპეციალურად ბერლინში გაემგზავრა და იქ ყველაზე მეტად <mark>სწორედ მათ გააოცეს</mark>.",
+    note_ka: "გრამატიკული ხარვეზი: გამეორებულია „მათ… მათ“, ხოლო „მათ გააოცეს“ უსულო ქვემდებარით და დამატების გარეშე უხერხულად ჟღერს.",
+    note_ru: "Грамматическая неточность: повтор «მათ… მათ» и обрывочная конструкция «მათ გააოცეს» без объекта («удивили [кого?]»).",
+    optA: "…და იქ ყველაზე მეტად სწორედ ამ ქანდაკებებმა გააოცა.",
+    optB: "…და იქ ყველაზე დიდი შთაბეჭდილება სწორედ მათ მოახდინა."
+  },
+  {
+    id: "P-07",
+    group: "cases",
+    severity: "style",
+    page: "ტორნადო · ტალღა · არაგველი",
+    url: "https://kurdiani.ge/hotel-tornado-project/",
+    currentHtml: "1) ტორნადო: „ოთხი <mark>გლუვი</mark> კედელი კოშკს გარს უვლის…“ (არაგველი: „<mark>გლუვი</mark> ღია ზოლი“)<br>2) ტალღა: „სახლი წყლის გასწვრივ <mark>წევს</mark>, როგორც ახლახან მოსული ტალღა.“",
+    ref: "RU/EN: плавная / гладкая · лежит вдоль воды",
+    note_ka: "1) „გლუვი“ ქართულში ზედაპირის სიგლუვეს ნიშნავს და არა „плавный / curved“-ს. 2) „სახლი წყლის გასწვრივ წევს“ — მხატვრული მეტაფორაა; შეამოწმეთ, ბუნებრივად ჟღერს თუ ჯობს „გადაჭიმულია“.",
+    note_ru: "1) «გლუვი» означает «гладкий на ощупь», а не «плавно изогнутый». 2) «სახლი წევს» («дом лежит вдоль воды») — проверьте, естественно ли звучит образ.",
+    optA: "1) „ოთხი რბილად მოხრილი კედელი…“ · 2) „სახლი წყლის გასწვრივ წევს“ დავტოვოთ (კარგი მეტაფორაა)",
+    optB: "1) „ოთხი მომრგვალებული კედელი…“ · 2) „სახლი წყლის გასწვრივაა გადაჭიმული…“"
+  },
+  {
+    id: "P-08",
+    group: "cases",
+    severity: "consistency",
+    page: "ალექსიძე · CGC · როგორ ვმუშაობთ",
+    url: "https://kurdiani.ge/condominium-on-aleksidze-str-tbilisi-georgia/",
+    currentHtml: "1) ალექსიძე: „ამ ხნის განმავლობაში მხოლოდ ერთი ბინა <mark>გადაიყიდა</mark>“<br>2) CGC ოფისი: „დაახლოებით 60-გრადუსიანი. არქიტექტორის თქმით, <mark>იქ მოსახერხებელია</mark>.“<br>3) CGC რეკონსტრუქცია: <mark>ყვითელ კოლოფებად</mark> vs „როგორ ვმუშაობთ“: <mark>ყვითელ ყუთებად</mark>",
+    note_ka: "1) „გადაიყიდა“ რუსული «перепродали»-ს კალკს ჰგავს. 2) „იქ მოსახერხებელია“ ცოტა დაუმთავრებელია. 3) ერთსა და იმავე დეტალზე ორი სხვადასხვა სიტყვაა (კოლოფი / ყუთი).",
+    note_ru: "1) «გადაიყიდა» — калька с «перепродали». 2) «იქ მოსახერხებელია» — чуть оборванно. 3) Один и тот же элемент CGC назван на одной странице «კოლოფი», на другой «ყუთი».",
+    optA: "1) „…მხოლოდ ერთ ბინას შეეცვალა მფლობელი“ · 2) „…ეს კუთხეები სრულიად მოსახერხებელია.“ · 3) ორივეგან „ყვითელ კოლოფებად“",
+    optB: "შევასწოროთ მხოლოდ 3-ე (ორივეგან „კოლოფი“ ან „ყუთი“)"
+  },
+  {
+    id: "P-09",
+    group: "cases",
+    severity: "style",
+    page: "ბაკურიანი · ეზიდების კულტურული ცენტრი",
+    url: "https://kurdiani.ge/hotel-project-in-bakuriani/",
+    currentHtml: "1) ბაკურიანი: „ბაკურიანი 1 600 მეტრზე მაღლა მდებარეობს და <mark>გამჭოლი მოძრაობა აქ არ არის</mark>.“<br>2) ეზიდების ცენტრი: „შესასვლელთან ჩრდილს <mark>თაღედი</mark> ქმნის.“",
+    note_ka: "1) „გამჭოლი მოძრაობა“ — რუსული «сквозного движения нет»-ის კალკი; „გამჭოლი გზა არ გადის“ უფრო ბუნებრივია. 2) „თაღედი“ (არკადა) მშვენიერი კლასიკური არქიტექტურული სიტყვაა — უბრალოდ დაადასტურეთ, რომ დავტოვოთ.",
+    note_ru: "1) «გამჭოლი მოძრაობა» — калька со «сквозного движения нет». 2) «თაღედი» («аркада») — отличный классический термин; просто подтвердите, что оставляем его (не «თაღები»).",
+    optA: "1) „…და გამჭოლი გზა აქ არ გადის.“ · 2) „თაღედი“ აუცილებლად დავტოვოთ!",
+    optB: "1) „…და გზა აქ მთავრდება.“ · 2) „თაღები“ (უფრო მარტივი სიტყვა)"
+  }
+];
+
+let uiLang = "ka";
+let activeFilter = "all";
+let state = { reviewer: "", answers: {} };
+let loadedLinkInfo = null;
+
+function encodePayload(obj) {
+  const bytes = new TextEncoder().encode(JSON.stringify(obj));
+  let bin = "";
+  bytes.forEach(b => { bin += String.fromCharCode(b); });
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function decodePayload(str) {
+  let b64 = str.replace(/-/g, "+").replace(/_/g, "/");
+  while (b64.length % 4) b64 += "=";
+  const bin = atob(b64);
+  const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+
+function tryLoadFromHash() {
+  const m = location.hash.match(/^#r=([A-Za-z0-9_-]+)$/);
+  if (!m) return false;
+  try {
+    const p = decodePayload(m[1]);
+    const restored = { reviewer: p.r || "", answers: {} };
+    let count = 0;
+    if (p.a && typeof p.a === "object") {
+      Object.entries(p.a).forEach(([id, arr]) => {
+        if (Array.isArray(arr)) {
+          restored.answers[id] = {
+            choice: arr[0] || "",
+            custom: arr[1] || "",
+            comment: arr[2] || ""
+          };
+          if (arr[0]) count++;
+        }
+      });
+    }
+    state = restored;
+    loadedLinkInfo = { count, who: restored.reviewer };
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
+if (!tryLoadFromHash()) {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) state = Object.assign(state, JSON.parse(saved));
+  } catch (_) {}
+}
+
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+  updateProgress();
+}
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(showToast._timer);
+  showToast._timer = setTimeout(() => t.classList.remove("show"), 3200);
+}
+
+function getAnswer(id) {
+  return state.answers[id] || { choice: "", custom: "", comment: "" };
+}
+
+function isAnswered(id) {
+  const a = getAnswer(id);
+  if (!a.choice) return false;
+  if (a.choice === "custom") return a.custom.trim().length > 0;
+  return true;
+}
+
+function updateProgress() {
+  const total = ITEMS.length;
+  const done = ITEMS.filter(it => isAnswered(it.id)).length;
+  const pct = Math.round((done / total) * 100);
+  document.getElementById("topStats").textContent = `${done} / ${total} (${pct}%)`;
+  document.getElementById("progressFill").style.width = `${pct}%`;
+  document.getElementById("dockStatus").innerHTML =
+    `${UI[uiLang].answered}: <strong>${done} / ${total}</strong>`;
+}
+
+function applyUiText() {
+  const u = UI[uiLang];
+  document.documentElement.lang = uiLang;
+  document.getElementById("t-title").textContent = u.title;
+  document.getElementById("t-lead").textContent = u.lead;
+  document.getElementById("stepsBox").innerHTML = u.steps.map(s => `<div class="step">${s}</div>`).join("");
+  document.getElementById("reviewerName").placeholder = u.reviewerPlaceholder;
+  document.getElementById("f-all").textContent = `${u.fAll} (${ITEMS.length})`;
+  document.getElementById("f-error").textContent = `${u.fError} (${ITEMS.filter(i=>i.severity==="error").length})`;
+  document.getElementById("f-consistency").textContent = `${u.fConsistency} (${ITEMS.filter(i=>i.severity==="consistency").length})`;
+  document.getElementById("f-style").textContent = `${u.fStyle} (${ITEMS.filter(i=>i.severity==="style").length})`;
+  document.getElementById("f-pending").textContent = `${u.fPending} (${ITEMS.filter(i=>!isAnswered(i.id)).length})`;
+  document.getElementById("btnCopy").textContent = u.btnCopy;
+  document.getElementById("btnLink").textContent = u.btnLink;
+  document.getElementById("btnDownload").textContent = u.btnDownload;
+  document.getElementById("btnImport").textContent = u.btnImport;
+  document.getElementById("btnReset").textContent = u.btnReset;
+  document.getElementById("emptyMsg").textContent = u.empty;
+  if (loadedLinkInfo) {
+    const b = document.getElementById("linkBanner");
+    document.getElementById("linkBannerText").textContent = u.loadedFromLink(loadedLinkInfo.count, loadedLinkInfo.who);
+    b.classList.add("show");
+  }
+  updateProgress();
+}
+
+function escapeHtml(s) {
+  return String(s || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function matchesFilter(item) {
+  if (activeFilter === "all") return true;
+  if (activeFilter === "pending") return !isAnswered(item.id);
+  return item.severity === activeFilter;
+}
+
+function render() {
+  const u = UI[uiLang];
+  const app = document.getElementById("app");
+  app.innerHTML = "";
+  let visibleCount = 0;
+
+  GROUPS.forEach(group => {
+    const groupItems = ITEMS.filter(it => it.group === group.id && matchesFilter(it));
+    if (!groupItems.length) return;
+    visibleCount += groupItems.length;
+
+    const sec = document.createElement("section");
+    sec.className = "group";
+    sec.innerHTML = `<h2>${escapeHtml(uiLang === "ka" ? group.title_ka : group.title_ru)}</h2>
+      <p class="group-desc">${escapeHtml(uiLang === "ka" ? group.desc_ka : group.desc_ru)}</p>`;
+
+    groupItems.forEach(item => {
+      const ans = getAnswer(item.id);
+      const sevLabel = item.severity === "error" ? u.bError :
+                       item.severity === "consistency" ? u.bConsistency : u.bStyle;
+
+      const card = document.createElement("article");
+      card.className = "card" + (isAnswered(item.id) ? " answered" : "");
+      card.dataset.id = item.id;
+
+      const opts = [
+        { key: "keep", tag: "✅", text: u.keep },
+        { key: "A", tag: `✨ ${u.varA}:`, text: item.optA }
+      ];
+      if (item.optB) opts.push({ key: "B", tag: `💬 ${u.varB}:`, text: item.optB });
+      opts.push({ key: "custom", tag: `✍️ ${u.custom}`, text: "" });
+
+      const optsHtml = opts.map(o => {
+        const checked = ans.choice === o.key;
+        return `<label class="opt${checked ? " selected" : ""}">
+          <input type="radio" name="opt_${item.id}" value="${o.key}" ${checked ? "checked" : ""}>
+          <div class="opt-body">
+            <span class="opt-tag">${escapeHtml(o.tag)}</span>
+            ${o.text ? `<span class="opt-val">${escapeHtml(o.text)}</span>` : ""}
+            ${o.key === "custom" ? `<textarea class="custom-input" rows="2" placeholder="${escapeHtml(u.customPh)}">${escapeHtml(ans.custom)}</textarea>` : ""}
+          </div>
+        </label>`;
+      }).join("");
+
+      card.innerHTML = `
+        <div class="card-head">
+          <div class="meta-left">
+            <span class="item-id">${item.id}</span>
+            <span class="badge ${item.severity}">${escapeHtml(sevLabel)}</span>
+            <span style="font-size:13px;color:var(--muted)">${escapeHtml(item.page)}</span>
+          </div>
+          <a class="page-link" href="${item.url}" target="_blank" rel="noopener">${escapeHtml(u.openPage)}</a>
+        </div>
+        <div class="current-box">
+          <div class="box-label">${escapeHtml(u.nowLabel)}</div>
+          <div class="current-text">${item.currentHtml}</div>
+          ${item.ref ? `<div class="ref-text">${escapeHtml(item.ref)}</div>` : ""}
+        </div>
+        <p class="note">${escapeHtml(uiLang === "ka" ? item.note_ka : item.note_ru)}</p>
+        <div class="options">${optsHtml}</div>
+        <div class="comment-wrap">
+          <label>${escapeHtml(u.commentLbl)}</label>
+          <input type="text" class="comment-input" value="${escapeHtml(ans.comment)}" placeholder="${escapeHtml(u.commentPh)}">
+        </div>
+      `;
+
+      card.querySelectorAll('input[type="radio"]').forEach(radio => {
+        radio.addEventListener("change", () => {
+          const cur = getAnswer(item.id);
+          cur.choice = radio.value;
+          state.answers[item.id] = cur;
+          saveState();
+          card.querySelectorAll(".opt").forEach(el => el.classList.remove("selected"));
+          radio.closest(".opt").classList.add("selected");
+          card.classList.toggle("answered", isAnswered(item.id));
+          if (radio.value === "custom") {
+            const ta = card.querySelector(".custom-input");
+            if (ta) ta.focus();
+          }
+          document.getElementById("f-pending").textContent =
+            `${UI[uiLang].fPending} (${ITEMS.filter(i=>!isAnswered(i.id)).length})`;
+        });
+      });
+
+      const customInput = card.querySelector(".custom-input");
+      if (customInput) {
+        customInput.addEventListener("focus", () => {
+          const r = card.querySelector('input[value="custom"]');
+          if (!r.checked) { r.checked = true; r.dispatchEvent(new Event("change")); }
+        });
+        customInput.addEventListener("input", () => {
+          const cur = getAnswer(item.id);
+          cur.choice = "custom";
+          cur.custom = customInput.value;
+          state.answers[item.id] = cur;
+          saveState();
+          card.classList.toggle("answered", isAnswered(item.id));
+          document.getElementById("f-pending").textContent =
+            `${UI[uiLang].fPending} (${ITEMS.filter(i=>!isAnswered(i.id)).length})`;
+        });
+      }
+
+      const commentInput = card.querySelector(".comment-input");
+      commentInput.addEventListener("input", () => {
+        const cur = getAnswer(item.id);
+        cur.comment = commentInput.value;
+        state.answers[item.id] = cur;
+        saveState();
+      });
+
+      sec.appendChild(card);
+    });
+
+    app.appendChild(sec);
+  });
+
+  document.getElementById("emptyMsg").style.display = visibleCount ? "none" : "block";
+  applyUiText();
+}
+
+function buildExportObject() {
+  return {
+    site: "https://kurdiani.ge/",
+    exportedAt: new Date().toISOString(),
+    reviewer: state.reviewer || "",
+    summary: {
+      total: ITEMS.length,
+      answered: ITEMS.filter(i => isAnswered(i.id)).length
+    },
+    decisions: ITEMS.map(it => {
+      const a = getAnswer(it.id);
+      let chosenText = "";
+      if (a.choice === "keep") chosenText = "[KEEP AS IS]";
+      else if (a.choice === "A") chosenText = it.optA;
+      else if (a.choice === "B") chosenText = it.optB || "";
+      else if (a.choice === "custom") chosenText = a.custom.trim();
+      return {
+        id: it.id,
+        severity: it.severity,
+        page: it.page,
+        url: it.url,
+        choice: a.choice || "unanswered",
+        chosenText,
+        comment: a.comment.trim()
+      };
+    })
+  };
+}
+
+function buildShareUrl() {
+  const compact = { r: (state.reviewer || "").trim(), a: {} };
+  ITEMS.forEach(it => {
+    const a = getAnswer(it.id);
+    if (a.choice || (a.comment && a.comment.trim())) {
+      compact.a[it.id] = [a.choice || "", (a.custom || "").trim(), (a.comment || "").trim()];
+    }
+  });
+  const base = location.href.split("#")[0];
+  return `${base}#r=${encodePayload(compact)}`;
+}
+
+function buildReadableText(exp) {
+  const lines = [
+    `kurdiani.ge — Georgian Native Review Feedback`,
+    `Reviewer: ${exp.reviewer || "—"} | Date: ${exp.exportedAt.slice(0,10)} | Answered: ${exp.summary.answered}/${exp.summary.total}`,
+    ``
+  ];
+  exp.decisions.forEach(d => {
+    if (d.choice === "unanswered" && !d.comment) return;
+    lines.push(`[${d.id}] (${d.page}) -> ${d.choice.toUpperCase()}: ${d.chosenText || "—"}`);
+    if (d.comment) lines.push(`   Note: ${d.comment}`);
+  });
+  return lines.join("\n");
+}
+
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch (_) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    ta.remove();
+  }
+}
+
+const nameInput = document.getElementById("reviewerName");
+nameInput.value = state.reviewer || "";
+nameInput.addEventListener("input", () => {
+  state.reviewer = nameInput.value;
+  saveState();
+});
+
+document.querySelectorAll(".ui-lang button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    uiLang = btn.dataset.ui;
+    document.querySelectorAll(".ui-lang button").forEach(b => b.classList.toggle("active", b === btn));
+    render();
+  });
+});
+
+document.querySelectorAll("#filterBar .chip").forEach(btn => {
+  btn.addEventListener("click", () => {
+    activeFilter = btn.dataset.filter;
+    document.querySelectorAll("#filterBar .chip").forEach(b => b.classList.toggle("active", b === btn));
+    render();
+  });
+});
+
+document.getElementById("btnCopy").addEventListener("click", async () => {
+  await copyText(buildReadableText(buildExportObject()));
+  showToast(UI[uiLang].copied);
+});
+
+document.getElementById("btnLink").addEventListener("click", async () => {
+  const url = buildShareUrl();
+  history.replaceState(null, "", url);
+  await copyText(url);
+  showToast(UI[uiLang].linkCopied);
+});
+
+document.getElementById("btnDownload").addEventListener("click", () => {
+  const exp = buildExportObject();
+  const blob = new Blob([JSON.stringify(exp, null, 2)], { type: "application/json;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `kurdiani-ka-feedback-${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  showToast(UI[uiLang].downloaded);
+});
+
+document.getElementById("btnImport").addEventListener("click", () => {
+  document.getElementById("importFile").click();
+});
+
+document.getElementById("importFile").addEventListener("change", async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  try {
+    const data = JSON.parse(await file.text());
+    if (data.reviewer) {
+      state.reviewer = data.reviewer;
+      nameInput.value = data.reviewer;
+    }
+    if (Array.isArray(data.decisions)) {
+      data.decisions.forEach(d => {
+        if (!d.id) return;
+        state.answers[d.id] = {
+          choice: d.choice === "unanswered" ? "" : d.choice,
+          custom: d.choice === "custom" ? (d.chosenText || "") : "",
+          comment: d.comment || ""
+        };
+      });
+    }
+    saveState();
+    render();
+    showToast(UI[uiLang].imported);
+  } catch (err) {
+    alert("Invalid JSON file");
+  }
+  e.target.value = "";
+});
+
+document.getElementById("btnReset").addEventListener("click", () => {
+  if (!confirm(UI[uiLang].resetConfirm)) return;
+  state = { reviewer: state.reviewer, answers: {} };
+  loadedLinkInfo = null;
+  document.getElementById("linkBanner").classList.remove("show");
+  history.replaceState(null, "", location.href.split("#")[0]);
+  saveState();
+  render();
+});
+
+render();
+</script>
+</body>
+</html>
