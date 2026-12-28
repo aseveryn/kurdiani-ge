@@ -209,8 +209,9 @@ main:focus { outline: none; }
 .scene-names > a { grid-area: 1 / 1; height: 54px; padding: 0 22px; border-radius: 27px; background: var(--pill); color: #f4eeea; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12); opacity: 0; visibility: hidden; transition: opacity .35s, visibility .35s; }
 .scene-names:lang(ka) > a { font-size: 14.5px; }
 .scene-names :is(b, em) { font: inherit; }
-.scene-names > .on, .scene[data-at=plan] .scene-names > :first-child { opacity: 1; visibility: visible; transition-delay: .15s; }
-.scene[data-at=plan] .scene-names > :not(:first-child) { opacity: 0; visibility: hidden; transition: none; }
+.scene-names > .on { opacity: 1; visibility: visible; transition-delay: .15s; }
+.scene[data-at=plan] .scene-names > a { opacity: 0; visibility: hidden; transition: none; }
+:root[data-reel=a] .scene[data-at=plan] .scene-names > [data-a="0"], :root[data-reel=b] .scene[data-at=plan] .scene-names > [data-b="0"] { opacity: 1; visibility: visible; transition: opacity .35s .15s, visibility .35s .15s; }
 @media (hover: hover) { .scene-names > a:hover { background: #45353a; } }
 @keyframes nudge { 0%, 55%, 100% { transform: none; } 28% { transform: translateY(5px); } }
 @media (max-width: 559px) { .scene-bar, .scene-names { justify-items: center; } .scene-names span { display: none; } }

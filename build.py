@@ -1569,21 +1569,30 @@ def studio_shots(lang, dirname):
     return "".join(shots)
 
 
-# The opening film, homereel/reel.py in sagarejo-house, prints these seconds: how long
-# it lasts, when the sky of its last picture lies behind the words, and from when
-# each project is in sight. The part in a span is left out on phones.
-REEL_LASTS, REEL_CLEAR = 16.7, 14.6
-REEL = [
-    (0, "sagarejo-villa/", {"en": "House in Sagarejo", "ka": "სახლი საგარეჯოში", "ru": "Дом в Сагареджо"}),
-    (4.23, "orthodox-church-project/", {"en": "Spiral, a cathedral design", "ka": "სპირალი, სამების ტაძრის პროექტი", "ru": "Спираль, проект собора"}),
-    (7.6, "resort-complex-at-kutaisi-airport/", {"en": "Resort at Kutaisi Airport", "ka": "კომპლექსი ქუთაისის აეროპორტთან", "ru": "Курорт у аэропорта Кутаиси"}),
-    (11.73, "ujarma/", {"en": "Ujarma<span>, a resort in Kakheti</span>", "ka": "კურორტი უჯარმა<span>, კახეთი</span>", "ru": "Курорт Уджарма<span>, Кахетия</span>"}),
-]
+# The two opening films take turns: a on a first visit, b on the next, then a again.
+# homereel/reel.py in sagarejo-house prints these seconds: how long a film lasts, when
+# the sky of its last picture lies behind the words, and from when each project is in
+# sight. The part of a name in a span is left out on phones.
+REEL_UJARMA = ("ujarma/", {"en": "Ujarma<span>, a resort in Kakheti</span>", "ka": "კურორტი უჯარმა<span>, კახეთი</span>", "ru": "Курорт Уджарма<span>, Кахетия</span>"})
+REELS = {
+    "a": {"lasts": 16.37, "clear": 14.27, "shots": [
+        (0, "hotel-tornado-project/", {"en": "Hotel “Tornado”<span>, Kobuleti</span>", "ka": "სასტუმრო „ტორნადო“<span>, ქობულეთი</span>", "ru": "Гостиница «Торнадо»<span>, Кобулети</span>"}),
+        (4.23, "orthodox-church-project/", {"en": "Spiral, a cathedral design", "ka": "სპირალი, სამების ტაძრის პროექტი", "ru": "Спираль, проект собора"}),
+        (7.6, "hotel-wave-project/", {"en": "Hotel “Wave”<span>, Kobuleti</span>", "ka": "სასტუმრო „ტალღა“<span>, ქობულეთი</span>", "ru": "Гостиница «Волна»<span>, Кобулети</span>"}),
+        (11.4, *REEL_UJARMA),
+    ]},
+    "b": {"lasts": 17.13, "clear": 15.03, "shots": [
+        (0, "sagarejo-villa/", {"en": "House in Sagarejo", "ka": "სახლი საგარეჯოში", "ru": "Дом в Сагареджо"}),
+        (4.23, "aragveli/", {"en": "Aragveli<span>, two towers in Tbilisi</span>", "ka": "არაგველი<span>, ორი კოშკი თბილისში</span>", "ru": "Арагвели<span>, две башни в Тбилиси</span>"}),
+        (8.03, "resort-complex-at-kutaisi-airport/", {"en": "Resort at Kutaisi Airport", "ka": "კომპლექსი ქუთაისის აეროპორტთან", "ru": "Курорт у аэропорта Кутаиси"}),
+        (12.17, *REEL_UJARMA),
+    ]},
+}
 
 
 def scene_images():
-    """The opening's files: Ujarma by day (several sizes) and in the evening, the
-    plan that draws itself and the film that starts from it. Wide and tall."""
+    """The opening's files: Ujarma by day (several sizes) and in the evening, and
+    for each of the two films the plan that draws itself. Wide and tall."""
     reel = lambda name: scene_dir(os.path.join("..", "reel", name))
     out = {}
     for kind, widths, films in (("wide", (1280, 1920, 2560), (1280, 1920)), ("tall", (780, 1170), (720, 900))):
@@ -1595,14 +1604,17 @@ def scene_images():
         big = widths[1]
         derivative(scene_dir(f"{kind}-dusk.jpg"),
                    os.path.join(DOCS, "img", "scene", f"{kind}-dusk-{big}.jpg"), big)
-        plan = os.path.join(DOCS, "img", "scene", f"plan-{kind}.svg")
-        shutil.copyfile(reel(f"plan-{kind}.svg"), plan)
-        MADE.add(plan)
+        plans = {}
+        for k in REELS:
+            plan = os.path.join(DOCS, "img", "scene", f"plan-{k}-{kind}.svg")
+            shutil.copyfile(reel(f"plan-{k}-{kind}.svg"), plan)
+            MADE.add(plan)
+            plans[k] = f"/img/scene/plan-{k}-{kind}.svg?v={fingerprint(plan)}"
         out[kind] = {
             "day": day,
             "dusk": f"/img/scene/{kind}-dusk-{big}.avif",
-            "plan": f"/img/scene/plan-{kind}.svg?v={fingerprint(plan)}",
-            "film": [film("scene", reel(f"reel-{kind}-{w}.mp4")) for w in films],
+            "plan": plans,
+            "film": {k: [film("scene", reel(f"reel-{k}-{kind}-{w}.mp4")) for w in films] for k in REELS},
         }
     return out
 
@@ -1613,11 +1625,22 @@ SCENE_TALL = "(max-aspect-ratio: 4/5), (max-width: 559px) and (max-aspect-ratio:
 SCENE_WIDE = "(min-aspect-ratio: 4001/5000) and (min-width: 560px), (min-aspect-ratio: 1001/1000)"
 
 
+def choose_reel(S):
+    """A script for the head: which film plays, and its plan is fetched before all
+    else. Film a first; whoever had it last time (localStorage) gets b. None for
+    those who saw one in this visit, save data or want no movement."""
+    plans = json.dumps({k: [S["wide"]["plan"][k], S["tall"]["plan"][k]] for k in REELS}, separators=(",", ":"))
+    return ("  <script>(function(d,p){var k='a',l;try{if(matchMedia('(prefers-reduced-motion:reduce)').matches||sessionStorage.getItem('opening')"
+            "||(navigator.connection||{}).saveData)return;if(localStorage.getItem('opening')==='a')k='b'}catch(e){return}"
+            "d.documentElement.dataset.reel=k;l=d.createElement('link');l.rel='preload';l.as='image';l.type='image/svg+xml';"
+            f"l.href=p[k][+matchMedia('{SCENE_TALL}').matches];d.head.appendChild(l)}})(document,{plans})</script>\n")
+
+
 def scene(lang):
-    """The opening: the plan of a house draws itself, the camera flies from it
-    into the place and on through three more projects; the last, Ujarma, stays
-    and its evening comes. It plays by itself, once in a visit, and never holds
-    the page: the button skips it and then leads on. REEL: what is seen when."""
+    """The opening: a plan draws itself, the camera flies from it into the place
+    and on through three more projects; the last, Ujarma, stays and its evening
+    comes. It plays by itself, once in a visit, and never holds the page: the
+    button skips it and then leads on. REELS: the two films and what is seen when."""
     S = scene_images()
     srcset = lambda e, ext: ", ".join(f"{os.path.splitext(u)[0]}.{ext} {w}w" for w, u in e)
     tall = SCENE_TALL
@@ -1628,27 +1651,36 @@ def scene(lang):
            f'<img src="{S["wide"]["day"][0][1]}" srcset="{srcset(S["wide"]["day"], "jpg")}" sizes="100vw" '
            f'alt="{html.escape(t(lang, "scene_alt"))}" fetchpriority="high" decoding="async"></picture>')
     # the plan and the evening are fetched only by those who get to see them
-    later = lambda key: (f'<picture><source media="{tall}" data-srcset="{S["tall"][key]}">'
-                         f'<source data-srcset="{S["wide"][key]}"><img alt=""></picture>')
-    films = html.escape(json.dumps({k: v["film"] for k, v in S.items()}))
+    dusk = (f'<picture><source media="{tall}" data-srcset="{S["tall"]["dusk"]}">'
+            f'<source data-srcset="{S["wide"]["dusk"]}"><img alt=""></picture>')
+    each = lambda kind: " ".join(f'data-{k}="{u}"' for k, u in S[kind]["plan"].items())
+    plan = f'<picture><source media="{tall}" {each("tall")}><source {each("wide")}><img alt=""></picture>'
+    films = html.escape(json.dumps({k: {"wide": S["wide"]["film"][k], "tall": S["tall"]["film"][k],
+                                        "lasts": r["lasts"], "clear": r["clear"]} for k, r in REELS.items()}))
     button = lambda time, on: (f'<button type="button" data-time="{time}" aria-pressed="{on}">'
                                f'{html.escape(t(lang, time))}</button>')
     who, what = (html.escape(s) for s in t(lang, "hero_line").split(". ", 1))   # short phones show only the first sentence
-    # Decided before anything is painted: the opening, or for those who have seen
-    # it, save data or want no movement the photograph at once
-    first = ("(function(s){try{if(matchMedia('(prefers-reduced-motion:reduce)').matches||sessionStorage.getItem('opening')"
-             "||(navigator.connection||{}).saveData)return}catch(e){return}s.dataset.at='plan';"
-             "s.querySelectorAll('.scene-plan [data-srcset]').forEach(function(e){e.srcset=e.dataset.srcset})})(document.currentScript.closest('.scene'))")
-    names = "".join(f'<a href="{url_for(lang, path)}" data-from="{at}"{" class=on" if i == len(REEL) - 1 else ""}>'
-                    f'<b>{name[lang]}</b><em aria-hidden="true">&rarr;</em></a>' for i, (at, path, name) in enumerate(REEL))
+    # Before anything is painted: the plan of the film that choose_reel() named in
+    # the head, or the photograph at once
+    first = ("(function(s,k){if(!k)return;s.dataset.at='plan';"
+             "s.querySelectorAll('.scene-plan [data-'+k+']').forEach(function(e){e.srcset=e.dataset[k]})})"
+             "(document.currentScript.closest('.scene'),document.documentElement.dataset.reel)")
+    # from which second a project is in sight in film a and in film b; Ujarma ends both
+    seen = {}
+    for k, r in REELS.items():
+        for at, path, name in r["shots"]:
+            seen.setdefault(path, (name, {}))[1][k] = at
+    seen[REEL_UJARMA[0]] = seen.pop(REEL_UJARMA[0])   # site.js takes the last name whose second has come: order of the films
+    names = "".join(f'<a href="{url_for(lang, path)}" {" ".join(f"data-{k}={at}" for k, at in when.items())}{" class=on" if path == REEL_UJARMA[0] else ""}>'
+                    f'<b>{name[lang]}</b><em aria-hidden="true">&rarr;</em></a>' for path, (name, when) in seen.items())
     return f"""
-    <section class="scene" data-at="end" data-time="day" data-lasts="{REEL_LASTS}" data-clear="{REEL_CLEAR}" data-films="{films}">
+    <section class="scene" data-at="end" data-time="day" data-films="{films}">
       <div class="scene-box">
-        <div class="scene-plan" aria-hidden="true">{later("plan")}</div>
+        <div class="scene-plan" aria-hidden="true">{plan}</div>
         <script>{first}</script>
         <video muted playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
         <div class="scene-photo">{day}</div>
-        <div class="scene-dusk" aria-hidden="true">{later("dusk")}</div>
+        <div class="scene-dusk" aria-hidden="true">{dusk}</div>
       </div>
       <div class="scene-words">
         <h1 class="display">{html.escape(t(lang, "hero_title"))}</h1>
@@ -1851,13 +1883,7 @@ def render_home(projects, lang):
             "publisher": {"@id": f"{DOMAIN}/#organization"},
         },
     )
-    # the drawing comes first, so it is fetched first (the very same address, or
-    # it is fetched twice)
-    S = scene_images()
-    preload = "".join(
-        f'  <link rel="preload" as="image" type="image/svg+xml" media="{media}" href="{S[kind]["plan"]}">\n'
-        for kind, media in (("tall", SCENE_TALL), ("wide", SCENE_WIDE)))
-    page = head(lang, t(lang, "home_title"), "", jsonld=jsonld, preload=preload,
+    page = head(lang, t(lang, "home_title"), "", jsonld=jsonld, preload=choose_reel(scene_images()),
                 og_image=f"{DOMAIN}/img/scene/wide-day-1280.jpg")
     page += header_nav(lang, "home", "")
     page += scene(lang) + home_studio(lang) + home_now(projects, lang) + home_work(projects, lang) + offer(lang)

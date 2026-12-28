@@ -257,17 +257,21 @@
   // then the evening comes. All of it by itself and on one screen: nothing holds
   // the scroll. The button skips it and fills on the way, afterwards it leads on.
   // Whoever has seen it, skipped it or scrolled past it finds the photograph for
-  // the rest of the visit, and a button that shows the opening again. The script
-  // in the page itself (scene() in build.py) decides which of the two comes first.
+  // the rest of the visit, and a button that shows the opening again. There are two
+  // films, a and b, and they take turns from visit to visit; the button shows the
+  // other one after a film that was seen to its end. The script in the head
+  // (choose_reel() in build.py) decides what comes first: a, b or the photograph.
   function startScene() {
     var sc = $('.scene'); if (!sc) return;
     var film = $('video', sc), bar = $('.scene-times', sc), onward = $('.onward', sc), emblem = $('.logo'), dusk = $('.scene-dusk', sc), names = $$('.scene-names a', sc);
     var tall = matchMedia('(max-aspect-ratio: 4/5), (max-width: 559px) and (max-aspect-ratio: 1/1)'), films = JSON.parse(sc.dataset.films);
-    var PLAN = 2.4, FLIGHT = +sc.dataset.lasts, CLEAR = +sc.dataset.clear, shown = null, inked = 0, waited = 0, ready = false, evening = 0, again = 0;
+    var PLAN = 2.4, shown = null, inked = 0, waited = 0, ready = false, evening = 0, again = 0, whole = false;
+    var reel = root.dataset.reel || (had() === 'a' ? 'b' : 'a');
+    function had() { try { return localStorage.getItem('opening'); } catch (e) { return null; } }
 
     // the project in sight has its name in the corner, and the name leads to it
     function name(t) {
-      var on = names[0]; names.forEach(function (n) { if (t >= +n.dataset.from) on = n; });
+      var on = null; names.forEach(function (n) { if (t >= +n.dataset[reel]) on = n; });   // undefined: not in this film
       if (on === shown) return; shown = on;
       names.forEach(function (n) { n.classList.toggle('on', n === on); });
     }
@@ -283,7 +287,7 @@
     }
     function fetchFilm() {
       var kind = tall.matches ? 'tall' : 'wide', big = kind === 'tall' ? innerWidth > 500 : innerWidth * Math.min(2, devicePixelRatio || 1) > 1400;
-      var src = films[kind][big ? 1 : 0]; if (film.getAttribute('src') === src) return;
+      var src = films[reel][kind][big ? 1 : 0]; if (film.getAttribute('src') === src) return;
       ready = false; film.src = src; film.load();
     }
     film.addEventListener('canplaythrough', function () { ready = true; });
@@ -301,7 +305,8 @@
       if (!quiet) night().then(function () { evening = setTimeout(function () { light('evening'); }, 2200); }, function () {});
     }
     function fly() {
-      sc.dataset.at = 'film';
+      sc.dataset.at = 'film'; whole = false;
+      try { localStorage.setItem('opening', reel); } catch (e) {}
       film.play().then(null, function () { if (sc.dataset.at === 'film') finish(); });   // a phone in low power mode does not play
     }
     function frame(dt) {
@@ -311,13 +316,13 @@
         // a slow line: a moment more, then the photograph instead of a wait
         if (inked >= PLAN) { if (ready) fly(); else if ((waited += dt) > (again ? 6 : 1.6) || film.error) return finish(), false; }
       }
-      var t = at === 'film' ? film.currentTime : 0, y = (inked + t) / (PLAN + FLIGHT);
+      var t = at === 'film' ? film.currentTime : 0, y = (inked + t) / (PLAN + films[reel].lasts);
       name(t);
-      if (t > CLEAR) sc.classList.add('clear');   // the sky comes into sight: the paper behind the words can go
+      if (t > films[reel].clear) sc.classList.add('clear');   // the sky comes into sight: the paper behind the words can go
       onward.style.setProperty('--y', y.toFixed(4));
       emblem.style.setProperty('--built', ramp(y, .25, .8).toFixed(3));
     }
-    film.addEventListener('ended', function () { finish(); });
+    film.addEventListener('ended', function () { whole = true; finish(); });
     film.addEventListener('error', function () { if (sc.dataset.at === 'film') finish(); });
     document.addEventListener('visibilitychange', function () {
       if (!document.hidden && sc.dataset.at === 'film' && film.paused) film.play().catch(function () { finish(); });
@@ -337,8 +342,10 @@
     });
     bar.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) light(b.dataset.time); });
     $('.scene-again', sc).addEventListener('click', function () {
+      if (whole) reel = reel === 'a' ? 'b' : 'a';
+      root.dataset.reel = reel;
       // another address, or the browser shows the plan as it was left: finished
-      again++; $$('.scene-plan [data-srcset]', sc).forEach(function (e) { e.srcset = e.dataset.srcset + '&r=' + again; });
+      again++; $$('.scene-plan [data-' + reel + ']', sc).forEach(function (e) { e.srcset = e.dataset[reel] + '&r=' + again; });
       scrollTo({ top: 0, behavior: 'smooth' }); start();
     });
 
