@@ -2,7 +2,17 @@
 /* the opening: the plan draws itself, a short flight brings the place to life, then the photo of the same view, by day and in the evening */
 {
 const hero=$('.hero'),film=$('video',hero),btn=$('.pp',hero); let held=false,done=false;
-const sleep=ms=>new Promise(y=>setTimeout(y,ms)),at=v=>{if(v)hero.dataset.at=v;return hero.dataset.at};
+const sleep=ms=>new Promise(y=>setTimeout(y,ms)),at=v=>{if(v)fly(v);return hero.dataset.at};
+/* the plan and the film lie in one frame that grows to the size of the screen. It grows as a finished layer (transform); with width and left the browser had to draw the whole plan again under the film in every frame, and the words above flickered */
+const site=$('.site',hero);
+function fly(at){
+  const a=site.getBoundingClientRect(); site.getAnimations().forEach(x=>x.cancel()); hero.dataset.at=at; const b=site.getBoundingClientRect();
+  if(still||!a.width||Math.abs(a.width-b.width)+Math.abs(a.x-b.x)+Math.abs(a.y-b.y)<1)return;
+  site.animate({transformOrigin:['0 0','0 0'],transform:[`translate(${a.x-b.x}px,${a.y-b.y}px) scale(${a.width/b.width})`,'translate(0px,0px) scale(1)']},{duration:innerWidth>760&&innerWidth<innerHeight?1600:4000,easing:'cubic-bezier(.5,0,.4,1)'});
+}
+/* the title twice, dark for the drawing and light for the picture: the light one is uncovered from left to right, so that no word ever changes at one blow */
+if(!still){const h=$('.head',hero),l=h.cloneNode(true);l.classList.add('light');l.setAttribute('aria-hidden','true');h.after(l);hero.classList.add('two')}
+
 function say(){const k=done?film.currentTime?'again':'play':held||film.paused?'play':'pause';btn.dataset.s=k;const s=$('span',btn);s.dataset.k=k;s.textContent=T[k][lang]}      /* what the button does now */
 const photo=()=>$('picture.on img',hero);
 async function finish(){                                              /* the last frame of the film and the photo are the same view */

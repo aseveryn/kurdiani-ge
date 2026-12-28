@@ -33,6 +33,8 @@ const stage=$('.stage'),film=$('video',stage),btn=$('.pp',stage),sw=$('.sw',stag
 const sleep=ms=>new Promise(y=>setTimeout(y,ms)),press=(s,t)=>$$('button',s).forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));
 const picture=t=>$(`.end[data-t=${t}] img`,stage);
 function say(){const k=done?film.currentTime?'again':'play':held||film.paused?'play':'pause';btn.dataset.s=k;const s=$('span',btn);s.dataset.k=k;s.textContent=T[k][lang]}
+/* the title twice, dark for the drawing and light for the picture: the light one is uncovered from left to right, so that no word ever changes at one blow */
+if(!still){const h=$('.head',stage),l=h.cloneNode(true);l.classList.add('light');l.setAttribute('aria-hidden','true');h.after(l);stage.classList.add('two')}
 function light(t){stage.dataset.t=t;press(sw,t)}
 /* the evening leaves the line to the first picture */
 function others(){for(const k of['srcset','src'])$$(`[data-${k}]`,stage).forEach(e=>{e.setAttribute(k,e.dataset[k]);e.removeAttribute('data-'+k)})}

@@ -175,3 +175,14 @@ footer :focus-visible{outline-color:var(--bone)}
 .ch.pairs{margin-top:calc(-1*clamp(56px,11svh,140px))}.ch.pairs .more{padding-top:0}
 .storey,.ch,.plans{scroll-margin-top:0}.storey{scroll-margin-top:80px}
 .plans .facts{padding-left:0;padding-right:0}
+/* opening without flicker: the plan goes once the film covers it; words, buttons and shade have layers of their own */
+.stage:not([data-at=plan])>.plan{visibility:hidden;transition:visibility 0s 1.2s}
+.stage>:is(video,.end),.stage::after{will-change:opacity}.head,.go,.ctl{will-change:transform}
+/* the title lies there twice, dark and light; a soft edge runs over it from left to right and swaps them. The room around the words is for their shadow and for letters that stand out of their box: a mask would cut them off */
+.head.light{display:none}
+@media screen{
+ .stage.two .head{display:block;box-sizing:content-box;padding:100px 26vw 60px 60px;margin:-100px -26vw -60px -60px;transition:-webkit-mask-position .32s .32s,mask-position .32s .32s;-webkit-mask:linear-gradient(90deg,transparent 45.4%,#000 54.5%) 100% 0/220% 100% no-repeat;mask:linear-gradient(90deg,transparent 45.4%,#000 54.5%) 100% 0/220% 100% no-repeat}
+ .stage.two .head:not(.light){color:var(--ink);text-shadow:none}
+ .stage.two .head.light{color:#f6f0ea;text-shadow:0 1px 18px rgb(20 14 8/.6);pointer-events:none;user-select:none;-webkit-user-select:none;-webkit-mask-image:linear-gradient(90deg,#000 45.4%,transparent 54.5%);mask-image:linear-gradient(90deg,#000 45.4%,transparent 54.5%)}
+ .stage.two:not([data-at=plan]) .head{-webkit-mask-position:0 0;mask-position:0 0;transition:-webkit-mask-position .95s .12s cubic-bezier(.3,.1,.6,1),mask-position .95s .12s cubic-bezier(.3,.1,.6,1)}
+}
