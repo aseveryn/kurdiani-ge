@@ -25,7 +25,7 @@ function speak(l,keep){
 $('#lang').addEventListener('change',e=>speak(e.target.value,true));
 
 /* every picture exists by day and in the evening from the same place; the second one is fetched when the picture comes into view */
-const url=(n,t,w)=>`${root}pics/${n}-${t}-${w}.avif`;
+const url=(n,t,w)=>`/kutaisi-project/pics/${n}-${t}-${w}.avif`;
 const press=(s,t)=>$$('button',s).forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));
 function other(f){
   if($$('picture',f).length>1)return;
@@ -74,7 +74,7 @@ const thrifty=navigator.connection?.saveData;
 $$('.fly').forEach(f=>{
   const v=$('video',f),b=$('.pp',f),c=f.dataset.c; let on=false,held=false;
   const say=()=>{const s=v.ended?'again':v.paused?'play':'pause';b.dataset.s=s;const x=$('span',b);x.dataset.k=s;x.textContent=T[s][lang]};
-  const load=()=>{if(v.poster)return;v.poster=`${root}clips/${c}${still?'-end':''}.jpg`;if(!still){v.src=`${root}clips/${c}-${innerWidth<760||thrifty?960:1600}.mp4`;v.preload='auto'}};
+  const load=()=>{if(v.poster)return;v.poster=`/kutaisi-project/clips/${c}${still?'-end':''}.jpg`;if(!still){v.src=`/kutaisi-project/clips/${c}-${innerWidth<760||thrifty?960:1600}.mp4`;v.preload='auto'}};
   new IntersectionObserver(([e],o)=>{if(e.isIntersecting){o.disconnect();load()}},{rootMargin:'120% 0px'}).observe(f);
   if(still){b.hidden=true;return}
   const run=()=>v.play().then(()=>f.classList.add('used')).catch(()=>{f.classList.add('used');say()});            /* autoplay refused: the first picture and a play button */
@@ -88,7 +88,7 @@ const V=$('.view'),im=$('.pan img'),pan=$('.pan'); let at=0,vt='day';
 function whole(){pan.classList.remove('big');im.style.width=im.style.height=''}
 function show(i,t){
   at=(i+shots.length)%shots.length; const f=shots[at],n=f.dataset.n; vt=t||f.dataset.t; press($('.sw',V),vt); $('.cap p',V).textContent=im.alt=T['c_'+n][lang];
-  im.onerror=()=>{im.onerror=null;im.src=`${root}pics/${n}-${vt}-1600.jpg`}; im.style.opacity=.35; im.src=url(n,vt,2720); im.decode().catch(()=>{}).then(()=>im.style.opacity=1);
+  im.onerror=()=>{im.onerror=null;im.src=`/kutaisi-project/pics/${n}-${vt}-1600.jpg`}; im.style.opacity=.35; im.src=url(n,vt,2720); im.decode().catch(()=>{}).then(()=>im.style.opacity=1);
   for(const d of[1,-1]){const g=shots[(at+d+shots.length)%shots.length];new Image().src=url(g.dataset.n,g.dataset.t,2720)}
 }
 const step=d=>{whole();show(at+d)};

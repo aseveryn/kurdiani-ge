@@ -105,6 +105,8 @@ content/
                     # kutaisi-project/; the end of this page leads there. The sync
                     # also writes the card's picture; if that changed, run
                     # `python3 drawings.py resort-complex-at-kutaisi-airport`
+                    # Its pictures and films are the same as the land page's, so docs/
+                    # keeps them once, in kutaisi-project/ (`share` in build.py)
 archive/projects/   # projects taken off the site at the owner's wish, complete
                     # (photos, videos, drawing, texts); not built, not served
 assets/             # css / js / fonts, copied verbatim into the build
@@ -196,7 +198,9 @@ previous design and are no longer loaded.
    order: `grid:1-8` (justified grid of images 1..8), `full:9` (image 9
    full-width), `video:1` (videos/01.mp4 centered). Omit for a plain grid
    of all images.
-5. Build: `python3 build.py` (incremental; `--clean` for full rebuild).
+5. Build: `python3 build.py` (incremental; `--clean` for full rebuild). It
+   prints the size of the site: GitHub Pages allows 1 GB. Pictures and films in
+   docs/img and docs/video that no page uses any more are removed (`sweep`).
 6. Preview: `cd docs && python3 -m http.server 8765`, check
    `http://localhost:8765/<new-slug>/` and the home grid.
 7. Deploy: commit `content/` + `docs/` and push to `main`. GitHub Pages

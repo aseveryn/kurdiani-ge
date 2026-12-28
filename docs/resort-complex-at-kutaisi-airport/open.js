@@ -11,7 +11,7 @@ async function finish(){                                              /* the las
   at('end'); await sleep(still?0:2200);
   if(done&&!held&&!still)turn(hero,'eve');
 }
-function fetchFilm(){if(!film.src){film.src=`${root}film/opening-${innerWidth<760?1280:1920}.mp4`;film.load()}}
+function fetchFilm(){if(!film.src){film.src=`/kutaisi-project/film/opening-${innerWidth<760?1280:1920}.mp4`;film.load()}}
 async function start(){
   done=held=false; fetchFilm(); const there=film.readyState>2;
   if(!there)btn.classList.add('wait');      /* not there yet: the photo stays until it plays */

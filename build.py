@@ -27,6 +27,7 @@ Usage: python3 build.py [--clean]
 """
 import argparse
 import datetime
+import filecmp
 import functools
 import hashlib
 import html
@@ -409,6 +410,54 @@ def fingerprint(path):
         return hashlib.md5(f.read()).hexdigest()[:8]
 
 
+# Every picture and film this build stands for in docs/img and docs/video. What
+# is there beside them was left by an earlier build, and sweep() takes it away.
+MADE = set()
+
+
+def sweep():
+    for sub in ("img", "video"):
+        for folder, _, files in os.walk(os.path.join(DOCS, sub)):
+            for path in (os.path.join(folder, f) for f in files if not f.startswith(".")):
+                if path not in MADE:
+                    os.remove(path)
+                    print("no longer used, removed:", os.path.relpath(path, DOCS))
+
+
+def share(slug, keeper):
+    """Two pages made from the same pictures and films: docs/ keeps them once, in the
+    keeper's folder, and this page looks for them there. content/ keeps both pages
+    whole. A folder in which a file differs is left alone."""
+    here, there = os.path.join(DOCS, slug), os.path.join(DOCS, keeper)
+    shared = []
+    for sub in ("pics", "clips", "film"):
+        a, b = os.path.join(here, sub), os.path.join(there, sub)
+        if not (os.path.isdir(a) and os.path.isdir(b)):
+            continue
+        names = [f for f in os.listdir(a) if not f.startswith(".")]
+        differ = [f for f in names if os.path.exists(os.path.join(b, f))
+                  and not filecmp.cmp(os.path.join(a, f), os.path.join(b, f), shallow=False)]
+        if differ:
+            print(f"{slug}/{sub} is kept twice, not the same as in {keeper}: {', '.join(sorted(differ)[:4])}")
+            continue
+        for f in names:
+            if not os.path.exists(os.path.join(b, f)):
+                shutil.move(os.path.join(a, f), os.path.join(b, f))
+        shutil.rmtree(a)
+        shared.append(sub)
+    scripts = [f for f in os.listdir(here) if f.endswith(".js")]
+    pages = [os.path.join(DOCS, *url_for(l["code"], slug).strip("/").split("/"), "index.html") for l in LANGS]
+    for path in [os.path.join(here, f) for f in scripts] + pages:
+        with open(path, encoding="utf-8") as f:
+            text = f.read()
+        for sub in shared:
+            text = text.replace("${root}" + sub + "/", f"/{keeper}/{sub}/").replace(f"/{slug}/{sub}/", f"/{keeper}/{sub}/")
+        if path in pages:          # the scripts have changed, so do their addresses
+            for f in scripts:
+                text = re.sub(rf"(/{slug}/{re.escape(f)}\?v=)\w+", rf"\g<1>{fingerprint(os.path.join(here, f))}", text)
+        write(path, text)
+
+
 # ---------------------------------------------------------------- content
 
 def parse_frontmatter(path):
@@ -544,6 +593,7 @@ def derivative(src, dest, max_width, quality=85):
     whichever is already up to date. Returns the JPEG's size."""
     global _processed, _skipped
     twin = avif_twin(dest)
+    MADE.update((dest, twin))
 
     def fresh(path):
         return os.path.exists(path) and os.path.getmtime(path) >= os.path.getmtime(src)
@@ -584,6 +634,7 @@ def ink(src, dest, width, quality=52):
     the photograph changed would lie over the wrong picture."""
     global _processed, _skipped
     path = os.path.join(DOCS, dest.lstrip("/"))
+    MADE.add(path)
     if os.path.exists(path) and os.path.getmtime(path) >= os.path.getmtime(src):
         _skipped += 1
         return f"{dest}?v={fingerprint(path)}"
@@ -622,6 +673,7 @@ def build_image(slug, imgdir, fname):
 def film(slug, src):
     """Copies a film of a story; its address changes when the film does."""
     dest = os.path.join(DOCS, "video", slug, os.path.basename(src))
+    MADE.add(dest)
     os.makedirs(os.path.dirname(dest), exist_ok=True)
     if not os.path.exists(dest) or fingerprint(dest) != fingerprint(src):
         shutil.copyfile(src, dest)
@@ -1404,6 +1456,7 @@ def render_project_page(p, lang, nxt):
             fname = p["videos"][payload - 1]
             vsrc = os.path.join(p["dir"], "videos", fname)
             vdest = os.path.join(DOCS, "video", slug, fname)
+            MADE.add(vdest)
             os.makedirs(os.path.dirname(vdest), exist_ok=True)
             if not os.path.exists(vdest) or os.path.getmtime(vdest) < os.path.getmtime(vsrc):
                 shutil.copy2(vsrc, vdest)
@@ -1544,6 +1597,7 @@ def scene_images():
                    os.path.join(DOCS, "img", "scene", f"{kind}-dusk-{big}.jpg"), big)
         plan = os.path.join(DOCS, "img", "scene", f"plan-{kind}.svg")
         shutil.copyfile(reel(f"plan-{kind}.svg"), plan)
+        MADE.add(plan)
         out[kind] = {
             "day": day,
             "dusk": f"/img/scene/{kind}-dusk-{big}.avif",
@@ -2270,6 +2324,7 @@ def main():
             closing(page)
             opening_button(page)
             described(page, lambda desc, image: project_ld(p, lang_def["code"], desc, [image]))
+    share("resort-complex-at-kutaisi-airport", "kutaisi-project")
     # the 3D view of Ujarma has one address for every language
     languages(os.path.join(DOCS, "ujarma", "walk", "index.html"), to={c: 1 for c in offered}, kept="ujarma-lang")
 
@@ -2351,6 +2406,7 @@ def main():
           f"User-agent: *\nAllow: /\nSitemap: {DOMAIN}/sitemap.xml\n")
     write(os.path.join(DOCS, "CNAME"), "kurdiani.ge\n")
 
+    sweep()
     total = 0
     for dirpath, _, files in os.walk(DOCS):
         total += sum(os.path.getsize(os.path.join(dirpath, f)) for f in files)
