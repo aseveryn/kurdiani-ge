@@ -352,6 +352,7 @@ main:focus { outline: none; }
 .words p { max-width: 34em; text-wrap: pretty; }
 .words p + p { margin-top: .9em; }
 .words blockquote { margin: clamp(26px, 2.8vw, 48px) 0 0; }
+.words blockquote:first-child { margin-top: 0; }
 .words blockquote p { max-width: 21em; font-size: var(--lead); line-height: 1.32; letter-spacing: -.01em; color: var(--wine); }
 .words blockquote:lang(ka) p { font-size: clamp(19px, 1.75vw, 29px); line-height: 1.5; }
 .words blockquote + p { margin-top: clamp(24px, 2.4vw, 40px); }

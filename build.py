@@ -1157,7 +1157,7 @@ def read_story(p, lang):
     project told in chapters. One block a line:
         > the sentence the page opens with
         ## Heading                  starts a chapter; plain lines are its text
-        " Words | Name              a quotation
+        " Words | Name              a quotation; a third part stands under the name
         [04] Caption                a picture from images/, the whole width
         [03 side] / [05 small]      beside the text / no wider than the text
         [05 half]                   half the width; two of them stand in a row
@@ -1175,7 +1175,8 @@ def read_story(p, lang):
                                     number is given; kit-s.mp4 is for phones,
                                     kit-first.jpg stands until the film is there
         = Name | Value              a line of the facts at the end
-    {words|slug} in a paragraph links to another project."""
+    {words|slug} in a paragraph links to another project, {words|https://…} to
+    another site."""
     for code in (lang, "en"):
         path = os.path.join(p["dir"], f"story.{code}.txt")
         if os.path.exists(path):
@@ -1195,7 +1196,7 @@ def read_story(p, lang):
             what, _, caption = rest.partition("]")
             story["chapters"][-1][1].append(("fig", what.split(), [x.strip() for x in caption.split("|")]))
         elif kind == '"':
-            story["chapters"][-1][1].append(("quote", *[x.strip() for x in rest.split("|", 1)]))
+            story["chapters"][-1][1].append(("quote", *[x.strip() for x in rest.split("|", 2)]))
         else:
             story["chapters"][-1][1].append(("text", line))
     return story
@@ -1203,9 +1204,12 @@ def read_story(p, lang):
 
 def rich(words, lang):
     """Escaped text; {words|slug} leads to another project, {words|/ujarma/walk/} to
-    a page that holds all its languages itself."""
-    where = lambda x: f"{x}?lang={lang}" if x[0] == "/" else url_for(lang, x + "/")
-    return re.sub(r"\{([^|{}]+)\|(/[\w/-]+/|[\w-]+)\}",
+    a page that holds all its languages itself, {words|https://…} to another site."""
+    def where(x):
+        if x.startswith("https://"):
+            return f'{x}" target="_blank" rel="noopener'
+        return f"{x}?lang={lang}" if x[0] == "/" else url_for(lang, x + "/")
+    return re.sub(r"\{([^|{}]+)\|(https://[^\s{}|]+|/[\w/-]+/|[\w-]+)\}",
                   lambda m: f'<a href="{where(m.group(2))}">{m.group(1)}</a>', html.escape(words))
 
 
@@ -1268,7 +1272,7 @@ def render_story(p, lang, story, built):
             if block[0] == "text":
                 words.append(f"<p>{rich(block[1], lang)}</p>")
             elif block[0] == "quote":
-                words.append(f"<blockquote><p>{t(lang, 'quote').format(esc(block[1]))}</p><cite>{esc(block[2])}</cite></blockquote>")
+                words.append(f"<blockquote><p>{t(lang, 'quote').format(esc(block[1]))}</p><cite>{'<br>'.join(map(esc, block[2:]))}</cite></blockquote>")
             else:
                 shot, kind = figure(block[1], block[2])
                 shots.append(shot)
