@@ -1584,7 +1584,7 @@ REELS = {
     "b": {"lasts": 17.13, "clear": 15.03, "shots": [
         (0, "sagarejo-villa/", {"en": "House in Sagarejo", "ka": "სახლი საგარეჯოში", "ru": "Дом в Сагареджо"}),
         (4.23, "aragveli/", {"en": "Aragveli<span>, two towers in Tbilisi</span>", "ka": "არაგველი<span>, ორი კოშკი თბილისში</span>", "ru": "Арагвели<span>, две башни в Тбилиси</span>"}),
-        (8.03, "resort-complex-at-kutaisi-airport/", {"en": "Resort at Kutaisi Airport", "ka": "კომპლექსი ქუთაისის აეროპორტთან", "ru": "Курорт у аэропорта Кутаиси"}),
+        (8.03, "resort-complex-at-kutaisi-airport/", {"en": "Golden Fleece<span>, Kutaisi Airport</span>", "ka": "„ოქროს საწმისი“<span>, ქუთაისის აეროპორტი</span>", "ru": "«Золотое руно»<span>, аэропорт Кутаиси</span>"}),
         (12.17, *REEL_UJARMA),
     ]},
 }
