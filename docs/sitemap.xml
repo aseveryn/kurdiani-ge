@@ -217,6 +217,33 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://kurdiani.ge/aragveli/</loc>
+    <lastmod>2026-12-28</lastmod>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://kurdiani.ge/aragveli/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kurdiani.ge/en/aragveli/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://kurdiani.ge/ru/aragveli/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kurdiani.ge/en/aragveli/"/>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://kurdiani.ge/en/aragveli/</loc>
+    <lastmod>2026-12-28</lastmod>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://kurdiani.ge/aragveli/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kurdiani.ge/en/aragveli/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://kurdiani.ge/ru/aragveli/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kurdiani.ge/en/aragveli/"/>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://kurdiani.ge/ru/aragveli/</loc>
+    <lastmod>2026-12-28</lastmod>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://kurdiani.ge/aragveli/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kurdiani.ge/en/aragveli/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://kurdiani.ge/ru/aragveli/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kurdiani.ge/en/aragveli/"/>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://kurdiani.ge/sagarejo-villa/</loc>
     <lastmod>2026-12-28</lastmod>
     <xhtml:link rel="alternate" hreflang="ka" href="https://kurdiani.ge/sagarejo-villa/"/>

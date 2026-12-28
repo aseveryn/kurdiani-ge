@@ -1,0 +1,30 @@
+/* what only this page has; style.css and film.css come from ../../ujarma/site */
+h1{font-size:clamp(3.4rem,8.6vw,10rem);line-height:.92}:lang(ru) h1{font-size:clamp(3.1rem,7.6vw,8.8rem)}:lang(ka) h1{font-size:clamp(2.7rem,6.2vw,7.2rem)}
+.head{width:min(34em,44vw)}
+/* the drawing under the opening: 4 units a metre */
+.plan .z-road{fill:none;stroke:#dcdcd8;stroke-linecap:butt;stroke-linejoin:round}.plan .z-house{fill:#dfe0db}.plan .z-pave{fill:#eceae3}.plan .z-drive{fill:#dcdcd8}.plan .z-tower{fill:#f7f7f4}
+.plan .l{stroke-width:.8}.plan .h{stroke:#9a9f9b;stroke-width:.7}.plan .pl{stroke-width:1}.plan .g{stroke:#8d9a80;stroke-width:.7}.plan .b{stroke-width:1.5}.plan .r{stroke:#5f86a0;stroke-width:.55}
+.plan .tr circle{fill:#cfd8c4;fill-opacity:.55;stroke:#8d9a80;stroke-width:.6}.js .plan .tr{opacity:0;animation:show 1.2s 1s forwards}
+/* the elevation and the list of levels */
+.side{width:min(100%,86svh)!important}
+.side path{stroke:none;transition:fill .25s}.side .s-band{fill:#aab0a8}.side .s-glass{fill:#d5dad5}.side .s-core{fill:#c6cbc4}.side .s-roof{fill:#b9d0dc}.side .s-land{fill:none;stroke:var(--ink);stroke-width:2;pointer-events:none}
+.side .s-band.on{fill:var(--ink)}.side .s-core.on{fill:var(--ink)}.side .s-roof.on{fill:#3d7fa6}.side .s-glass.on{fill:#aebbc0}
+.prog a::after{width:100%;height:1px;background:#c9cdc6}.prog a.hot::after,.prog a:focus-visible::after{height:2px}
+/* the figures of the project */
+.nums{display:grid;grid-template-columns:repeat(5,auto);justify-content:space-between;gap:1.6em var(--gap);margin:clamp(48px,8svh,96px) 0 0}.nums div{display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:.35em}.nums dt{color:var(--soft)}.nums dd{margin:0;font-size:clamp(1.55rem,2.3vw,2.5rem);line-height:1;white-space:nowrap}
+@media(max-width:760px){.nums{grid-template-columns:1fr 1fr;justify-content:stretch}.nums dd{font-size:1.75rem}}
+/* small plan beside a text: cut at its square, or it runs under the words */
+.key{overflow:hidden!important}
+/* the district */
+.map{margin-left:var(--edge);margin-right:var(--edge)}
+.mi{position:relative;aspect-ratio:2/1}.mi>:is(b,span,i){position:absolute;font-style:normal;font-weight:400;line-height:1.1;white-space:nowrap;text-shadow:0 0 5px var(--paper),0 0 5px var(--paper),0 0 9px var(--paper)}
+.mi>:is(b,span){padding-left:18px;translate:0 -50%}.mi .here{font-size:1.5em;padding-left:2.4vw}.mi>i{color:#2f6377}
+.mi>span::before{content:'';position:absolute;left:-6px;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:var(--ink)}
+.map .src{font-size:.78em;color:var(--soft);padding-top:.5em}
+.map path{stroke:none;vector-effect:none}.map .m-h{fill:#d3d6cf}.map .m-g{fill:#d8e0cd}.map .m-w{fill:#bdd2d9}.map .m-r{fill:none;stroke:#fbfbf9}.map .m-p{fill:var(--ink)}
+.shot .sw button{min-width:4.6em}
+footer{align-items:start}
+@media(max-width:760px),(max-aspect-ratio:1/1){h1{font-size:min(14.2vw,7rem);white-space:nowrap}:lang(ru) h1{font-size:min(13vw,6.4rem)}:lang(ka) h1{font-size:min(11.4vw,5.4rem)}.head{width:auto}}
+@media(max-width:760px){.map{margin-left:0;margin-right:0}.mi{width:210%;margin-left:-72%}.map .src{padding-left:var(--edge)}.map .mi svg{width:100%;margin:0}.mi .here{padding-left:5vw;font-size:1.25em}}
+/* phones: the picture stands below the menu, so that the menu does not cover the glass roofs; on very short screens it moves up again */
+@media(max-width:760px),(max-aspect-ratio:1/1){.stage:not([data-at=plan]) .site{--W:max(104vw,min(max(216vw,108svh),(100svh - 432px)*16/9));top:clamp(0px,100svh - 366px - 58.5vw,66px)}}

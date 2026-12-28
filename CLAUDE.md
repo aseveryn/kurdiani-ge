@@ -63,6 +63,10 @@ content/
                     # 2026-12-28 (`own: yes`, outside.py); old links with ?lang=
                     # lead to the right one. The 3D view ujarma/walk/ keeps one
                     # address and ?lang=
+  aragveli/         # two joined towers in Tbilisi, copied from
+                    # ~/projects/sagarejo-house/aragvelli/site with
+                    # `python3 sync_aragveli.py`, then rebuild (`own: yes`, an
+                    # address for every language, outside.py)
   hotel-design/     # the page about hotels and resorts, for people who search for
                     # that: story.<lang>.txt is written like the story of a project
                     # (render_guide in build.py), pictures come from the projects
