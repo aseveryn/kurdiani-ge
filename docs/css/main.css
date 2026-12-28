@@ -119,11 +119,10 @@ main:focus { outline: none; }
 .mark-light { fill: var(--lamp); opacity: var(--dusk); transition: opacity .25s; }
 @media (hover: hover) { .logo:hover .mark-light { opacity: 1; } }
 :root:has(.scene[data-time=evening]) .logo { --dusk: 1; }
-/* it stays for the whole opening, so that its light can go on, and leaves with it:
-   the way the scene travels, plus the logo itself */
-.draws header:has(+ main > .scene) { --logo-end: 74px; position: absolute; inset: 0 0 auto; height: calc(210vh - max(100vh, 480px) + var(--logo-end)); height: calc(210svh - max(100svh, 480px) + var(--logo-end)); pointer-events: none; }
-.draws header:has(+ main > .scene) > * { pointer-events: auto; }
-.draws header:has(+ main > .scene) .logo { position: sticky; margin-left: var(--gut); width: max-content; }
+:root:has(.scene:not([data-at=end])) .logo { --built: 0; }   /* until site.js is there */
+:root:has(.scene) .logo { transition: color .35s; }
+:root:has(.scene[data-time=evening]) .logo { transition-delay: .7s; }
+:root:has(.scene[data-time=evening]) .mark-light { transition: opacity .9s .9s; }
 .site-nav { position: fixed; z-index: 30; right: var(--gut); top: 20px; transition: translate .35s; }
 .site-nav.off:not(:has(:focus-visible)) { translate: 0 -90px; }   /* site.js: out of the way of the text */
 .site-nav .icon { padding: 0 11px; }
@@ -154,42 +153,51 @@ main:focus { outline: none; }
 .menu-call { align-self: flex-start; background: rgba(255, 255, 255, .09); }
 
 /* ---------- opening scene ---------- */
-.scene { --dusk: 0; position: relative; height: 210vh; height: 210svh; color: color-mix(in oklab, var(--bone) calc(var(--dusk) * 100%), var(--ink)); }
-.scene ~ * { position: relative; }
-.scene-stick { position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 480px; overflow: hidden; background: var(--paper); }
-.scene-stick canvas, .scene-photo img, .scene-dusk img, .scene-ink img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 32%; }
-.scene canvas { opacity: 0; }
-.scene.ready canvas { opacity: 1; }
-.draws .scene .scene-photo { visibility: hidden; }
-.scene.plain canvas, .scene.lost canvas { display: none; }
-.draws .scene.lost .scene-photo { visibility: visible; }
-.scene.plain { height: auto; }
-.scene-dusk, .scene-ink { opacity: 0; transition: opacity .2s; }
-.scene[data-time=evening] .scene-dusk { opacity: 1; }
-.scene-ink { position: absolute; inset: 0; background: var(--paper); }
-/* the pencil lines under the drawing: there before the script and the canvas are */
-.draws .scene .scene-ink { opacity: .55; transition: none; }   /* fit.lead in site.js */
-.draws .scene.lost .scene-ink { opacity: 0; }
-.scene-ink img { mix-blend-mode: multiply; }
+/* The plan, the film, the photograph by day and in the evening lie on each other,
+   all cut the same way, so that each goes on where the last one stops (data-at,
+   site.js). One screen, nothing holds the scroll */
+.scene { --dusk: 0; position: relative; height: 100vh; height: 100svh; min-height: 480px; overflow: hidden; background: var(--paper); color: color-mix(in oklab, var(--bone) calc(var(--dusk) * 100%), var(--ink)); transition: color .35s; }
+.scene[data-time=evening] { --dusk: 1; transition-delay: .7s; }   /* both colours read well on the half dark sky */
+.scene-box, .scene-box img, .scene-box video { position: absolute; inset: 0; width: 100%; height: 100%; }
+.scene-box img, .scene-box video { object-fit: cover; object-position: 50% 32%; }
+.scene-plan, .scene-photo { transition: opacity .5s; }
+.scene[data-at=end] .scene-plan { opacity: 0; transition: none; }
+.scene video { opacity: 0; transition: opacity .3s; }
+.scene[data-at=film] video { opacity: 1; transition: opacity .9s; }
+.scene[data-at=end] video { opacity: 1; }
+.scene:not([data-at=end]) .scene-photo { opacity: 0; }
+.scene[data-at=end] .scene-photo { transition: opacity 1.1s; }
+.scene-dusk { opacity: 0; transition: opacity .9s; }
+.scene[data-time=evening] .scene-dusk { opacity: 1; transition: opacity 2.4s ease-in-out; }
 .scene-dusk::after { content: ''; position: absolute; inset: 0; height: 66vh; background: linear-gradient(rgba(24, 24, 46, .5) 55%, rgba(24, 24, 46, 0)); }
+/* while the camera looks down, the paper of the plan stays behind the words, however many lines they need */
+.scene-words { isolation: isolate; }
+.scene-words::before { --p: 239, 240, 237; content: ''; position: absolute; z-index: -1; inset: -200px -50vw -96px; background: linear-gradient(0deg, rgba(var(--p), 0), rgba(var(--p), .88) 92px, rgb(var(--p)) 170px); opacity: 0; transition: opacity 1.5s; }
+.scene:is([data-at=plan], [data-at=film]:not(.clear)) .scene-words::before { opacity: 1; transition: opacity .3s; }
+@media (min-aspect-ratio: 4/5) {   /* and from the left the sheet gives way to the land a little later */
+  .scene-box::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(239, 240, 237) 4%, rgba(239, 240, 237, 0) 40%); opacity: 0; transition: opacity 3.2s ease-in; }
+  .scene[data-at=plan] .scene-box::after { opacity: 1; transition: opacity .3s; }
+  .scene[data-at=end] .scene-box::after { transition: opacity .3s; }
+}
 .scene-words { position: absolute; left: var(--gut); right: var(--gut); top: clamp(88px, 11.5svh, 136px); max-width: var(--wide); }
 .scene-words .display { max-width: 15em; }
 .scene-words p { margin-top: clamp(12px, 1.6svh, 22px); font-size: clamp(17px, 1.35vw, 23px); line-height: 1.45; }
 .scene-bar { position: absolute; left: var(--gut); right: var(--gut); bottom: max(clamp(16px, 2.6vw, 36px), env(safe-area-inset-bottom)); display: grid; gap: 10px 12px; justify-items: start; }
 .scene-bar .pill { color: #f4eeea; }
-/* says that there is more below; a click goes to the evening first, then past the
-   scene. The picture stands still while one scrolls and only the light changes,
-   which looks as if the page were stuck: so the button fills with the scroll (--y,
-   0 to 1, site.js) up to the moon, and when it is full it names what comes next */
-.scene-bar .onward { --y: 0; justify-self: center; background: linear-gradient(90deg, var(--lamp) calc(var(--y) * 100%), var(--on) 0); color: #24181c; box-shadow: 0 0 0 1px rgba(36, 24, 28, .16); }
-.onward a > span { display: grid; justify-items: center; }
-.onward a > span > span { grid-area: 1 / 1; }
-.onward:not(.full) a > span > span:last-child, .onward.full a > span > span:first-child { visibility: hidden; }
-.onward .moon { width: 17px; height: 17px; stroke-width: 1.8; animation: none; transition: fill .3s; }
-.onward.full .moon { fill: currentColor; }
-.scene.plain .onward .moon { display: none; }
+/* Skips the opening and fills on the way (--y, 0 to 1, site.js); afterwards the
+   same button leads on into the page. The others come once there is a place to see */
+.scene-bar .onward { --y: 0; justify-self: center; background: var(--on); color: #24181c; box-shadow: 0 0 0 1px rgba(36, 24, 28, .16); }
+.scene:not([data-at=end]) .onward { background: linear-gradient(90deg, var(--lamp) calc(var(--y) * 100%), var(--on) 0); }
+.onward > a { display: inline-grid; place-items: center; min-width: 11em; }
+.onward > a > span { grid-area: 1 / 1; display: inline-flex; align-items: center; gap: 9px; }
+.scene[data-at=end] .onward > a > span:last-child, .scene:not([data-at=end]) .onward > a > span:first-child { visibility: hidden; }
 .onward svg { width: 14px; height: 16px; overflow: visible; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; animation: nudge 2.4s 1.5s ease-in-out infinite; }
 .onward :focus-visible { outline-color: #6d1a2d; }
+.scene-bar > :not(.onward) { transition: opacity .6s .3s, visibility .6s .3s; }
+.scene:not([data-at=end]) .scene-bar > :not(.onward) { opacity: 0; visibility: hidden; transition: opacity .3s, visibility .3s; }
+.scene-light { display: flex; gap: 8px; }
+.scene-again svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+@media (max-width: 1240px) { .scene-again span { display: none; } .scene-bar .scene-again { padding: 0 14px; } }
 @keyframes nudge { 0%, 55%, 100% { transform: none; } 28% { transform: translateY(5px); } }
 @media (max-width: 559px) { .scene-bar { justify-items: center; } }
 @media (min-width: 560px) { .scene-bar { grid-template-columns: 1fr auto; } .scene-bar .onward { grid-column: 1 / 3; } }
@@ -590,7 +598,6 @@ main:focus { outline: none; }
   .site-nav > .menu-open { padding: 0 13px 0 9px; }
   .menu-open span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }   /* room for the language */
   .site-nav, .logo { top: 14px; }
-  .draws header:has(+ main > .scene) { --logo-end: 68px; }
 }
 @media (max-width: 480px) {
   .site-footer .pill > a, .menu-call > a { padding: 0 11px; font-size: 15px; gap: 6px; }
@@ -613,4 +620,4 @@ main:focus { outline: none; }
 @media print { .site-nav, .scene-bar, .tools { display: none; } }
 
 /* no script, no switches: the photographs simply stand there */
-@media (scripting: none) { .scene { height: auto; } .scene-times, [data-filter], .menu-open { display: none; } }
+@media (scripting: none) { .scene-light, [data-filter], .menu-open { display: none; } }

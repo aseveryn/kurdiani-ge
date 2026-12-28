@@ -1,6 +1,7 @@
 'use strict';
-/* Sunflower, dance, cathedral: one scene moved by scrolling. Seeds are laid one by one by the golden angle, the disc rises in the middle and opens as the skirt of a turning dancer,
-   its eight folds stop and are the ribs of the cathedral, then the photograph lies on the same spot, in the evening and in the morning. Points from ../page/whirl.py. WHIRL.go(p) in the console shows the place p (0 to 1). */
+/* Sunflower, dance, cathedral: one scene that plays by itself for 19 seconds once it is in sight. Seeds are laid one by one by the golden angle, the disc rises in the middle and opens as the skirt of a turning dancer,
+   its eight folds stop and are the ribs of the cathedral, then the photograph lies on the same spot, in the evening and in the morning. Points from ../page/whirl.py. It never holds the page: the button skips it, whoever scrolls past has seen it,
+   and for the rest of the visit the photograph stands there with a button that shows it again. WHIRL.go(p) in the console shows the place p (0 to 1). */
 (()=>{
 const box=document.querySelector('.whirl');if(!box||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
 const cv=box.querySelector('canvas'),gl=cv.getContext('webgl2',{antialias:true,alpha:true,premultipliedAlpha:true,powerPreference:'low-power'});if(!gl)return;
@@ -72,8 +73,11 @@ try{gl.attachShader(pr,make(gl.VERTEX_SHADER,vs));gl.attachShader(pr,make(gl.FRA
 gl.useProgram(pr);const buf=(D,L)=>{gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,D,gl.STATIC_DRAW);L.forEach(([l,st,o,div])=>{gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,4,gl.FLOAT,false,st*4,o*4);gl.vertexAttribDivisor(l,div)})};
 buf(V,[[0,4,0,0]]);buf(A,[1,2,3,4,5].map((l,j)=>[l,F,j*4,1]));const U=n=>gl.getUniformLocation(pr,n),u={};['uS','uT','uC','uP','uV','uE'].forEach(n=>u[n]=U(n));gl.uniform1fv(U('uF'),new Float32Array(WHIRL.fold));gl.enable(gl.DEPTH_TEST);gl.clearColor(0,0,0,0);
 /* --- the course of the scene, p from 0 to 1 */
-const TALL=matchMedia('(max-aspect-ratio:6/5)'),steps=[...box.querySelectorAll('.step')],when=[[-1,.245],[.30,.555],[.62,.80],[.845,2]],eve=box.querySelector('.shot.eve'),day=box.querySelector('.shot.day'),END=WHIRL.view,rad=Math.PI/180,TURNS=4;
-let W=0,Hh=0,idle=0,last=0;
+const TALL=matchMedia('(max-aspect-ratio:6/5)'),steps=[...box.querySelectorAll('.step')],when=[[.03,.245],[.30,.555],[.62,.80],[.845,2]],eve=box.querySelector('.shot.eve'),day=box.querySelector('.shot.day'),way=box.querySelector('.way'),END=WHIRL.view,rad=Math.PI/180,TURNS=4;
+/* second -> place: the flower grows, opens, the dancer turns, stops, evening, morning. Smooth through all of them */
+const CUES=[[0,0],[4.6,.225],[7.6,.44],[10.2,.545],[14.4,.80],[16.4,.88],[19,1]],LONG=19;
+function course(t){let i=0;while(i<CUES.length-2&&t>CUES[i+1][0])i++;const k=j=>(CUES[j+1][1]-CUES[j][1])/(CUES[j+1][0]-CUES[j][0]),m=j=>j===0?k(0)*.7:j===CUES.length-1?0:2*k(j-1)*k(j)/(k(j-1)+k(j)),[a,p]=CUES[i],[b,q]=CUES[i+1],h=b-a,x=clamp((t-a)/h),y=x*x;return clamp((2*y*x-3*y+1)*p+(y*x-2*y+x)*h*m(i)+(3*y-2*y*x)*q+(y*x-y)*h*m(i+1))}
+let idle=0,last=0;
 function draw(p,dt){
   const t=TALL.matches,e=END[t?'tall':'wide'],w=cv.clientWidth,h=cv.clientHeight,D=Math.min(devicePixelRatio||1,2),X=Math.round(w*D),Y=Math.round(h*D);if(cv.width!==X||cv.height!==Y){cv.width=X;cv.height=Y}gl.viewport(0,0,X,Y);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   const grow=span(p,.0,.215),n=Math.exp(mix(Math.log(2.2),Math.log(NS*1.07),grow**.92)),Rd=mix(t?6.5:6.2,15,ease(grow)),a=span(p,.255,.455),b=span(p,.555,.765),bloom=ease(span(p,.15,.245)),dance=ease(span(p,.30,.42))*(1-ease(span(p,.56,.70)));
@@ -83,18 +87,27 @@ function draw(p,dt){
   gl.uniform4f(u.uS,n,Rd/Math.sqrt(Math.max(n,1)),bloom,Rd);gl.uniform4f(u.uT,a,b,ease(span(p,.32,.47)),Math.sin(last*.0011)*.35*dance);gl.uniform4f(u.uC,el,az,z,0);gl.uniform4f(u.uP,H/2/K,K,FH,turn);gl.uniform4f(u.uV,e.cx,cy,w,h);gl.uniform3f(u.uE,ease(span(p,.05,.10))*(1-ease(span(p,.17,.23))),ease(span(p,.60,.76)),0);
   gl.drawArraysInstanced(gl.TRIANGLE_FAN,0,M+2,ALL);
 }
-let p=0,goal=0,run=0,on=false,forced=false;
+let time=0,run=0,on=false;const seen=()=>{try{return sessionStorage.getItem('whirl')}catch{}};
 function dress(p){
   steps.forEach((s,i)=>s.classList.toggle('on',p>=when[i][0]&&p<when[i][1]));const f=ease(span(p,.775,.835));cv.style.opacity=1-ease(span(p,.80,.85));eve.style.opacity=f;day.style.opacity=ease(span(p,.885,.965));
   const tone=p<.27?'seed':p<.60?'dance':p<.92?'night':'day';if(box.dataset.tone!==tone){box.dataset.tone=tone;const r=box.getBoundingClientRect();if(r.top<innerHeight*.5&&r.bottom>innerHeight*.5)document.body.dataset.tone=tone}box.classList.toggle('lit',p>.79);
 }
+function show(p,dt){if(p<.86)draw(p,dt);dress(p);way.style.setProperty('--y',(time/LONG).toFixed(4))}
 function frame(now){
-  const dt=Math.min(.05,(now-last)/1000||0);last=now;p+=(goal-p)*(1-Math.exp(-dt*(forced?1e3:7.5)));if(Math.abs(goal-p)<2e-5)p=goal;draw(p,dt);dress(p);
-  if(on&&(p!==goal||(p>.30&&p<.70)))run=requestAnimationFrame(frame);else run=0;
+  const dt=Math.min(.05,(now-last)/1000||0);last=now;time=Math.min(LONG,time+dt);show(course(time),dt);
+  if(time>=LONG)finish();else run=on?requestAnimationFrame(frame):0;
 }
-const wake=()=>{if(!run&&on){last=performance.now();run=requestAnimationFrame(frame)}},place=()=>{const r=box.getBoundingClientRect();goal=clamp(-r.top/(r.height-innerHeight));wake()};
-box.classList.add('live');
-new IntersectionObserver(([e])=>{on=e.isIntersecting;if(on){box.querySelectorAll('img[loading]').forEach(i=>i.loading='eager');place()}else{cancelAnimationFrame(run);run=0}},{rootMargin:'30% 0px'}).observe(box);
-addEventListener('scroll',()=>{if(on)place()},{passive:true});addEventListener('resize',()=>{if(on){place();wake()}});
-Object.assign(WHIRL,{go(x){forced=true;on=true;goal=p=clamp(x);last=performance.now();draw(p,0);dress(p)},at:()=>p,N,NB});
+const wake=()=>{if(!run&&on&&box.dataset.at==='run'){last=performance.now();run=requestAnimationFrame(frame)}};
+function finish(){cancelAnimationFrame(run);run=0;time=LONG;box.dataset.at='end';dress(1);try{sessionStorage.setItem('whirl','1')}catch{}}
+function start(){time=0;idle=0;box.dataset.at='run';show(0,0);wake()}
+box.classList.add('live');if(seen())dress(1);else{box.dataset.at='wait';box.dataset.tone='seed';show(0,0)}
+way.addEventListener('click',()=>{if(box.dataset.at==='end'){box.scrollIntoView({behavior:'smooth'});start()}else finish()});
+/* it begins when most of it is in sight, waits while it is not, and is over for whoever has scrolled past */
+new IntersectionObserver(([e])=>{const r=e.intersectionRatio,at=box.dataset.at;on=r>=.5;
+  if(r>0)box.querySelectorAll('img[loading]').forEach(i=>i.loading='eager');
+  if(on&&at==='wait')box.dataset.at='run';if(on)wake();
+  if(at==='run'&&r<.04)finish();
+},{threshold:[0,.04,.5,.75]}).observe(box);
+addEventListener('resize',()=>{if(box.dataset.at!=='end')show(course(time),0)});
+Object.assign(WHIRL,{go(x){cancelAnimationFrame(run);run=1;x=clamp(x);last=performance.now();draw(x,0);dress(x)},at:()=>course(time),N,NB});
 })();

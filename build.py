@@ -137,7 +137,8 @@ STRINGS = {
         "day": "Day",
         "evening": "Evening",
         "walk": "Explore the Ujarma resort",
-        "onward": "Keep scrolling",
+        "skip_opening": "Skip",
+        "replay": "Show the animation",
         "all": "All",
         "menu": "Menu",
         "studio_alt": "Kurdiani Architects at work in the Tbilisi studio",
@@ -213,7 +214,8 @@ STRINGS = {
         "day": "დღე",
         "evening": "საღამო",
         "walk": "დაათვალიერეთ კურორტი უჯარმა",
-        "onward": "განაგრძეთ ჩამოსქროლვა",
+        "skip_opening": "გამოტოვება",
+        "replay": "ანიმაციის ნახვა",
         "all": "ყველა",
         "menu": "მენიუ",
         "studio_alt": "ქურდიანი არქიტექტორები მუშაობის პროცესში თბილისის სტუდიაში",
@@ -289,7 +291,8 @@ STRINGS = {
         "day": "День",
         "evening": "Вечер",
         "walk": "Осмотреть курорт Уджарма",
-        "onward": "Листайте дальше",
+        "skip_opening": "Пропустить",
+        "replay": "Показать анимацию",
         "all": "Все",
         "menu": "Меню",
         "studio_alt": "Kurdiani Architects за работой в тбилисской студии",
@@ -1067,7 +1070,6 @@ def opening_button(file):
 CLOSE_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg>'
 
 
-MOON_SVG = '<svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.6A8.6 8.6 0 0 1 9.4 4a8.6 8.6 0 1 0 10.6 10.6Z"/></svg>'
 
 
 def header_nav(lang, active, path=""):
@@ -1505,10 +1507,10 @@ def studio_shots(lang, dirname):
 
 
 def scene_images():
-    """Derivatives of the opening scene: Ujarma by day and in the evening,
-    its drawing, and the map of what gets built when. Wide and tall."""
+    """The opening's files: Ujarma by day (several sizes) and in the evening, the
+    plan that draws itself and the flight from it into the place. Wide and tall."""
     out = {}
-    for kind, widths in (("wide", (1280, 1920, 2560)), ("tall", (780, 1170))):
+    for kind, widths, films in (("wide", (1280, 1920, 2560), (1280, 1920)), ("tall", (780, 1170), (720, 900))):
         day = []
         for width in widths:
             w, _ = derivative(scene_dir(f"{kind}-day.jpg"),
@@ -1517,18 +1519,21 @@ def scene_images():
         big = widths[1]
         derivative(scene_dir(f"{kind}-dusk.jpg"),
                    os.path.join(DOCS, "img", "scene", f"{kind}-dusk-{big}.jpg"), big)
+        plan = os.path.join(DOCS, "img", "scene", f"plan-{kind}.svg")
+        shutil.copyfile(scene_dir(f"plan-{kind}.svg"), plan)
         out[kind] = {
             "day": day,
             "dusk": f"/img/scene/{kind}-dusk-{big}.avif",
-            "ink": ink(scene_dir(f"{kind}-drawing.png"), f"/img/scene/{kind}-ink.avif", big, 58),
-            "order": ink(scene_dir(f"{kind}-order.png"), f"/img/scene/{kind}-order.avif", 960, 70),
+            "plan": f"/img/scene/plan-{kind}.svg?v={fingerprint(plan)}",
+            "film": [film("scene", scene_dir(f"open-{kind}-{w}.mp4")) for w in films],
         }
     return out
 
 
 def scene(lang):
-    """The opening: a resort that draws itself, gets built, and sees the evening
-    in as the page scrolls. The three buttons do the same by hand."""
+    """The opening: the plan of a resort draws itself, the camera flies from it
+    into the finished place, then the evening comes. It plays by itself, once in
+    a visit, and never holds the page: the button skips it and then leads on."""
     S = scene_images()
     srcset = lambda e, ext: ", ".join(f"{os.path.splitext(u)[0]}.{ext} {w}w" for w, u in e)
     tall = "(max-aspect-ratio: 4/5)"
@@ -1538,30 +1543,36 @@ def scene(lang):
            f'<source type="image/avif" srcset="{srcset(S["wide"]["day"], "avif")}" sizes="100vw">'
            f'<img src="{S["wide"]["day"][0][1]}" srcset="{srcset(S["wide"]["day"], "jpg")}" sizes="100vw" '
            f'alt="{html.escape(t(lang, "scene_alt"))}" fetchpriority="high" decoding="async"></picture>')
-    # the drawing also lies faintly under the canvas until that has its first
-    # lines; the evening is used only where the drawing effect cannot run
-    still = lambda key, attr: (f'<picture><source media="{tall}" {attr}="{S["tall"][key]}">'
-                               f'<source {attr}="{S["wide"][key]}"><img alt=""></picture>')
-    data = html.escape(json.dumps({k: {n: v[n] for n in ("ink", "order", "dusk")} for k, v in S.items()}))
+    # the plan and the evening are fetched only by those who get to see them
+    later = lambda key: (f'<picture><source media="{tall}" data-srcset="{S["tall"][key]}">'
+                         f'<source data-srcset="{S["wide"][key]}"><img alt=""></picture>')
+    films = html.escape(json.dumps({k: v["film"] for k, v in S.items()}))
     button = lambda time, on: (f'<button type="button" data-time="{time}" aria-pressed="{on}">'
                                f'{html.escape(t(lang, time))}</button>')
     who, what = (html.escape(s) for s in t(lang, "hero_line").split(". ", 1))   # short phones show only the first sentence
+    # Decided before anything is painted: the opening, or for those who have seen
+    # it, save data or want no movement the photograph at once
+    first = ("(function(s){try{if(matchMedia('(prefers-reduced-motion:reduce)').matches||sessionStorage.getItem('opening')"
+             "||(navigator.connection||{}).saveData)return}catch(e){return}s.dataset.at='plan';"
+             "s.querySelectorAll('.scene-plan [data-srcset]').forEach(function(e){e.srcset=e.dataset.srcset})})(document.currentScript.closest('.scene'))")
     return f"""
-    <section class="scene" data-scene="{data}">
-      <div class="scene-stick">
+    <section class="scene" data-at="end" data-time="day" data-films="{films}">
+      <div class="scene-box">
+        <div class="scene-plan" aria-hidden="true">{later("plan")}</div>
+        <script>{first}</script>
+        <video muted playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
         <div class="scene-photo">{day}</div>
-        <div class="scene-dusk" aria-hidden="true">{still("dusk", "data-srcset")}</div>
-        <div class="scene-ink" aria-hidden="true">{still("ink", "srcset")}</div>
-        <canvas aria-hidden="true"></canvas>
-        <div class="scene-words">
-          <h1 class="display">{html.escape(t(lang, "hero_title"))}</h1>
-          <p>{who}. <span>{what}</span></p>
-        </div>
-        <div class="scene-bar">
-          <div class="pill scene-times">{button("day", "false")}{button("evening", "false")}</div>
-          <div class="pill"><a href="{url_for(lang, "ujarma/")}">{html.escape(t(lang, "walk"))} <span aria-hidden="true">&rarr;</span></a></div>
-          <div class="pill onward"><a href="#after-scene"><svg viewBox="0 0 14 16" aria-hidden="true"><path d="M7 1v13M1.5 8.5L7 14l5.5-5.5"/></svg><span><span>{html.escape(t(lang, "onward"))}</span><span>{html.escape(t(lang, "about"))}</span></span>{MOON_SVG}</a></div>
-        </div>
+        <div class="scene-dusk" aria-hidden="true">{later("dusk")}</div>
+      </div>
+      <div class="scene-words">
+        <h1 class="display">{html.escape(t(lang, "hero_title"))}</h1>
+        <p>{who}. <span>{what}</span></p>
+      </div>
+      <div class="scene-bar">
+        <div class="scene-light"><div class="pill scene-times">{button("day", "true")}{button("evening", "false")}</div>
+          <div class="pill"><button type="button" class="scene-again" aria-label="{html.escape(t(lang, "replay"))}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.6 8.6a5.7 5.7 0 1 1-1.4-4.4L14 6M14 2.4V6h-3.6"/></svg><span>{html.escape(t(lang, "replay"))}</span></button></div></div>
+        <div class="pill"><a href="{url_for(lang, "ujarma/")}">{html.escape(t(lang, "walk"))} <span aria-hidden="true">&rarr;</span></a></div>
+        <div class="pill onward"><a href="#after-scene"><span><svg viewBox="0 0 14 16" aria-hidden="true"><path d="M7 1v13M1.5 8.5L7 14l5.5-5.5"/></svg>{html.escape(t(lang, "about"))}</span><span>{html.escape(t(lang, "skip_opening"))}</span></a></div>
       </div>
     </section>
     <span id="after-scene"></span>"""
@@ -1758,7 +1769,7 @@ def render_home(projects, lang):
     # it is fetched twice)
     S = scene_images()
     preload = "".join(
-        f'  <link rel="preload" as="image" type="image/avif" media="{media}" href="{S[kind]["ink"]}">\n'
+        f'  <link rel="preload" as="image" type="image/svg+xml" media="{media}" href="{S[kind]["plan"]}">\n'
         for kind, media in (("tall", "(max-aspect-ratio: 4/5)"), ("wide", "(min-aspect-ratio: 4001/5000)")))
     page = head(lang, t(lang, "home_title"), "", jsonld=jsonld, preload=preload,
                 og_image=f"{DOMAIN}/img/scene/wide-day-1280.jpg")
