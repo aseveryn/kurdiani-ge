@@ -4,7 +4,7 @@
 Works like sync_ujarma.py: the project's site/ folder is copied into
 content/aragveli/ and served at kurdiani.ge/aragveli/, /en/aragveli/ and
 /ru/aragveli/ (see outside.py). Its tile is content/projects/aragveli
-(`own: yes`). The sync adds the round back arrow and the analytics.
+(`own: yes`). The 3D flight behind the button lies in view/. The sync adds the round back arrow and the analytics.
 
 Run `python3 build.py` afterwards to publish the copy into docs/.
 """
@@ -65,10 +65,20 @@ def dress(text, lang):
     return once(text, "</body>", BEACON + "\n</body>")
 
 
+site = os.path.join(ROOT, "site")
+
+
+def skip(folder, names):
+    """the page itself is written below; of the flight only what a visitor needs"""
+    out = {".DS_Store", "start.py", "check", "__pycache__"}
+    if os.path.samefile(folder, site):
+        out.add("index.html")
+    return out & set(names)
+
+
 if os.path.isdir(DST):
     shutil.rmtree(DST)
-site = os.path.join(ROOT, "site")
-shutil.copytree(site, DST, ignore=shutil.ignore_patterns("index.html", ".DS_Store"))
+shutil.copytree(site, DST, ignore=skip)      # view/, the 3D flight, is a link in the project and a real folder here
 shutil.copy2(os.path.join(ROOT, "og.jpg"), os.path.join(DST, "og.jpg"))
 with open(os.path.join(site, "index.html"), encoding="utf-8") as f:
     write_all(f.read(), DST, "aragveli", dress)
