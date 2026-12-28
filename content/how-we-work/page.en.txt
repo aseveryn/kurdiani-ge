@@ -1,34 +1,38 @@
 > Five steps from a plot of land to a finished building. The drawing follows {our building on Aleksidze Street|condominium-on-aleksidze-str-tbilisi-georgia} in Tbilisi.
+= First talk | Free. We answer the same day or the next
+= Sketch | Usually no more than two weeks
+= Price | Roughly {65 to 105 lari per square metre|architect-fees}
+= Size | Projects from 1,000 square metres
 
 ## First talk and the site
-You tell us what you want to build and give us the cadastral code of the plot. We check what is allowed there and get the conditions from the city. The first talk is free.
+You tell us what you want to build and give us the cadastral code of the plot. We check what is allowed there and get the conditions from the municipality. The first talk is free.
 = Result | You know what can be built here
-= Time | We answer the same day or the next. The conditions from the city take two weeks to a month
+= Time | We answer the same day or the next. The conditions from the municipality take two weeks to a month
 ~ The hotel {Savaneti|hotel-savaneti-in-ikalto-georgia} was planned in two stages from the start. First the old house opened with 8 rooms, then a new one with 50 was built beside it.
 
 ## Sketch design
-Paata and Keti draw the whole building: how it stands on the site, what is inside and how it looks from the street. We show one version, the one we believe in. If it does not suit you, we make another.
+Paata and Keti draw the whole building: how it stands on the site, what is inside and how it looks from the street. We show one version, the one we believe in. If it does not suit you, we make another. You approve the sketch, and only then do we start the working drawings.
 = Result | Plans, sections and pictures of the building
 = Time | Usually no more than two weeks
 ~ The sharp corner, the stairs and the wall of triangles of the {CGC office in Rustavi|cgc-office-in-rustavi-georgia} stayed just as they were drawn.
 ~ The Ujarma resort is not built yet, but you can already {fly around it in 3D|/ujarma/walk/}.
 
 ## Working drawings
-The city gives the permit on these, and the builders build from them: frame, walls, stairs, windows, materials. Structure, water, electricity and heating are designed by engineers we work with. You get the full design from us.
-= Result | The full design, for the city and for the builders
+The municipality gives the permit on these, and the builders build from them: frame, walls, stairs, windows, materials. Structure, water, electricity and heating are designed by engineers we work with. You get the full design from us.
+= Result | The full design, for the permit and for the builders
 = Time | From one month to three or four, depending on how complex the building is
 ~ {Gotua Medical Center|allergy-immunology-polyclinic-tbilisi-georgia} in Tbilisi crosses an old bomb shelter like a bridge. Its floors rest on beams three metres high, each spanning thirty.
 
 ## Permit
-We file the papers ourselves, in your name or by power of attorney. If the building is large, we agree the sketch with the city even earlier.
+We file the papers ourselves, in your name or by power of attorney. If the building is large, we agree the sketch with the municipality even earlier.
 = Result | A construction permit
-= Time | Usually a little over a month. For a very large building in the centre, remarks from the city can add another month and a half or two
+= Time | Usually a little over a month. For a very large building in a city centre, remarks can add another month and a half or two
 ~ On {Aleksidze Street|condominium-on-aleksidze-str-tbilisi-georgia} the rules said the corner of the building had to be cut away to let light into the street. The cut became the main facade.
 
 ## Construction
 We help you choose the builders and watch over the work until the building is finished. At first we come about once a week, starting with the earthworks, and towards the end every day or every other day. The more complex the building, the more often.
 = Result | A finished building
-= Time | The frame grows by about one floor a month. Walls and outside finishes take about six months more
+= Time | The frame grows by about one floor a month. Walls and outside finishes take about six months more. The finishes inside are not counted here
 ~ In {another CGC office|cgc-office-renovation} the columns and beams did not fit under the glass dome. Nobody hid them, and they became yellow boxes with windows.
 
 ! The building on Aleksidze Street, 52 flats
@@ -43,6 +47,7 @@ The sketch is about a tenth of the price of the whole design, and you can order 
 # Clients come back
 Paata Kurdiani has worked for the company CGC three times: an office in an old house, then {a glass dome|cgc-office-renovation}, then {the sharp building in Rustavi|cgc-office-in-rustavi-georgia}. The third time, the company's Greek partners insisted that he design it again.
 The {Gotua Medical Center|allergy-immunology-polyclinic-tbilisi-georgia} in Tbilisi has also come to us more than once.
+" With your utmost professionalism and refined working culture, it was a true pleasure to work with you. | Professor Maia Gotua, head of the Gotua Medical Center | Translated from Georgian. {The full review|allergy-immunology-polyclinic-tbilisi-georgia}
 
 # What to send us first
 - The address or cadastral code of the plot

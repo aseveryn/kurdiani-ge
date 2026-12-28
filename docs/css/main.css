@@ -455,6 +455,7 @@ main:focus { outline: none; }
 .draws .schemes:not(.seen) .p { opacity: 0; transform: translateY(14px); transition: none; }
 /* ---------- how we work: the sheet stays, the steps go by (schemes.way) ---------- */
 .way { display: grid; grid-template-columns: 7fr 5fr; gap: 0 clamp(32px, 5vw, 96px); padding-top: clamp(28px, 3vw, 56px); align-items: start; }
+.way-top { display: grid; grid-template-columns: 7fr 5fr; gap: 0 clamp(32px, 5vw, 96px); align-items: end; }   /* the page in short, over the column of the steps */
 .way ol { margin: 0; padding: 0; list-style: none; }
 .way li { display: grid; align-content: center; min-height: min(78svh, 760px); padding: 40px 0; }
 .way li:first-child { min-height: min(66svh, 640px); }
@@ -463,13 +464,14 @@ main:focus { outline: none; }
 .way h2 span { color: var(--wine); margin-right: .35em; }
 .way li p { font-size: clamp(18px, 1.4vw, 23px); line-height: 1.5; max-width: 32em; text-wrap: pretty; }
 .way li p:lang(ka) { font-size: clamp(17px, 1.25vw, 20.5px); line-height: 1.64; }
-.way dl { margin: clamp(18px, 1.6vw, 28px) 0 0; border-top: 1px solid var(--line); }
-.way dl div { display: grid; grid-template-columns: 6.2em 1fr; gap: 14px; padding: 11px 0; border-bottom: 1px solid var(--line); }
-.way dt { color: var(--soft); }
-.way dd { margin: 0; text-wrap: pretty; }
+.way dl, .way-top dl { margin: clamp(18px, 1.6vw, 28px) 0 0; border-top: 1px solid var(--line); }
+.way dl div, .way-top dl div { display: grid; grid-template-columns: 6.2em 1fr; gap: 14px; padding: 11px 0; border-bottom: 1px solid var(--line); }
+.way-top dl div { grid-template-columns: 7.6em 1fr; }
+.way dt, .way-top dt { color: var(--soft); }
+.way dd, .way-top dd { margin: 0; text-wrap: pretty; }
 .way li .case { margin-top: clamp(16px, 1.4vw, 24px); font-size: 17px; color: var(--soft); }
 .way li .case:lang(ka) { font-size: 16px; }
-.way a, .story-open a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+.way a, .way-top a, .words cite a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
 .way .sheet { display: block; grid-column: 1; position: sticky; top: max(84px, calc(50svh - 21vw)); margin: 0; }
 .way li .schemes { display: none; margin: 0 0 18px; }
 .sheet g[class^=s] { opacity: 0; transition: opacity .45s; }
@@ -557,7 +559,7 @@ main:focus { outline: none; }
   .about-images { position: static; }
   .now-job { grid-template-columns: minmax(0, 1fr); }
   .now-shot { margin: 0 calc(-1 * var(--gut)); }
-  .way { grid-template-columns: 1fr; }
+  .way, .way-top { grid-template-columns: 1fr; }
   .way .sheet { display: none; }
   .way li, .way li:first-child { min-height: 0; padding: 34px 0; }
   .way li .schemes { display: grid; }

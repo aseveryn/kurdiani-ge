@@ -2003,15 +2003,16 @@ HOW = "how-we-work/"
 
 def read_how(lang):
     """content/how-we-work/page.<lang>.txt. One block a line:
-        > the sentence the page opens with
+        > the sentence the page opens with; = Name | Value  the page in short, beside it
         ## Step        its text; = Name | Value; ~ an example from a real project
         ! Caption      of the photograph the steps end in
-        # Heading      a chapter after the steps; - starts a line of a list
+        # Heading      a chapter after the steps; - starts a line of a list;
+                       " Words | Name | Note   a client's words
     {words|slug} links to a project. [? ...] is an answer the architects still
     owe: it is marked on the page, and until the last one is gone the page asks
     search engines to stay away and the build says how many are left."""
-    page = {"open": "", "steps": [], "photo": "", "rest": []}
-    here = None
+    page = {"open": "", "short": [], "steps": [], "photo": "", "rest": []}
+    here = ("", page["short"])
     with open(os.path.join(CONTENT, "how-we-work", f"page.{lang}.txt"), encoding="utf-8") as f:
         lines = [x.strip() for x in f if x.strip()]
     for x in lines:
@@ -2026,7 +2027,7 @@ def read_how(lang):
             here = (x[2:], [])
             page["rest"].append(here)
         else:
-            kind = {"=": "fact", "~": "case", "-": "item"}.get(x[0], "text")
+            kind = {"=": "fact", "~": "case", "-": "item", '"': "quote"}.get(x[0], "text")
             here[1].append((kind, x if kind == "text" else x[1:].strip()))
     page["open_answers"] = sum(x.count("[?") for x in lines)
     return page
@@ -2048,6 +2049,10 @@ def render_how(projects, lang):
                 if listed:
                     out.append(f"<ul>{''.join(listed)}</ul>")
                     listed = []
+                if kind == "quote":
+                    said, *who = (y.strip() for y in re.split(r"\|(?![^{]*\})", x))    # not the bar inside a link
+                    out.append(f"<blockquote><p>{t(lang, 'quote').format(words(said))}</p><cite>{'<br>'.join(map(words, who))}</cite></blockquote>")
+                    continue
                 out.append(f'<p class="case">{words(x)}</p>' if kind == "case" else f"<p>{words(x)}</p>")
         if facts:
             at = next((i for i, x in enumerate(out) if 'class="case"' in x), len(out))
@@ -2084,7 +2089,10 @@ def render_how(projects, lang):
     out += f"""
     <article class="wrap page-top">
       <h1 class="display">{html.escape(t(lang, "how_title"))}</h1>
-      <p class="lead story-open">{words(page["open"])}</p>
+      <div class="way-top">
+        <p class="lead story-open">{words(page["open"])}</p>
+        {blocks(page["short"])}
+      </div>
       <div class="way">
         <div class="sheet schemes" aria-hidden="true">{schemes.way()}</div>
         <ol>{steps}</ol>
