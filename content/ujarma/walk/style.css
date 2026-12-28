@@ -19,6 +19,7 @@ h1{font-weight:400;font-size:clamp(1.5rem,1.2rem + 1.2vw,2.25rem);line-height:1;
 .time button{padding:12px 18px;border-radius:99px;transition:background .3s,color .3s}
 .time button[aria-pressed=true]{background:var(--bone);color:#24272c}
 #lang{padding:14px 34px 14px 10px;border-radius:0 99px 99px 0;appearance:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23f6f0ea' stroke-width='1.6'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 15px center/10px}
+#lang::picker-icon{display:none}      /* some browsers switch every list to the new look of Chromium (appearance:base-select), which brings an arrow of its own */
 html:not(:lang(ka)) #lang{line-height:1.4;padding-block:calc(14px - .2em)}      /* the g of English keeps its tail, the bar its height */
 #lang option{color:#24272c;background:#fff}
 #hint{position:fixed;left:50%;translate:-50% 0;bottom:142px;max-width:min(88vw,34em);padding:12px 20px;background:var(--pill);border-radius:22px;text-align:center;text-wrap:balance;opacity:0;transition:opacity .4s;pointer-events:none}

@@ -22,7 +22,7 @@ a{color:inherit}
 .btn:hover{background:#fff}
 .quiet{background:none;border:0;color:inherit;opacity:.72;font:400 17px/1 Jost,"Noto Sans Georgian",sans-serif;min-height:48px;padding:0 18px;cursor:pointer}
 .quiet:hover{opacity:1}
-#lang{position:absolute;z-index:5;top:max(18px,env(safe-area-inset-top));right:var(--pad);min-height:44px;padding:0 8px;background:#0a0c1366;color:#efe7d8;border:0;border-radius:8px;font:400 16px Jost,sans-serif}
+#lang{position:absolute;z-index:5;top:max(18px,env(safe-area-inset-top));right:var(--pad);min-height:44px;padding:0 8px;background:#0a0c1366;color:#efe7d8;border:0;border-radius:8px;font:400 16px Jost,sans-serif;align-items:center}
 /* the opening: stars, the cathedral from straight above, the flight down, the photograph. All of them share the place of the cathedral (--cx, --cy) and its size: --f is the height of the film when it covers the window, --d the side of the square seen from above (SHAPE in ../model/opening.py) */
 @property --hole{syntax:"<percentage>";inherits:false;initial-value:0%}
 .sky{--cx:64%;--cy:50%;--f:max(100svh,560px,56.25vw);--d:calc(var(--f)*1.36);position:relative;height:100vh;height:100svh;min-height:560px;overflow:hidden;background:var(--night);color:#efe7d8}
