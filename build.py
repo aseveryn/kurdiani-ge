@@ -998,14 +998,19 @@ def languages(file, hide=True, to=None, kept=""):
 def studio_mark(file):
     """The studio on a page made elsewhere: its mark and name join the way back,
     in the place they have on every other page (css/shell.css). The way back
-    returns to where one came from, the mark leads to the home page."""
+    returns to where one came from, the mark leads to the home page. Both addresses
+    stand in the page itself, because in a new tab no script on the click helps; they
+    follow the language when it is changed on the spot."""
     with open(file, encoding="utf-8", newline="") as f:
         text = f.read()
+    home = url_for(re.search(r'<html[^>]*\blang="?(\w+)', text)[1])
+    follow = ("<script>(()=>{const d=document.documentElement,H=%s;let h='%s';new MutationObserver(()=>{const n=H[d.lang];"
+              "document.querySelectorAll('#studio a').forEach(a=>{if(a.getAttribute('href')===h)a.setAttribute('href',n)});h=n})"
+              ".observe(d,{attributeFilter:['lang']})})()</script>" % (json.dumps({l["code"]: url_for(l["code"]) for l in LANGS}), home))
     text, n = re.subn(
-        r'<a id="back".*?</a>',
-        lambda m: (f'<div id="studio">{m[0]}<a class="studio-home" href="/" aria-label="{SITE_NAME}" '
-                   """onclick="var l=document.documentElement.lang;this.href=l==='ka'?'/':'/'+l+'/'">"""
-                   f'{logo.svg()}<span>{SITE_NAME.replace(" ", "</span> <span>")}</span></a></div>'),
+        r'<a id="back" href="/"(.*?</a>)',
+        lambda m: (f'<div id="studio"><a id="back" href="{home}"{m[1]}<a class="studio-home" href="{home}" aria-label="{SITE_NAME}">'
+                   f'{logo.svg()}<span>{SITE_NAME.replace(" ", "</span> <span>")}</span></a></div>{follow}'),
         text, count=1, flags=re.S)
     text, m = re.subn("</head>", f'<link rel="stylesheet" href="/css/shell.css?v={ASSET_TAGS["shell"]}">\n</head>', text, count=1)
     if not (n and m):

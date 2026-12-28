@@ -25,6 +25,7 @@ section[id],footer{scroll-margin-top:0}
 .bar a{padding:14px 4px 14px 20px;text-decoration:none}
 .bar a:hover{text-decoration:underline}
 .bar select{padding:13px 40px 13px 20px;-webkit-appearance:none;border-radius:99px;appearance:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23f6f0ea' stroke-width='1.6'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 16px center/10px}
+html:not(:lang(ka)) .bar select{line-height:1.4;padding-block:calc(13px - .2em)}      /* a list cuts its text at the line: at 1 the g of English lost its tail. The bar stays as high as before */
 .bar select option{color:#24272c;background:#fff}
 .bar :focus-visible{outline-color:#f6f0ea;outline-offset:-3px;border-radius:99px}
 
