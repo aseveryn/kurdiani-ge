@@ -393,7 +393,8 @@
   if (nav) addEventListener('scroll', function () {
     var y = Math.max(0, scrollY), sc = $('.scene');
     if (Math.abs(y - from) < 6) return;
-    nav.classList.toggle('off', y > from && y > (sc ? sc.offsetHeight - 160 : 60)); from = y;
+    // over the opening it stays for the first third, then it is gone well before the first words
+    nav.classList.toggle('off', y > from && y > (sc ? sc.offsetHeight / 3 : 60)); from = y;
   }, { passive: true });
 
   // ===== menu ===============================================================

@@ -1085,13 +1085,15 @@ def this_year():
 
 def closing(file):
     """The end of a page made elsewhere (css/shell.css): the way to all projects,
-    unless the page has one of its own, and © year and studio. Most of these
+    unless the page has one of its own, guides(), and © year and studio. Most of these
     pages change their language in place, so every language is there."""
     with open(file, encoding="utf-8", newline="") as f:
         text = f.read()
     every = "" if "data-all" in text else '<p class="every">' + "".join(
         f'<a lang="{l["code"]}" href="{url_for(l["code"], "projects/")}">{t(l["code"], "all_projects")}'
         '<span aria-hidden="true">&rarr;</span></a>' for l in LANGS) + "</p>"
+    if '<div class="fine">' not in text:
+        every += '<p class="every guides">' + "".join(guides(l["code"], f' lang="{l["code"]}"') for l in LANGS) + "</p>"
     line = (f'<div class="closing">{every}<p class="rights">{this_year()} <span lang="ka">{t("ka", "brand")}</span>'
             f'<span lang="en">{t("en", "brand")}</span></p></div>')
     # the land page ends with a block of small print; there it belongs into that
@@ -1142,6 +1144,7 @@ def header_nav(lang, active, path=""):
 
     def pages(cls=""):
         return (link("projects", url_for(lang, "projects/"), "projects", cls)
+                + link("how", url_for(lang, HOW), "how_title", cls)
                 + link("about", url_for(lang, "about/"), "about", cls)
                 + link("kutaisi", KUTAISI_LINKS[lang], "kutaisi_btn", cls))
 
@@ -1167,6 +1170,14 @@ def header_nav(lang, active, path=""):
 
 def scene_dir(name):
     return os.path.join(CONTENT, "home", "scene", name)
+
+
+def guides(lang, tag=""):
+    """The pages a client looks for before calling: how the work goes, what a design
+    costs, hotels. They stand at the foot of every page (owner's wish, 2026-12-28),
+    because from a project one never came past them. tag: for pages in many languages."""
+    return "".join(f'<a{tag} href="{url_for(lang, path)}">{html.escape(t(lang, key))}</a>'
+                   for path, key in ((HOW, "how_title"), (FEES, "fees_title"), (HOTELS, "hotels_title")))
 
 
 def footer(lang):
@@ -1206,6 +1217,7 @@ def footer(lang):
     <div class="wrap night-top">
       <p class="title night-call">{call.group(1) if call else ""}</p>
       <div class="pill">{contact_links(lang)}</div>
+      <nav class="footer-links" aria-label="{html.escape(t(lang, "services"))}">{guides(lang)}</nav>
       <div class="footer-cols">
         {contact}
       </div>

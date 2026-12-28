@@ -246,6 +246,9 @@ Reasoning is in the comments of `assets/css/main.css` and `assets/js/site.js`.
   The pill on the right names the project in sight and leads to it. The owner wants a
   calm pace and only the projects that look strongest. Narrow windows get the upright
   film (`SCENE_TALL`, the same condition stands in site.js and main.css).
+- "How we work" stands in the header and the phone menu, and `guides()` in build.py puts
+  it, the prices and the page about hotels at the foot of every page, those made elsewhere
+  included (not the land page): from a project nobody came past them (2026-12-28).
 - The header leaves while one reads down and returns on the way up (`.off`), as
   on the pages made elsewhere. Those carry the studio's mark and name beside the
   way back: `studio_mark()` in build.py and `assets/css/shell.css`, which also

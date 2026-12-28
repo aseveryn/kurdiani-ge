@@ -52,6 +52,7 @@ html:has(.bar .to) :is(#studio, .studio-home) { border-radius: 0; }
 .closing p { max-width: none; margin: 0; }
 .every a { color: inherit; font-size: 1.1em; line-height: 1.4; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em; }
 .every span { display: inline-block; margin-left: .4em; }
+.guides { display: flex; flex-wrap: wrap; gap: 10px 30px; }
 .rights { font-size: 15px; line-height: 1.45; opacity: .72; }
 .fine .rights { font-size: inherit; opacity: 1; }
 .closing [lang] { display: none; }
