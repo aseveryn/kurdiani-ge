@@ -28,3 +28,14 @@ footer{align-items:start}
 @media(max-width:760px){.map{margin-left:0;margin-right:0}.mi{width:210%;margin-left:-72%}.map .src{padding-left:var(--edge)}.map .mi svg{width:100%;margin:0}.mi .here{padding-left:5vw;font-size:1.25em}}
 /* phones: the picture stands below the menu, so that the menu does not cover the glass roofs; on very short screens it moves up again */
 @media(max-width:760px),(max-aspect-ratio:1/1){.stage:not([data-at=plan]) .site{--W:max(104vw,min(max(216vw,108svh),(100svh - 432px)*16/9));top:clamp(0px,100svh - 366px - 58.5vw,66px)}}
+/* opening without flicker (open-film.js): the frame grows as a finished layer, the plan goes once the film covers it; words, button and shade have layers of their own, so that nothing is drawn again while the film runs */
+.site{transition:none}.stage:not([data-at=plan]) .plan{visibility:hidden;transition:visibility 0s 1.1s}
+.site>video,.site>.end,.stage::after{will-change:opacity}.head,.go,.ctl{will-change:transform}
+/* the title lies there twice, dark and light; a soft edge runs over it from left to right and swaps them. The room around the words is for their shadow, which a mask would cut off */
+.head.light{display:none}
+@media screen and (min-width:761px) and (min-aspect-ratio:1/1){
+ .stage.two .head{display:block;box-sizing:content-box;padding:40px;margin:-40px;transition:-webkit-mask-position .32s .32s,mask-position .32s .32s;-webkit-mask:linear-gradient(90deg,transparent 45.4%,#000 54.5%) 100% 0/220% 100% no-repeat;mask:linear-gradient(90deg,transparent 45.4%,#000 54.5%) 100% 0/220% 100% no-repeat}
+ .stage.two .head:not(.light){color:rgb(36 39 44);text-shadow:none}
+ .stage.two .head.light{color:#f6f0ea;text-shadow:0 1px 18px rgb(20 14 8/.6);pointer-events:none;user-select:none;-webkit-user-select:none;-webkit-mask-image:linear-gradient(90deg,#000 45.4%,transparent 54.5%);mask-image:linear-gradient(90deg,#000 45.4%,transparent 54.5%)}
+ .stage.two:not([data-at=plan]) .head{-webkit-mask-position:0 0;mask-position:0 0;transition:-webkit-mask-position .85s .12s cubic-bezier(.3,.1,.6,1),mask-position .85s .12s cubic-bezier(.3,.1,.6,1)}
+}

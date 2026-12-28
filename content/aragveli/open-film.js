@@ -5,6 +5,15 @@ const sleep=ms=>new Promise(y=>setTimeout(y,ms));
 /* say: what the button does now */
 function say(){const k=done?film.currentTime?'again':'play':held||film.paused?'play':'pause';btn.dataset.s=k;const s=$('span',btn);s.dataset.k=k;s.textContent=T[k][lang]}
 function light(t){stage.dataset.t=t;press(sw,t)}
+/* the plan and the film lie in one frame that grows to the size of the screen. It grows as a finished layer (transform); with width and left the browser had to draw the whole plan again under the film in every frame, and the words above flickered */
+const site=$('.site',stage);
+function go(at){
+  const a=site.getBoundingClientRect(); site.getAnimations().forEach(x=>x.cancel()); stage.dataset.at=at; const b=site.getBoundingClientRect();
+  if(still||!a.width||Math.abs(a.width-b.width)+Math.abs(a.x-b.x)+Math.abs(a.y-b.y)<1)return;
+  site.animate({transformOrigin:['0 0','0 0'],transform:[`translate(${a.x-b.x}px,${a.y-b.y}px) scale(${a.width/b.width})`,'translate(0px,0px) scale(1)']},{duration:4000,easing:'cubic-bezier(.5,0,.4,1)'});
+}
+/* the title twice, dark for the drawing and light for the picture: the light one is uncovered from left to right, so that no word ever changes at one blow */
+{const h=$('.head',stage),l=h.cloneNode(true);l.classList.add('light');l.setAttribute('aria-hidden','true');h.after(l);stage.classList.add('two')}
 const picture=t=>$(`.end[data-t=${t}] img`,stage);
 /* the evening and the still of the long film leave the line to the first picture */
 function others(){for(const k of['srcset','src','poster'])$$(`[data-${k}]`).forEach(e=>{e.setAttribute(k,e.dataset[k]);e.removeAttribute('data-'+k)})}
@@ -12,15 +21,15 @@ async function finish(){                                              /* the las
   if(done)return; done=true; say();
   try{await picture('day').decode()}catch{}
   others();
-  light('day'); stage.dataset.at='end'; await sleep(still?0:1300);
+  light('day'); go('end'); await sleep(still?0:1300);
   try{await picture('eve').decode()}catch{}
   if(done&&!held)light('eve');
 }
 function fetchFilm(){if(!film.src){film.src=`${root}film/opening-${innerWidth<760?1280:1920}.mp4`;film.load()}}
 async function start(){
   done=held=false; fetchFilm();
-  if(film.readyState>2)stage.dataset.at='plan';else btn.classList.add('wait');      /* not there yet: the picture stays until it plays */
-  try{film.currentTime=0;await film.play();stage.dataset.at='film';say()}catch{finish()}                /* autoplay refused, as in a phone's low power mode: straight to the picture */
+  if(film.readyState>2)go('plan');else btn.classList.add('wait');      /* not there yet: the picture stays until it plays */
+  try{film.currentTime=0;await film.play();go('film');say()}catch{finish()}                /* autoplay refused, as in a phone's low power mode: straight to the picture */
   btn.classList.remove('wait');
 }
 btn.addEventListener('click',()=>{
