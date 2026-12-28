@@ -23,7 +23,7 @@ import os
 import re
 import shutil
 
-from build import CF_BEACON_TOKEN, DOMAIN, KUTAISI_PATHS, LANGS, ga_snippet, url_for
+from build import CF_BEACON_TOKEN, DOMAIN, KUTAISI_LINKS, LANGS, ga_snippet, url_for
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.expanduser("~/projects/sagarejo-house/kutaisi-land/project")
@@ -91,7 +91,7 @@ def words(text, lang):
     text = re.sub(r"<title>[^<]*", lambda m: "<title>" + say("title"), text)
     text = re.sub(r'(<meta name="description" content=")[^"]*', lambda m: m[1] + say("sub"), text)
     text = once(text, f'<option value="{lang}">', f'<option value="{lang}" selected>')
-    text = once(text, 'href="https://kurdiani.ge/kutaisi-project/"', f'href="{KUTAISI_PATHS[lang]}"')
+    text = once(text, 'href="https://kurdiani.ge/kutaisi-project/"', f'href="{KUTAISI_LINKS[lang]}"')
     text = once(text, 'href="https://kurdiani.ge/en/projects/"', f'href="{url_for(lang, "projects/")}"')
     return once(text, '<html lang="en">', f'<html lang="{lang}" data-root="{ROOT}">')
 

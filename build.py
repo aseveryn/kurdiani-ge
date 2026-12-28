@@ -78,6 +78,11 @@ def ga_snippet():
 # prefix scheme — hence the explicit map.
 KUTAISI_PATHS = {"ka": "/kutaisi-project/ge/", "ru": "/kutaisi-project/ru/",
                  "en": "/kutaisi-project/"}
+# What our own pages link to. The plain address asks where the visitor is, so from an
+# English page it has to say English, or a private window in Georgia opens Georgian.
+# Not /kutaisi-project/en/: that is a redirect, and the way back would forget the page
+# one came from.
+KUTAISI_LINKS = {**KUTAISI_PATHS, "en": KUTAISI_PATHS["en"] + "?lang=en"}
 
 # Retired URLs stay live as meta-refresh stubs, one per language: slug typos
 # point at the renamed project, dropped projects point at the projects index
@@ -1086,7 +1091,7 @@ def header_nav(lang, active, path=""):
     def pages(cls=""):
         return (link("projects", url_for(lang, "projects/"), "projects", cls)
                 + link("about", url_for(lang, "about/"), "about", cls)
-                + link("kutaisi", KUTAISI_PATHS[lang], "kutaisi_btn", cls))
+                + link("kutaisi", KUTAISI_LINKS[lang], "kutaisi_btn", cls))
 
     return f"""
   <a class="skip-link" href="#main">{html.escape(t(lang, "skip_to_content"))}</a>
@@ -2290,7 +2295,7 @@ def main():
                         url_for(lang_def["code"]) + "#contact")
     render_redirect("work")      # used to duplicate the home page
     # The land page has /ge/ and /ru/ but English at its root, so people try /en/ too
-    render_redirect(KUTAISI_PATHS["en"].strip("/") + "/en", KUTAISI_PATHS["en"] + "?lang=en")
+    render_redirect(KUTAISI_PATHS["en"].strip("/") + "/en", KUTAISI_LINKS["en"])
     for old, target in SLUG_REDIRECTS.items():
         for lang_def in LANGS:
             stub = (lang_def["prefix"].lstrip("/") + "/" if lang_def["prefix"]

@@ -2,7 +2,7 @@
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)],still=matchMedia('(prefers-reduced-motion:reduce)').matches,clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),ease=(v,a,b)=>{v=clamp((v-a)/(b-a));return v*v*(3-2*v)};
 
 /* language: ?lang=ka, else what was chosen last, else English. On kurdiani.ge (root is set there) every language has an address of its own, and the address decides */
-const root=document.documentElement.dataset.root||'',base=root?'':'https://kurdiani.ge',LAND={en:'',ru:'ru/',ka:'ge/'};
+const root=document.documentElement.dataset.root||'',base=root?'':'https://kurdiani.ge',LAND={en:'?lang=en',ru:'ru/',ka:'ge/'};
 let lang='en'; const heard=[];                       /* heard: what else changes with the language */
 function speak(l,keep){
   if(!T.name[l])return;
