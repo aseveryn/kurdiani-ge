@@ -33,7 +33,7 @@ body:not(.keys) canvas:focus-visible{outline:0}
 #load i{display:block;width:min(56vw,220px);height:2px;background:rgba(244,239,230,.2);overflow:hidden}
 #load.bad i{display:none}
 #bar{display:block;height:100%;background:var(--copper);scale:0 1;transform-origin:left;transition:scale .3s}
-.ready #load{opacity:0;visibility:hidden}
+.ready #load{opacity:0;visibility:hidden;pointer-events:none}
 @media(max-aspect-ratio:1/1){#load{background-image:url(start-tall.webp)}}
 @media(max-width:560px){button{padding:12px 13px 13px;font-size:.98rem}#uses:is(:lang(ru),:lang(ka)){display:grid;grid-template-columns:auto auto;border-radius:27px}#hint:is(:lang(ru),:lang(ka)){bottom:calc(max(18px,env(safe-area-inset-bottom)) + 106px)}#what{font-size:.98rem}}
 @media(prefers-reduced-motion:reduce){*{transition-duration:.01s!important;animation:none!important}}
