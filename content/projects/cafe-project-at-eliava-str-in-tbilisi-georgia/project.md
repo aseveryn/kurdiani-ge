@@ -1,6 +1,6 @@
 ---
 title: Cafe Project at Eliava str. in Tbilisi, Georgia
-title_ka: კაფის პროექტი ელიავას ქუჩაზე, თბილისი
+title_ka: კაფეს პროექტი ელიავას ქუჩაზე, თბილისი
 title_ru: Проект кафе на улице Элиава, Тбилиси
 category: restaurant
 desc_ru: Вокруг контейнеры, будки и панельный дом. Посреди них архитектор решил поставить шатёр.

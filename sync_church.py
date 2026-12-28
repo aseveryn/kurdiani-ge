@@ -93,6 +93,14 @@ def words(text, lang):
     text = re.sub(r"<title>[^<]*", lambda m: "<title>" + say("title"), text)
     text = once(text, ' selected>', '>')
     text = once(text, f'<option value="{lang}">', f'<option value="{lang}" selected>')
+    order = {"ka": ("ka", "en", "ru"), "en": ("en", "ka", "ru"), "ru": ("ru", "en", "ka")}[lang]
+    def reorder_films(m):
+        links = dict(re.findall(r'(<a [^>]*data-film="(ru|en|ka)"[^>]*>.*?</a>)', m[2]))
+        if len(links) == 3:
+            by_code = {code: tag for tag, code in links.items()}
+            return m[1] + "".join(by_code[c] for c in order) + m[3]
+        return m[0]
+    text = re.sub(r'(<div class="row">)((?:<a [^>]*data-film="(?:ru|en|ka)"[^>]*>.*?</a>){3})(</div>)', reorder_films, text)
     return once(text, '<html lang="ru">', f'<html lang="{lang}" data-root="{ROOT}">')
 
 
