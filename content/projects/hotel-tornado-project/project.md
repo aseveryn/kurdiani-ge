@@ -6,8 +6,8 @@ category: hotel
 desc_ru: Вихрь, который остался на берегу.
 desc_ka: გრიგალი, რომელიც ნაპირზე დარჩა.
 desc: A whirlwind that stayed on the shore.
-lead: 01
-focus: 50% 8%
+focus: 50% 40%
 year: 2006
 order: 5
+own: yes
 ---

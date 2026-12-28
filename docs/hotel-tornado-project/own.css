@@ -1,0 +1,41 @@
+/* what only this page has; style.css and film.css come from ../../ujarma/site */
+h1{font-size:clamp(3.4rem,8.6vw,10rem);line-height:.92}:lang(ru) h1{font-size:clamp(3.1rem,7.6vw,8.8rem)}:lang(ka) h1{font-size:clamp(2.7rem,6.2vw,7.2rem)}
+.head{width:min(34em,44vw)}
+/* the drawing under the opening: 2.6 units a metre */
+.plan .z-sea{fill:#d3e1e5}.plan .z-beach{fill:#ebe8df}.plan .z-land{fill:#e8ebe1}.plan .z-lawn{fill:#dfe5d8}.plan .z-pave{fill:#eceae3}.plan .z-drive{fill:#d9dad6}.plan .z-water{fill:#c3dde5;stroke:none}.plan .z-tower{fill:#f7f7f4}
+.plan .l{stroke-width:.55}.plan .g{stroke:#8f958f;stroke-width:.35}.plan .h{stroke-width:.45}.plan .b{stroke-width:.75}.plan .t{stroke-width:.6}.plan .w,.plan .s{stroke:#6c9fb0;stroke-width:.7}
+.plan .tr circle{fill:#cfd8c4;fill-opacity:.55;stroke:#8d9a80;stroke-width:.4}.js .plan .tr{opacity:0;animation:show 1.2s 1s forwards}
+/* the section and the list beside it */
+.side{width:min(100%,92svh)!important}
+.side path{stroke:none;transition:fill .25s,stroke .25s}.side .s-band{fill:#8f968e}.side .s-glass{fill:none;stroke:#9fbac5;stroke-width:1.6}.side .s-air{fill:#e0e5de}.side .s-hit{fill:transparent}.side .s-land{fill:none;stroke:var(--ink);stroke-width:2;pointer-events:none}
+.side .s-band.on{fill:var(--ink)}.side .s-glass.on{stroke:#3d7fa6}.side .s-air.on{fill:#c9dbe0}
+.prog a::after{width:100%;height:1px;background:#c9cdc6}.prog a.hot::after,.prog a:focus-visible::after{height:2px}
+/* the figures of the project */
+.nums{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:1.6em var(--gap);margin:clamp(48px,8svh,96px) 0 0}.nums div{display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:.35em}.nums dt{color:var(--soft)}.nums dd{margin:0;font-size:clamp(1.55rem,2.3vw,2.5rem);line-height:1;white-space:nowrap}
+@media(max-width:760px){.nums{grid-template-columns:1fr 1fr;justify-content:stretch}.nums dd{font-size:1.75rem}}
+/* small plan beside a text: cut at its square, or it runs under the words */
+.key{overflow:hidden!important}
+/* the idea: words, the quotation, the model that turns */
+.idea{padding-top:clamp(80px,15svh,180px)}.idea .lead{padding:0 var(--edge)}
+blockquote{margin:1.6em 0 0;padding:0}blockquote p{font-size:clamp(1.5rem,1.2rem + 1.1vw,2.2rem);line-height:1.2;text-wrap:balance}cite{display:block;margin-top:.5em;font-style:normal;color:var(--soft)}
+.to{margin-top:1.6em}
+.maq{position:relative;margin:clamp(40px,7svh,90px) var(--edge) 0}.maq video{display:block;width:100%;height:auto;aspect-ratio:1600/1066;max-height:92svh;object-fit:cover;object-position:50% 40%;background:#eeeeec}
+.re{position:absolute;right:16px;top:16px;display:inline-flex;align-items:center;gap:.65em;padding:13px 19px 14px 17px;border-radius:99px;background:var(--pill);color:#f6f0ea;font-size:.95rem;line-height:1;opacity:0;visibility:hidden;transition:opacity .5s,visibility .5s}.re.on{opacity:1;visibility:visible}
+.re i{width:13px;height:13px;border:2px solid;border-left-color:transparent;border-radius:50%}.re:focus-visible{outline-color:#f6f0ea;outline-offset:-4px;border-radius:99px}
+html:not(.js) .re{display:none}
+/* the tower from four sides */
+.turn{margin:0;padding:clamp(48px,9svh,110px) var(--edge) 0}.turn svg{width:100%;height:auto;fill:none;stroke:var(--ink);stroke-width:1.4;stroke-linejoin:round}.turn .t{stroke-width:.7;opacity:.55}.turn .f{fill:#8a2540;stroke:none}.turn .hole,.turn .paper{fill:var(--paper)}.turn .hole{stroke:none}
+/* the end */
+.wait{grid-column:1/-1;display:grid;grid-template-columns:5fr 7fr;gap:var(--gap);padding-bottom:clamp(40px,8svh,90px);border-bottom:1px solid rgb(238 228 220/.22)}.wait h2+div{margin:0}
+.shot .sw button{min-width:4.6em}
+footer{align-items:start}
+@media(max-width:760px),(max-aspect-ratio:1/1){h1{font-size:min(14.2vw,7rem);white-space:nowrap}:lang(ru) h1{font-size:min(13vw,6.4rem)}:lang(ka) h1{font-size:min(11.4vw,5.4rem)}.head{width:auto}}
+@media(max-width:760px){.wait{grid-template-columns:1fr;gap:1em}.maq{margin-left:0;margin-right:0}.maq video{aspect-ratio:1/1;object-position:46% 50%}.maq figcaption{padding-left:var(--edge);padding-right:var(--edge)}.turn{overflow:hidden}.turn svg{width:200%}.turn div{overflow-x:auto;margin:0 calc(-1*var(--edge));padding:0 var(--edge);scrollbar-width:none}}
+/* phones: the picture stands below the menu, so that the menu does not cover the top of the tower; on very short screens it moves up again */
+@media(max-width:760px),(max-aspect-ratio:1/1){.stage:not([data-at=plan]) .site{--W:max(104vw,min(max(216vw,108svh),(100svh - 432px)*16/9));top:clamp(0px,100svh - 366px - 58.5vw,66px)}}
+/* pictures without an evening: no switch in the large view */
+.view .sw[hidden]{display:none}
+/* Georgian letters are tall and its line under the title is long: on phones both sit closer, so that the title stays clear of the picture */
+@media(max-width:760px),(max-aspect-ratio:1/1){:lang(ka) h1{font-size:min(10.2vw,5rem);line-height:.9}:lang(ka) .head p{line-height:1.42;margin-top:.8em}}
+/* phones: the button for another run stands on the empty sky, not on the top of the tower */
+@media(max-width:759px){.maq .re{right:auto;left:1rem}}

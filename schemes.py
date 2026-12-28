@@ -769,7 +769,7 @@ DRAWINGS = {
     "cgc-office-in-rustavi-georgia": {"protest": cgc_protest, "sides": cgc_sides},
     "cgc-office-renovation": {"dome": dome_sheet, "cylinder": lambda: dome_reason(False), "bell": lambda: dome_reason(True)},
     "iraki-embassy-tbilisi-project": {"gardens": embassy, "bull": lambda: moving("bull", 372, 12)},
-    "hotel-tornado-project": {"turn": tornado_turn, "core": tornado_core},
+    # Tornado's page is made in sagarejo-house since 28 December 2026 and keeps its copy of tornado_turn()
     "hotel-wave-project": {"section": wave_section},
     "hotel-project-in-bakuriani": {"section": bakuriani_section},
     "hotel-savaneti-in-ikalto-georgia": {"wall": savaneti_wall, "hotel": savaneti_hotel},

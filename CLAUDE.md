@@ -73,6 +73,13 @@ content/
                     # ~/projects/sagarejo-house/aragvelli/site with
                     # `python3 sync_aragveli.py`, then rebuild (`own: yes`, an
                     # address for every language, outside.py)
+  hotel-tornado-project/, hotel-wave-project/
+                    # the two hotels in Kobuleti, rebuilt from the Archicad files,
+                    # copied from ~/projects/sagarejo-house/{tornado,wave}/site with
+                    # `python3 sync_hotels.py`, then rebuild (`own: yes`, outside.py).
+                    # Since 28 December 2026 they stand where the projects' story
+                    # pages were (those are in git); section.svg stays in the Wave's
+                    # tile, the page about hotels shows it
   hotel-design/     # the page about hotels and resorts, for people who search for
                     # that: story.<lang>.txt is written like the story of a project
                     # (render_guide in build.py), pictures come from the projects
