@@ -73,9 +73,16 @@ def sync(name, slug):
         text = re.sub(r'data-go="([^"]+)" href="[^"]*"', lambda m: f'data-go="{m[1]}" href="{url_for(lang, m[1])}"', text)
         return once(text, "</body>", BEACON + "\n</body>")
 
+    def skip(folder, names):
+        """the page itself is written below; of the flight only what a visitor needs"""
+        out = {".DS_Store", "start.py", "check", "__pycache__"}
+        if os.path.samefile(folder, site):
+            out.add("index.html")
+        return out & set(names)
+
     if os.path.isdir(new):
         shutil.rmtree(new)
-    shutil.copytree(site, new, ignore=shutil.ignore_patterns("index.html", ".DS_Store"))
+    shutil.copytree(site, new, ignore=skip)      # view/, the 3D flight, is a link in the project and a real folder here
     shutil.copy2(os.path.join(src, "og.jpg"), os.path.join(new, "og.jpg"))
     with open(os.path.join(site, "index.html"), encoding="utf-8") as f:
         write_all(f.read(), new, slug, dress)
