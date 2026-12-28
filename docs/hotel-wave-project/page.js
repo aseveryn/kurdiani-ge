@@ -11,6 +11,7 @@ function speak(l,keep){
   $$('[data-l]').forEach(n=>n.setAttribute('aria-label',T[n.dataset.l][l]));
   $$('[data-alt]').forEach(n=>n.alt=T[n.dataset.alt][l]);
   $$('[data-go]').forEach(a=>a.href=(l==='ka'?'/':`/${l}/`)+a.dataset.go);                    /* other projects on kurdiani.ge, in the same language */
+  if(keep)told();
   if(keep){
     if(root)return history.replaceState(null,'',(l==='ka'?'':'/'+l)+root+location.search+location.hash);
     try{localStorage.setItem('wave-lang',l)}catch{}
@@ -22,6 +23,7 @@ function speak(l,keep){
   if(!l)try{l=localStorage.getItem('wave-lang')}catch{}
   if(l&&l!=='en')speak(l);
 }
+function told(){$$('.frame3d iframe').forEach(f=>f.contentWindow?.postMessage({lang},location.origin))}
 $('#lang').addEventListener('change',e=>speak(e.target.value,true));
 
 /* every picture exists by day and in the evening from the same place; the second one is fetched when the picture comes into view */
@@ -52,6 +54,13 @@ shots.forEach((f,i)=>{
   if(!c)return;
   f.addEventListener('mouseenter',()=>{ch.classList.add('lookat');c.classList.add('hot')});
   f.addEventListener('mouseleave',()=>{ch.classList.remove('lookat');c.classList.remove('hot')});
+});
+
+/* the 3D flight: loaded only after the click, in the light in which the picture above it stands */
+$('.fly .see').addEventListener('click',e=>{
+  const b=e.currentTarget,f=document.createElement('iframe'),eve=$('#crest .shot').dataset.t==='eve';
+  f.src=root+b.dataset.flight+'?lang='+lang+(eve?'&eve':''); f.title=b.textContent; f.allow='fullscreen'; f.addEventListener('load',()=>{f.classList.add('on');f.focus()});
+  b.remove(); $('.frame3d').append(f);
 });
 
 /* all pictures are fetched ahead on a computer (2 to 4 MB in all), so that a print or PDF made at any moment is complete */
