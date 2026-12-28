@@ -62,7 +62,9 @@ content/
                     # address and ?lang=
   hotel-design/     # the page about hotels and resorts, for people who search for
                     # that: story.<lang>.txt is written like the story of a project
-                    # (render_hotels in build.py), pictures come from the projects
+                    # (render_guide in build.py), pictures come from the projects
+  architect-fees/   # the same for "what does a design cost": prices in lari only
+                    # (law), nothing that Paata has not said
   orthodox-church-project/  # the cathedral "Spiral" (competition of 1989): page with an
                     # opening flight, a scene moved by scrolling and a 3D view,
                     # copied from ~/projects/sagarejo-house/church/site with
@@ -89,6 +91,13 @@ archive/photos/     # earlier pictures of projects that are still on the site
 drawings.py         # photo -> ink drawing (needs numpy + torch), run by hand
 docs/               # GENERATED output, served by GitHub Pages — do not edit by hand
 ```
+
+## Search engines
+
+`content/dates.json` is written by the build: the day every page last told its readers
+something new, for `<lastmod>` in the sitemap (`changed_on`). Commit it with the rest;
+after a merge simply build again. Structured data: `project_ld`, `described` for pages
+made elsewhere, `render_guide` for the two pages people search for.
 
 ## Languages
 

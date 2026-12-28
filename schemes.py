@@ -651,6 +651,29 @@ def tornado_core():
     return svg(480, 346, out, -12)
 
 
+def fees():
+    """A long house of ten bays, the price of a design: the wine one is the
+    sketch, three times three are the rest of the work in three payments."""
+    G, w, top, gap, out, i = 236, 60, 92, 16, [path("M0 236H760", "g")], 0
+    x, groups = 56, []
+    for n, bays in enumerate((1, 3, 3, 3)):
+        a, b = x, x + w * bays
+        groups.append((a, b, bays))
+        roof = f"M{a - 6} {top}L{(a + b) / 2} {top - 16 - 10 * bays}L{b + 6} {top}Z"
+        cells = [(a + w * k, G - 48 * (f + 1)) for k in range(bays) for f in range(3)]
+        if not n:
+            out += [wine(f"M{a} {G}V{top}H{b}V{G}Z", 0, "f"), wine(roof, 0, "f"),
+                    '<path class="hole a" style="--i:3" d="' + "".join(f"M{c + 20} {r + 12}h20v24h-20z" for c, r in cells) + '"/>']
+        else:
+            out += [path(f"M{a} {G}V{top}H{b}V{G}"), path(roof), path("".join(f"M{a} {G - 48 * f}H{b}" for f in (1, 2)), "t"),
+                    path("".join(f"M{c + 20} {r + 12}h20v24h-20z" for c, r in cells), "t")]
+        x = b + gap
+    out.append(path("".join(f"M{a} {G + 20}H{b}M{a - 4} {G + 24}l8 -8M{b - 4} {G + 24}l8 -8" for a, b, _ in groups), "t"))
+    out += [f'<text x="{(a + b) / 2}" y="{G + 42}">{n}</text>' for a, b, n in groups]
+    out += [person(x, G, 22, 5 + k) for k, x in enumerate((22, 36, 726, 742))]
+    return svg(760, 256, out, 30)
+
+
 STEPS = 5
 
 
@@ -764,3 +787,5 @@ if __name__ == "__main__":
             with open(os.path.join(HERE, "content", "projects", slug, name + ".svg"), "w") as f:
                 f.write(draw())
             print(slug, name)
+    with open(os.path.join(HERE, "content", "architect-fees", "fees.svg"), "w") as f:
+        f.write(fees())

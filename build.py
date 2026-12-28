@@ -185,6 +185,9 @@ STRINGS = {
         "hotels_page_title": "Hotel and resort architects in Georgia — Kurdiani Architects",
         "hotels_description": "Six hotels and resorts in Kakheti, Kobuleti, Bakuriani and at Kutaisi airport, from 8 to 300 rooms. What shapes a hotel, how long its design takes and what it costs.",
         "hotels_link": "Our hotels and resorts",
+        "fees_title": "What a building design costs",
+        "fees_page_title": "Architect fees in Georgia, per square metre — Kurdiani Architects",
+        "fees_description": "The full design of a building with supervision until it is finished costs roughly 65 to 105 lari per square metre. What the sketch costs, how you pay and what is free.",
         "project_desc": (
             "{title} — an architecture project by Kurdiani Architects, "
             "the Tbilisi practice of Paata and Keti Kurdiani."
@@ -258,6 +261,9 @@ STRINGS = {
         "hotels_page_title": "სასტუმროს პროექტირება საქართველოში — ქურდიანი არქიტექტორები",
         "hotels_description": "ექვსი სასტუმრო და კურორტი კახეთში, ქობულეთში, ბაკურიანსა და ქუთაისის აეროპორტთან, 8-დან 300 ნომრამდე. რა განსაზღვრავს სასტუმროს ფორმას, რამდენ ხანს გრძელდება პროექტირება და რა ღირს.",
         "hotels_link": "ჩვენი სასტუმროები და კურორტები",
+        "fees_title": "რა ღირს არქიტექტურული პროექტი",
+        "fees_page_title": "არქიტექტურული პროექტის ფასი საქართველოში — ქურდიანი არქიტექტორები",
+        "fees_description": "შენობის სრული პროექტი, მშენებლობის ზედამხედველობასთან ერთად, კვადრატულ მეტრზე დაახლოებით 65-დან 105 ლარამდე ღირს. რა ღირს ესკიზი, როგორ იხდით და რა არის უფასო.",
         "project_desc": (
             "{title} — არქიტექტურული პროექტი. ქურდიანი არქიტექტორები, "
             "პაატა და ქეთი ქურდიანების სტუდია თბილისში."
@@ -331,6 +337,9 @@ STRINGS = {
         "hotels_page_title": "Проектирование гостиниц и курортов в Грузии — Kurdiani Architects",
         "hotels_description": "Шесть гостиниц и курортов в Кахетии, Кобулети, Бакуриани и у аэропорта Кутаиси, от 8 до 300 номеров. Что задаёт форму гостиницы, сколько длится проектирование и сколько оно стоит.",
         "hotels_link": "Наши гостиницы и курорты",
+        "fees_title": "Сколько стоит проект здания",
+        "fees_page_title": "Сколько стоит проект здания в Грузии — Kurdiani Architects",
+        "fees_description": "Полный проект здания вместе с надзором на стройке стоит примерно от 65 до 105 лари за квадратный метр. Сколько стоит эскиз, как вы платите и что бесплатно.",
         "project_desc": (
             "{title} — архитектурный проект бюро Kurdiani Architects, "
             "студии Пааты и Кети Курдиани в Тбилиси."
@@ -1298,6 +1307,41 @@ def render_story(p, lang, story, built):
     return f'<div class="story">{"".join(out)}</div>'
 
 
+def project_ld(p, lang, description, images):
+    """A project for search engines: what it is, by whom, of which year."""
+    title, path = title_of(p, lang), p["slug"] + "/"
+    work = {
+        "@type": "CreativeWork",
+        "@id": f"{DOMAIN}{url_for(lang, path)}#project",
+        "name": title,
+        "url": f"{DOMAIN}{url_for(lang, path)}",
+        "description": description,
+        "inLanguage": lang,
+        "creator": {"@id": f"{DOMAIN}/#organization"},
+        "image": images,
+    }
+    # dateCreated must be a date, so a range like "2015–2018" gives its
+    # completion year — the same year the grid sorts it by
+    years = re.findall(r"\d{4}", str(p["year"]))
+    if years:
+        work["dateCreated"] = years[-1]
+    return graph(lang, organization_ld(lang), work,
+                 breadcrumb_ld(lang, [(t(lang, "projects"), "projects/"), (title, path)]))
+
+
+def described(file, make):
+    """The same on a page made elsewhere. make gets the description and the
+    picture that stand in its <head>, and says what the page is."""
+    with open(file, encoding="utf-8", newline="") as f:
+        text = f.read()
+    desc, image = (re.search(p, text) for p in (r'<meta name="description" content="([^"]*)"', r'<meta property="og:image" content="([^"]*)"'))
+    if not (desc and image) or text.count("</head>") != 1:
+        sys.exit(f"{file}: nothing to describe the page with")
+    data = json.dumps(make(html.unescape(desc[1]), image[1]), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    with open(file, "w", encoding="utf-8", newline="") as f:
+        f.write(text.replace("</head>", f'<script type="application/ld+json">{data}</script>\n</head>'))
+
+
 def render_project_page(p, lang, nxt):
     slug = p["slug"]
     title = title_of(p, lang)
@@ -1390,23 +1434,7 @@ def render_project_page(p, lang, nxt):
     else:
         description = t(lang, "project_desc").format(title=title)
 
-    work_ld = {
-        "@type": "CreativeWork",
-        "@id": f"{DOMAIN}{url_for(lang, path)}#project",
-        "name": title,
-        "url": f"{DOMAIN}{url_for(lang, path)}",
-        "description": description,
-        "inLanguage": lang,
-        "creator": {"@id": f"{DOMAIN}/#organization"},
-        "image": [f"{DOMAIN}{entries[-1][1]}" for entries, _ in built.values()][:8],
-    }
-    # dateCreated must be a date, so a range like "2015–2018" gives its
-    # completion year — the same year the grid sorts it by
-    years = re.findall(r"\d{4}", str(p["year"]))
-    if years:
-        work_ld["dateCreated"] = years[-1]
-    jsonld = graph(lang, organization_ld(lang), work_ld,
-                   breadcrumb_ld(lang, [(t(lang, "projects"), "projects/"), (title, path)]))
+    jsonld = project_ld(p, lang, description, [f"{DOMAIN}{entries[-1][1]}" for entries, _ in built.values()][:8])
 
     # the next project waits at the foot of the page as a drawing; it also
     # gives crawlers a path through every project
@@ -1672,7 +1700,8 @@ def offer(lang, elevation=True):
     return f"""
     <section class="wrap offer">
       {top}
-      <div class="offer-list">{services}<a class="go" href="{url_for(lang, HOW)}">{html.escape(t(lang, "how_title"))} <span aria-hidden="true">&rarr;</span></a></div>
+      <div class="offer-list">{services}<a class="go" href="{url_for(lang, HOW)}">{html.escape(t(lang, "how_title"))} <span aria-hidden="true">&rarr;</span></a>
+      <a class="go" href="{url_for(lang, FEES)}">{html.escape(t(lang, "fees_title"))} <span aria-hidden="true">&rarr;</span></a></div>
     </section>"""
 
 
@@ -1934,60 +1963,67 @@ def render_how(projects, lang):
 
 
 HOTELS = "hotel-design/"
+FEES = "architect-fees/"
 
 
-def render_hotels(projects, lang):
-    """What the studio has done for hotels, for those who look for just that: the
-    six projects, what shaped them, time and price. content/hotel-design/ is
-    written like the story of a project (read_story); a picture from another
-    project is [its-slug/03 side]. The first chapter stands above the projects."""
-    place = os.path.join(CONTENT, "hotel-design")
-    slug, title = HOTELS.strip("/"), t(lang, "hotels_title")
-    page = {"slug": slug, "dir": place, "titles": {lang: title}, "images": sorted(os.listdir(os.path.join(place, "images")))}
-    built = {i: build_image(slug, os.path.join(place, "images"), f) for i, f in enumerate(page["images"], start=1)}
+def render_guide(projects, lang, path, key, opens, category=""):
+    """A page for people who look for one thing: hotels, or what a design costs.
+    content/<path>/ is written like the story of a project (read_story); a picture
+    from a project is [its-slug/03 side]. opens: the picture at the top, the same
+    way. The first chapter stands above the tiles of a category, if there is one.
+    The words are in STRINGS: <key>_title, _page_title, _description."""
+    slug, title = path.strip("/"), t(lang, key + "_title")
+    place = os.path.join(CONTENT, slug)
+    own = os.path.join(place, "images")
+    page = {"slug": slug, "dir": place, "titles": {lang: title}, "images": sorted(os.listdir(own)) if os.path.isdir(own) else []}
+    built = {i: build_image(slug, own, f) for i, f in enumerate(page["images"], start=1)}
     story = read_story(page, lang)
     known = {p["slug"]: p for p in projects}
-    page["borrowed"] = {}
-    for _, blocks in story["chapters"]:
-        for name in (b[1][0] for b in blocks if b[0] == "fig" and re.fullmatch(r"[\w-]+/\w+", b[1][0])):
-            whose, stem = name.split("/")
-            page["borrowed"][name] = build_image(whose, os.path.join(known[whose]["dir"], "images"), stem + ".jpg")
 
-    # the one that stands opens the page
-    house = known["hotel-savaneti-in-ikalto-georgia"]
-    entries, ar = build_image(house["slug"], os.path.join(house["dir"], "images"), "02.jpg")
+    def borrow(name):
+        whose, stem = name.split("/")
+        return build_image(whose, os.path.join(known[whose]["dir"], "images"), stem + ".jpg")
+
+    page["borrowed"] = {x: borrow(x) for _, blocks in story["chapters"] for b in blocks if b[0] == "fig"
+                        for x in b[1] if re.fullmatch(r"[\w-]+/\w+", x)}
+
+    house = known[opens.split("/")[0]]
+    entries, ar = borrow(opens)
     img = picture(entries, entries[-1][1], "100vw", f'alt="{html.escape(title_of(house, lang))}" fetchpriority="high" decoding="async"')
-    hotels = [p for p in projects if p["category"] == "hotel"]
-    tiles = "".join(project_tile(p, lang) for p in hotels)
+    shown = [p for p in projects if category and p["category"] == category]
+    tiles = f'<div class="tile-grid six">{"".join(project_tile(p, lang) for p in shown)}</div>' if shown else ""
     (heading, blocks), *rest = story["chapters"]
     words = "".join(f"<p>{rich(b[1], lang)}</p>" for b in blocks)
 
-    url = f"{DOMAIN}{url_for(lang, HOTELS)}"
-    listed = grid_jsonld(hotels, lang, HOTELS, t(lang, "hotels_page_title"))["@graph"]
-    jsonld = graph(
-        lang, *listed,
-        {
-            "@type": "Service",
-            "@id": f"{url}#service",
-            "name": title,
-            "serviceType": title,
-            "description": t(lang, "hotels_description"),
-            "url": url,
-            "provider": {"@id": f"{DOMAIN}/#organization"},
-            "areaServed": {"@type": "Country", "name": "Georgia"},
-        },
-        breadcrumb_ld(lang, [(t(lang, "projects"), "projects/"), (title, HOTELS)]),
-    )
-    out = head(lang, t(lang, "hotels_page_title"), HOTELS, description=t(lang, "hotels_description"), jsonld=jsonld,
+    url = f"{DOMAIN}{url_for(lang, path)}"
+    service = {
+        "@type": "Service",
+        "@id": f"{url}#service",
+        "name": title,
+        "serviceType": title,
+        "description": t(lang, key + "_description"),
+        "url": url,
+        "provider": {"@id": f"{DOMAIN}/#organization"},
+        "areaServed": {"@type": "Country", "name": "Georgia"},
+    }
+    if path == FEES:
+        service["offers"] = {"@type": "Offer", "priceSpecification": {
+            "@type": "UnitPriceSpecification", "minPrice": 65, "maxPrice": 105, "priceCurrency": "GEL", "unitCode": "MTK"}}
+    about = (grid_jsonld(shown, lang, path, t(lang, key + "_page_title"))["@graph"] if shown else
+             [organization_ld(lang), {"@type": "WebPage", "@id": f"{url}#page", "url": url, "name": title, "inLanguage": lang,
+                                      "isPartOf": {"@id": f"{DOMAIN}/#website"}, "mainEntity": {"@id": f"{url}#service"}}])
+    trail = [(t(lang, "projects"), "projects/")] if shown else [(t(lang, "about"), "about/")]
+    out = head(lang, t(lang, key + "_page_title"), path, description=t(lang, key + "_description"),
+               jsonld=graph(lang, *about, service, breadcrumb_ld(lang, trail + [(title, path)])),
                og_image=f"{DOMAIN}{entries[-1][1]}")
-    out += header_nav(lang, "hotels", HOTELS)
+    out += header_nav(lang, key, path)
     out += f"""
       <article class="wrap page-top">
         <header class="job-head"><h1 class="title">{html.escape(title)}</h1></header>
         <div class="job-lead" style="--ar:{ar:.4f}"><a href="{href_of(house, lang)}"><figure class="plate" style="--at:50% 0%">{img}</figure></a></div>
         <p class="title story-open">{html.escape(story["open"])}</p>
         <section class="chapter"><h2>{html.escape(heading)}</h2><div class="words">{words}</div></section>
-        <div class="tile-grid six">{tiles}</div>
+        {tiles}
         {render_story(page, lang, {**story, "chapters": rest}, built)}
         <p class="work-more"><a class="go" href="{url_for(lang, HOW)}">{html.escape(t(lang, "how_title"))} <span aria-hidden="true">&rarr;</span></a></p>
       </article>"""
@@ -2068,6 +2104,40 @@ def write(path, content):
 
 # ---------------------------------------------------------------- main
 
+def told(text):
+    """What a page tells its reader: title, words and pictures, without menus, the
+    end of the page, links onward, styles and scripts. As a short fingerprint."""
+    title = re.search(r"<title>([^<]*)", text)[1]
+    body = text[text.index("<body"):]
+    if '<main id="main"' in body:                # a page made here
+        body = body[body.index('<main id="main"'):body.index('<footer class="site-footer"')]
+    body = re.sub(r"<(script|style|select|svg|noscript)\b.*?</\1>", " ", body, flags=re.S)
+    body = re.sub(r'<nav class="(?:after|bar)\b.*?</nav>|<p class="work-more">.*?</p>|<div class="closing">.*?</div>|<div id="studio">.*?</div>|<button\b.*?</button>', " ", body, flags=re.S)
+    pictures = sorted({x.split("?")[0].rsplit("/", 1)[-1] for x in re.findall(r'<(?:img|video)\b[^>]*?\bsrc="([^"]+)"', body)})
+    words = " ".join(html.unescape(re.sub(r"<[^>]+>", " ", body)).split())
+    return hashlib.md5("\n".join([title, words, *pictures]).encode()).hexdigest()[:12]
+
+
+def changed_on(addresses):
+    """Address -> the day its page last told something new, for the sitemap. Search
+    engines trust such dates only while they are true, so a new menu or script does
+    not count. The days are kept in content/dates.json beside told() of the page."""
+    path = os.path.join(CONTENT, "dates.json")
+    known = {}
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as f:
+            known = json.load(f)
+    days = {}
+    for a in addresses:
+        with open(os.path.join(DOCS, *a.strip("/").split("/"), "index.html"), encoding="utf-8") as f:
+            mark = told(f.read())
+        day, before = known.get(a, ("", ""))
+        days[a] = [day if mark == before else datetime.date.today().isoformat(), mark]
+    if days != known:
+        write(path, "{\n" + ",\n".join(f"  {json.dumps(a)}: {json.dumps(v)}" for a, v in days.items()) + "\n}\n")
+    return {a: day for a, (day, _) in days.items()}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--clean", action="store_true", help="wipe docs/ before building")
@@ -2103,6 +2173,18 @@ def main():
         studio_mark(page)
         closing(page)
         opening_button(page)
+        with open(page, encoding="utf-8") as f:
+            name = html.unescape(re.search(r"<title>([^<]*)", f.read())[1])
+        described(page, lambda desc, image: graph(lang, organization_ld(lang), {
+            "@type": "RealEstateListing",
+            "@id": f"{DOMAIN}{part}#page",
+            "name": name,
+            "url": f"{DOMAIN}{part}",
+            "description": desc,
+            "inLanguage": lang,
+            "image": image,
+            "isPartOf": {"@id": f"{DOMAIN}/#website"},
+        }))
 
     # the second Sagarejo villa is unlisted and served as it is (see sync_sagarejo2.py)
     sdst = os.path.join(DOCS, "sagarejo-villa2")
@@ -2142,12 +2224,13 @@ def main():
             studio_mark(page)
             closing(page)
             opening_button(page)
+            described(page, lambda desc, image: project_ld(p, lang_def["code"], desc, [image]))
     # the 3D view of Ujarma has one address for every language
     languages(os.path.join(DOCS, "ujarma", "walk", "index.html"), to={c: 1 for c in offered}, kept="ujarma-lang")
 
     # entries with a link: have a tile but no project page of their own
     paged = [p for p in projects if not p["link"] and not p["own"]]
-    paths = ["", "projects/", "about/", HOW, HOTELS] + [p["slug"] + "/" for p in projects if not p["link"]]
+    paths = ["", "projects/", "about/", HOW, HOTELS, FEES] + [p["slug"] + "/" for p in projects if not p["link"]]
     for lang_def in LANGS:
         lang = lang_def["code"]
         render_home(projects, lang)
@@ -2159,7 +2242,8 @@ def main():
             )
         render_about(lang)
         waiting = render_how(projects, lang)
-        render_hotels(projects, lang)
+        render_guide(projects, lang, HOTELS, "hotels", "hotel-savaneti-in-ikalto-georgia/02", "hotel")
+        render_guide(projects, lang, FEES, "fees", "allergy-immunology-polyclinic-tbilisi-georgia/01")
     if waiting:
         print(f"{HOW} is not ready to publish: {waiting} answers missing in content/how-we-work/")
 
@@ -2177,6 +2261,7 @@ def main():
     render_404()
 
     # every URL declares its translations, so Google serves the right one
+    changed = changed_on([url_for(l["code"], path) for path in paths for l in LANGS] + list(KUTAISI_PATHS.values()))
     sitemap = ['<?xml version="1.0" encoding="UTF-8"?>',
                '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"'
                ' xmlns:xhtml="http://www.w3.org/1999/xhtml">']
@@ -2185,6 +2270,7 @@ def main():
             lang = lang_def["code"]
             sitemap.append("  <url>")
             sitemap.append(f"    <loc>{DOMAIN}{url_for(lang, path)}</loc>")
+            sitemap.append(f"    <lastmod>{changed[url_for(lang, path)]}</lastmod>")
             for alt in LANGS:
                 sitemap.append(
                     f'    <xhtml:link rel="alternate" hreflang="{alt["code"]}"'
@@ -2202,6 +2288,7 @@ def main():
         loc = KUTAISI_PATHS[lang_def["code"]]
         sitemap.append("  <url>")
         sitemap.append(f"    <loc>{DOMAIN}{loc}</loc>")
+        sitemap.append(f"    <lastmod>{changed[loc]}</lastmod>")
         for alt in LANGS:
             sitemap.append(
                 f'    <xhtml:link rel="alternate" hreflang="{alt["code"]}"'
@@ -2213,13 +2300,6 @@ def main():
         )
         sitemap.append("    <priority>0.9</priority>")
         sitemap.append("  </url>")
-    # self-contained pages behind a tile: one address for every language
-    for p in projects:
-        if p["link"]:
-            sitemap.append("  <url>")
-            sitemap.append(f"    <loc>{DOMAIN}{address_of(p, DEFAULT_LANG)}</loc>")
-            sitemap.append("    <priority>0.8</priority>")
-            sitemap.append("  </url>")
     sitemap.append("</urlset>")
     write(os.path.join(DOCS, "sitemap.xml"), "\n".join(sitemap) + "\n")
     write(os.path.join(DOCS, "robots.txt"),
