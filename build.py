@@ -2229,11 +2229,13 @@ def main():
             "isPartOf": {"@id": f"{DOMAIN}/#website"},
         }))
 
-    # the second Sagarejo villa is unlisted and served as it is (see sync_sagarejo2.py)
-    sdst = os.path.join(DOCS, "sagarejo-villa2")
+    # the second Sagarejo villa is unlisted and served as it is. Off the site since
+    # 28 December 2026 for its weight; sync_sagarejo2.py brings it back
+    ssrc, sdst = os.path.join(CONTENT, "sagarejo-villa2"), os.path.join(DOCS, "sagarejo-villa2")
     if os.path.isdir(sdst):
         shutil.rmtree(sdst)
-    shutil.copytree(os.path.join(CONTENT, "sagarejo-villa2"), sdst)
+    if os.path.isdir(ssrc):
+        shutil.copytree(ssrc, sdst)
     offered = [l["code"] for l in LANGS if l["code"] not in HIDDEN_LANGS]
 
     projects = load_projects()

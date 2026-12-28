@@ -57,10 +57,12 @@ content/
                     # language are put into its own index.<lang>.html by outside.py.
                     # The sync also adds the round back arrow beside the title
                     # (BACK in sync_sagarejo.py); the source page has none
-  sagarejo-villa2/  # second house for the same plot ("Horizon"), copied from
-                    # ~/projects/sagarejo-house/two-planes/site with
-                    # `python3 sync_sagarejo2.py`, then rebuild. UNLISTED at the
-                    # owner's wish: no tile, no links, not in the sitemap, noindex
+  sagarejo-villa2/  # OFF THE SITE since 28 December 2026 at the owner's wish (107 MB;
+                    # GitHub Pages allows 1 GB), the folder is absent. Second house for
+                    # the same plot ("Horizon"). To bring it back:
+                    # `python3 sync_sagarejo2.py` (from ~/projects/sagarejo-house/
+                    # two-planes), then rebuild; the version that was live is in git
+                    # (a267d72). UNLISTED: no tile, no links, not in the sitemap, noindex
   ujarma/           # brochure of the Ujarma resort, copied from
                     # ~/projects/sagarejo-house/ujarma/site with
                     # `python3 sync_ujarma.py`, then rebuild. The flagship: the
