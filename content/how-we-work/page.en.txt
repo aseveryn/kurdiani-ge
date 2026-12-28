@@ -1,6 +1,7 @@
 > Five steps from a plot of land to a finished building. The drawing follows {our building on Aleksidze Street|condominium-on-aleksidze-str-tbilisi-georgia} in Tbilisi.
 = First talk | Free. We answer the same day or the next
 = Sketch | Usually no more than two weeks
+= To the permit | About three to seven months from the first talk
 = Price | Roughly {65 to 105 lari per square metre|architect-fees}
 = Size | Projects from 1,000 square metres
 
@@ -11,7 +12,7 @@ You tell us what you want to build and give us the cadastral code of the plot. W
 ~ The hotel {Savaneti|hotel-savaneti-in-ikalto-georgia} was planned in two stages from the start. First the old house opened with 8 rooms, then a new one with 50 was built beside it.
 
 ## Sketch design
-Paata and Keti draw the whole building: how it stands on the site, what is inside and how it looks from the street. We show one version, the one we believe in. If it does not suit you, we make another. You approve the sketch, and only then do we start the working drawings.
+Paata and Keti draw the whole building: how it stands on the site, what is inside and how it looks from the street. We show one version, the one we believe in. If it does not suit you, we make another. Changes in the details cost nothing extra. Once you confirm that you accept the sketch, we start the working drawings.
 = Result | Plans, sections and pictures of the building
 = Time | Usually no more than two weeks
 ~ The sharp corner, the stairs and the wall of triangles of the {CGC office in Rustavi|cgc-office-in-rustavi-georgia} stayed just as they were drawn.
@@ -26,13 +27,13 @@ The municipality gives the permit on these, and the builders build from them: fr
 ## Permit
 We file the papers ourselves, in your name or by power of attorney. If the building is large, we agree the sketch with the municipality even earlier.
 = Result | A construction permit
-= Time | Usually a little over a month. For a very large building in a city centre, remarks can add another month and a half or two
+= Time | Usually a little over a month, outside Tbilisi less. For a very large building in a city centre, remarks can add another month and a half or two. Then the whole way from the first talk takes up to nine months
 ~ On {Aleksidze Street|condominium-on-aleksidze-str-tbilisi-georgia} the rules said the corner of the building had to be cut away to let light into the street. The cut became the main facade.
 
 ## Construction
 We help you choose the builders and watch over the work until the building is finished. At first we come about once a week, starting with the earthworks, and towards the end every day or every other day. The more complex the building, the more often.
 = Result | A finished building
-= Time | The frame grows by about one floor a month. Walls and outside finishes take about six months more. The finishes inside are not counted here
+= Time | The frame grows by about one floor a month. Walls and outside finishes take about six months more. Finishing the inside is not counted here and takes longer than the construction itself
 ~ In {another CGC office|cgc-office-renovation} the columns and beams did not fit under the glass dome. Nobody hid them, and they became yellow boxes with windows.
 
 ! The building on Aleksidze Street, 52 flats
@@ -41,8 +42,9 @@ We help you choose the builders and watch over the work until the building is fi
 We draw the building ourselves and go to the site ourselves until the very end. That is why we take on projects from 1,000 square metres.
 
 # Price
-The design costs roughly {65 to 105 lari per square metre|architect-fees}, depending on the size of the building. This covers architecture, the engineers' work, supervision until the building is finished, taxes and overheads.
+The design costs roughly {65 to 105 lari per square metre|architect-fees}: the larger the building, the less a square metre costs. This covers architecture, the engineers' work, supervision until the building is finished, taxes and overheads.
 The sketch is about a tenth of the price of the whole design, and you can order only that. If the rest of the sum is large, it is split into three or four payments.
+Interior design is paid for separately and costs more than the design of the building. We usually start on it once the building stands.
 
 # Clients come back
 Paata Kurdiani has worked for the company CGC three times: an office in an old house, then {a glass dome|cgc-office-renovation}, then {the sharp building in Rustavi|cgc-office-in-rustavi-georgia}. The third time, the company's Greek partners insisted that he design it again.

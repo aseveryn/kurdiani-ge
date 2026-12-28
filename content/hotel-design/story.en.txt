@@ -35,5 +35,5 @@ We design hotels from 1,000 square metres. You get the {full design|architect-fe
 
 = Sketch | Usually no more than two weeks
 = Working drawings | From one month to three or four, depending on how complex the building is
-= Permit | Usually a little over a month
-= Price | Roughly 65 to 105 lari per square metre, with the engineers’ work, supervision of the construction and taxes. The sketch is about a tenth of that, and you can order only that
+= Permit | Usually a little over a month, outside Tbilisi less
+= Price | Roughly 65 to 105 lari per square metre, with the engineers’ work, supervision of the construction and taxes. The sketch is about a tenth of that, and you can order only that. Interior design is paid for separately
