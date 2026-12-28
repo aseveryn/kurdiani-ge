@@ -1629,14 +1629,14 @@ def home_studio(lang):
 # .job in main.css). Chosen for the strength of the building and of the
 # picture, not by date; the projects page lists everything by year.
 HOME_WORK = [
-    ("orthodox-church-project", "bleed", "100vw"),
+    ("aragveli", "bleed", "100vw"),
     ("hotel-wave-project", "l7", "58vw"),
     ("hotel-tornado-project", "r4", "33vw"),
-    ("resort-complex-at-kutaisi-airport", "bleed", "100vw"),
+    ("orthodox-church-project", "bleed", "100vw"),
     ("condominium-on-aleksidze-str-tbilisi-georgia", "l5", "41vw"),
-    ("yezidi-cultural-center-in-tbilisi", "r6", "50vw"),
-    ("allergy-immunology-polyclinic-tbilisi-georgia", "full", "100vw"),
-    ("sagarejo-villa", "l6", "50vw"),
+    ("hotel-project-in-bakuriani", "r6", "50vw"),
+    ("resort-complex-at-kutaisi-airport", "full", "100vw"),
+    ("allergy-immunology-polyclinic-tbilisi-georgia", "l6", "50vw"),
     ("cgc-office-in-rustavi-georgia", "r6", "50vw"),
 ]
 
