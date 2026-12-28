@@ -45,10 +45,10 @@ addEventListener('scroll',()=>{if(Math.abs(scrollY-last)>6){bar.classList.toggle
 const stand=$('.screen'),see=$('.see'),reel=$('video',stand);
 reel.controls=false; const px=innerWidth*devicePixelRatio,size=innerWidth<760?960:px>1500?1920:1280; if(size!==1280)reel.src=reel.getAttribute('src').replace('-1280.','-'+size+'.');
 const subs=()=>[...reel.textTracks].forEach(t=>t.mode=t.language===lang&&lang!=='en'?'showing':'disabled');          /* the voice is English */
-subs(); $('#lang').addEventListener('change',subs);
+subs(); $('#lang').addEventListener('change',subs); reel.addEventListener('loadedmetadata',subs);          /* Safari sometimes puts them out again while the page loads */
 const rest=()=>{reel.controls=false;stand.classList.remove('on')};
 see.addEventListener('click',async()=>{
-  stand.classList.add('on'); reel.controls=true; bar.classList.add('off'); stand.scrollIntoView({block:'center',behavior:still?'auto':'smooth'});
+  subs(); stand.classList.add('on'); reel.controls=true; bar.classList.add('off'); stand.scrollIntoView({block:'center',behavior:still?'auto':'smooth'});
   try{await reel.play();reel.focus({preventScroll:true})}catch{if(reel.paused)rest()}
 });
 reel.addEventListener('ended',()=>{if(document.fullscreenElement)document.exitFullscreen();if(reel.webkitDisplayingFullscreen)reel.webkitExitFullscreen();reel.load();rest()});                    /* back to the still picture and its button */
