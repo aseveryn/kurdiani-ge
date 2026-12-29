@@ -1372,7 +1372,8 @@ def render_story(p, lang, story, built):
             if block[0] == "text":
                 words.append(f"<p>{rich(block[1], lang)}</p>")
             elif block[0] == "quote":
-                words.append(f"<blockquote><p>{t(lang, 'quote').format(esc(block[1]))}</p><cite>{'<br>'.join(map(esc, block[2:]))}</cite></blockquote>")
+                said = "</p><p>".join(map(esc, block[1].split(" // ")))      # a long one has paragraphs
+                words.append(f"<blockquote{' class=long' if ' // ' in block[1] else ''}><p>{t(lang, 'quote').format(said)}</p><cite>{'<br>'.join(map(esc, block[2:]))}</cite></blockquote>")
             else:
                 shot, kind = figure(block[1], block[2])
                 shots.append(shot)

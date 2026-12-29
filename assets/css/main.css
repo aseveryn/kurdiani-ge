@@ -381,6 +381,7 @@ main:focus { outline: none; }
 .words blockquote:first-child { margin-top: 0; }
 .words blockquote p { max-width: 21em; font-size: var(--lead); line-height: 1.32; letter-spacing: -.01em; color: var(--wine); }
 .words blockquote:lang(ka) p { font-size: clamp(19px, 1.75vw, 29px); line-height: 1.5; }
+.words blockquote.long p { max-width: 34em; font-size: inherit; line-height: inherit; letter-spacing: 0; }
 .words blockquote + p { margin-top: clamp(24px, 2.4vw, 40px); }
 .words cite { display: block; margin-top: 12px; font-style: normal; font-size: 16px; color: var(--soft); }
 .shot { grid-column: 1 / -1; max-width: var(--w, none); margin-top: clamp(10px, 1.6vw, 28px); }
