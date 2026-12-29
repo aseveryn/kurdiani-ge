@@ -1,6 +1,7 @@
 > Five steps from a plot of land to a finished building. The drawing follows {our building on Aleksidze Street|condominium-on-aleksidze-str-tbilisi-georgia} in Tbilisi.
 = First talk | Free. We answer the same day or the next
 = Sketch | Usually no more than two weeks
+= Concept | {You can order it alone|#concept}
 = To the permit | About three to seven months from the first talk
 = Price | Roughly {65 to 105 lari per square metre|architect-fees}
 = Size | Projects from 1,000 square metres
@@ -38,8 +39,17 @@ We help you choose the builders and watch over the work until the building is fi
 
 ! The building on Aleksidze Street, 52 flats
 
+# You can order the concept alone | concept
+If you have your own design team, we think up the building and they take it through to construction. Once their drawings are ready, Paata checks that the building has stayed the way it was meant to be.
+You can show the concept to an investor, to partners or to the municipality before there are any working drawings.
+= Result | Plans and sections, a 3D model of the building in ArchiCAD, pictures by day and in the evening, a flight around it in 3D. If you like, we also make a scale model
+= Time | The sketch usually takes no more than two weeks
+= Price | Depends on the size of the building and on what you need. We name it after the first talk
+~ These three are not built yet, but you can already see what they will be like. You can fly around {Ujarma|/ujarma/walk/} and {Aragveli|/aragveli/view/} in 3D.
++ ujarma resort-complex-at-kutaisi-airport aragveli
+
 # Project size
-We draw the building ourselves and go to the site ourselves until the very end. That is why we take on projects from 1,000 square metres.
+We draw the building ourselves and go to the site ourselves until the very end. That is why we take on projects from 1,000 square metres. The same goes for a concept.
 
 # Price
 The design costs roughly {65 to 105 lari per square metre|architect-fees}: the larger the building, the less a square metre costs. This covers architecture, the engineers' work, supervision until the building is finished, taxes and overheads.

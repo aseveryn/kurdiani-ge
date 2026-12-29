@@ -161,7 +161,7 @@ STRINGS = {
         "cat_interior": "Interior",
         "selected_work": "Selected work",
         "services": "Services",
-        "service_list": "Architecture|Interior design|Reconstruction and renovation|Construction",
+        "service_list": "Architecture|Concept design|Interior design|Reconstruction and renovation|Construction",
         "skip_to_content": "Skip to content",
         "close_menu": "Close menu",
         "menu_primary": "Primary",
@@ -238,7 +238,7 @@ STRINGS = {
         "cat_interior": "ინტერიერი",
         "selected_work": "შერჩეული პროექტები",
         "services": "მომსახურება",
-        "service_list": "არქიტექტურა|ინტერიერის დიზაინი|რეკონსტრუქცია და რენოვაცია|მშენებლობა",
+        "service_list": "არქიტექტურა|კონცეფცია|ინტერიერის დიზაინი|რეკონსტრუქცია და რენოვაცია|მშენებლობა",
         "skip_to_content": "შიგთავსზე გადასვლა",
         "close_menu": "მენიუს დახურვა",
         "menu_primary": "მთავარი",
@@ -315,7 +315,7 @@ STRINGS = {
         "cat_interior": "Интерьер",
         "selected_work": "Избранные проекты",
         "services": "Услуги",
-        "service_list": "Архитектура|Дизайн интерьеров|Реконструкция и реновация|Строительство",
+        "service_list": "Архитектура|Концепция|Дизайн интерьеров|Реконструкция и реновация|Строительство",
         "skip_to_content": "Перейти к содержанию",
         "close_menu": "Закрыть меню",
         "menu_primary": "Основное",
@@ -1301,12 +1301,15 @@ def read_story(p, lang):
 
 def rich(words, lang):
     """Escaped text; {words|slug} leads to another project, {words|/ujarma/walk/} to
-    a page that holds all its languages itself, {words|https://…} to another site."""
+    a page that holds all its languages itself, {words|https://…} to another site,
+    {words|#name} to a chapter of the same page."""
     def where(x):
         if x.startswith("https://"):
             return f'{x}" target="_blank" rel="noopener'
+        if x[0] == "#":
+            return x
         return f"{x}?lang={lang}" if x[0] == "/" else url_for(lang, x + "/")
-    return re.sub(r"\{([^|{}]+)\|(https://[^\s{}|]+|/[\w/-]+/|[\w-]+)\}",
+    return re.sub(r"\{([^|{}]+)\|(https://[^\s{}|]+|/[\w/-]+/|#?[\w-]+)\}",
                   lambda m: f'<a href="{where(m.group(2))}">{m.group(1)}</a>', html.escape(words))
 
 
@@ -2006,8 +2009,9 @@ def read_how(lang):
         > the sentence the page opens with; = Name | Value  the page in short, beside it
         ## Step        its text; = Name | Value; ~ an example from a real project
         ! Caption      of the photograph the steps end in
-        # Heading      a chapter after the steps; - starts a line of a list;
-                       " Words | Name | Note   a client's words
+        # Heading      a chapter after the steps (# Heading | name: {words|#name} leads to it);
+                       - starts a line of a list; " Words | Name | Note   a client's words;
+                       + slug slug   cards of projects under the chapter
     {words|slug} links to a project. [? ...] is an answer the architects still
     owe: it is marked on the page, and until the last one is gone the page asks
     search engines to stay away and the build says how many are left."""
@@ -2027,7 +2031,7 @@ def read_how(lang):
             here = (x[2:], [])
             page["rest"].append(here)
         else:
-            kind = {"=": "fact", "~": "case", "-": "item", '"': "quote"}.get(x[0], "text")
+            kind = {"=": "fact", "~": "case", "-": "item", '"': "quote", "+": "cards"}.get(x[0], "text")
             here[1].append((kind, x if kind == "text" else x[1:].strip()))
     page["open_answers"] = sum(x.count("[?") for x in lines)
     return page
@@ -2040,6 +2044,8 @@ def render_how(projects, lang):
     def blocks(items):
         out, facts, listed = [], [], []
         for kind, x in items:
+            if kind == "cards":
+                continue                                       # under the chapter, see below
             if kind == "fact":
                 k, v = (y.strip() for y in x.split("|", 1))
                 facts.append(f"<div><dt>{html.escape(k)}</dt><dd>{words(v)}</dd></div>")
@@ -2065,8 +2071,16 @@ def render_how(projects, lang):
     house = next(p for p in projects if p["slug"] == "condominium-on-aleksidze-str-tbilisi-georgia")
     entries, _, _, _ = lead(house)
     img = picture(entries, entries[-1][1], "100vw", f'alt="{html.escape(title_of(house, lang))}" loading="lazy" decoding="async"')
-    rest = "".join(f'<section class="chapter"><h2>{html.escape(name)}</h2><div class="words">{blocks(items)}</div></section>'
-                   for name, items in page["rest"])
+    known = {p["slug"]: p for p in projects}
+
+    def chapter(heading, items):
+        name, _, anchor = (x.strip() for x in heading.partition("|"))
+        cards = "".join(project_tile(known[slug], lang) for kind, x in items if kind == "cards" for slug in x.split())
+        mark = f' id="{anchor}"' if anchor else ""
+        return (f'<section class="chapter"{mark}><h2>{html.escape(name)}</h2><div class="words">{blocks(items)}</div></section>'
+                + (f'<div class="tile-grid six">{cards}</div>' if cards else ""))
+
+    rest = "".join(chapter(*x) for x in page["rest"])
 
     jsonld = graph(
         lang,
