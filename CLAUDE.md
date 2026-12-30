@@ -88,6 +88,9 @@ content/
   hotel-design/     # the page about hotels and resorts, for people who search for
                     # that: story.<lang>.txt is written like the story of a project
                     # (render_guide in build.py), pictures come from the projects
+  apartment-building-design/  # the same for developers: the house on Aleksidze Street and
+                    # Aragveli (FLATS_SHOWN in build.py); floors-<lang>.svg from schemes.py.
+                    # No private houses, no area for sale
   architect-fees/   # the same for "what does a design cost": prices in lari only
                     # (law), nothing that Paata has not said
   orthodox-church-project/  # the cathedral "Spiral" (competition of 1989): page with an
@@ -124,7 +127,7 @@ docs/               # GENERATED output, served by GitHub Pages — do not edit b
 `content/dates.json` is written by the build: the day every page last told its readers
 something new, for `<lastmod>` in the sitemap (`changed_on`). Commit it with the rest;
 after a merge simply build again. Structured data: `project_ld`, `described` for pages
-made elsewhere, `render_guide` for the two pages people search for.
+made elsewhere, `render_guide` for the three pages people search for.
 
 ## Languages
 
@@ -247,7 +250,7 @@ Reasoning is in the comments of `assets/css/main.css` and `assets/js/site.js`.
   calm pace and only the projects that look strongest. Narrow windows get the upright
   film (`SCENE_TALL`, the same condition stands in site.js and main.css).
 - "How we work" stands in the header and the phone menu, and `guides()` in build.py puts
-  it, the prices and the page about hotels at the foot of every page, those made elsewhere
+  it, the prices and the pages about apartment buildings and hotels at the foot of every page, those made elsewhere
   included (not the land page): from a project nobody came past them (2026-12-28).
 - The header leaves while one reads down and returns on the way up (`.off`), as
   on the pages made elsewhere. Those carry the studio's mark and name beside the

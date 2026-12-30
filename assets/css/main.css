@@ -334,6 +334,7 @@ main:focus { outline: none; }
 .tools .pill > button { flex: none; }
 .tile-grid.six { margin-top: clamp(40px, 4.6vw, 80px); }
 .tile-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(34px, 3.8vw, 64px) clamp(14px, 1.6vw, 26px); }
+.tile-grid.two { grid-template-columns: repeat(2, 1fr); }
 .tile .plate { aspect-ratio: 10 / 7; }
 .tile-text { padding-top: 12px; }
 .tile-name { font-size: clamp(17px, 1.3vw, 21px); line-height: 1.35; }
@@ -615,7 +616,7 @@ main:focus { outline: none; }
   .footer-links { flex-direction: column; align-items: flex-start; gap: 6px; }
   .night-house { margin-top: 10px; }
 }
-@media (max-width: 520px) { .tile-grid { grid-template-columns: 1fr; } }
+@media (max-width: 520px) { .tile-grid, .tile-grid.two { grid-template-columns: 1fr; } }
 /* phones: every kind of project in sight, in two or three rows, instead of a row cut off at the edge */
 @media (max-width: 640px) { .tools [data-filter] { flex-wrap: wrap; } }
 

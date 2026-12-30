@@ -674,6 +674,43 @@ def fees():
     return svg(760, 256, out, 30)
 
 
+def aragveli_floors(names):
+    """The two joined towers from the avenue, 3.4 units a metre: shops, five floors
+    of cars and two below the ground, three of offices, homes up to the glass roofs.
+    names: homes, offices, parking, shops, in the language of the page."""
+    G, k, xm, r = 442, 3.4, 380, 129                                                   # r: a tower across, 38 metres
+    x0, x1, out = xm - r, xm + r, [path("M0 442H760", "g")]
+    top = lambda d: 99 + 17 * min(1, (abs(d) / r) ** .5 * .97)                         # the slanting roofs, highest outside
+    Y = lambda m: G - m * k
+    level = lambda n: 6.6 + 3.3 * (n - 2)                                              # the floor of storey n >= 2, in metres
+    edge = sorted({s * d for s in (-1, 1) for d in (*range(0, 20, 2), *range(20, r, 8), r)})
+    out.append(path(f"M{x0} {G}V" + f"{Y(top(r)):.1f}" + "".join(f"L{xm + d} {Y(top(d)):.1f}" for d in edge) + f"V{G}"))
+    for s in (-1, 1):                                                                  # the shafts of the lifts
+        a, b = .34 * r, .66 * r
+        out.append(path(f"M{xm + s * a:.1f} {Y(top(a)):.1f}V{Y(117.5):.1f}L{xm + s * b:.1f} {Y(120):.1f}V{Y(top(b)):.1f}"))
+    d = ""
+    for n in range(2, 35):
+        y = level(n)
+        gap = next((g for g in range(r + 1) if top(g) > y + 1), r) if y >= 96 else 0    # above, each tower on its own
+        d += f"M{x0} {Y(y):.1f}H{xm - gap}M{xm + gap} {Y(y):.1f}H{x1}" if gap else f"M{x0} {Y(y):.1f}H{x1}"
+    out.append(path(d, "t"))
+    out.append(path(f"M{x0} {G}V{G + 22}H{x1}V{G}M{x0} {G + 11}H{x1}", "t"))
+    deep, turns = 22, 8 * 24                                                           # the ramp: one turn a level, two past the tall shops
+    ramp = [f"{xm - 66 + 24 * math.cos(q * math.tau / 24):.1f} {G + deep - (deep + level(6) * k) * q / turns:.1f}" for q in range(turns + 1)]
+    out.append(wine("M" + "L".join(ramp), 2, "w thin"))
+    bands = [(level(10), 116), (level(7), level(10)), (level(2), level(7)), (0, level(2))]
+    for name, floors, (a, b) in zip(names, ("10–34", "7–9", "2–6", "1"), bands):
+        y = (Y(a) + Y(b)) / 2 + 5
+        out.append(path("".join(f"M{x} {Y(a) - 2:.1f}V{Y(b) + 2:.1f}" for x in (x0 - 12, x1 + 12))))
+        out.append(f'<text x="{x0 - 26}" y="{y:.1f}" style="text-anchor:end">{floors}</text><text x="{x1 + 26}" y="{y:.1f}" style="text-anchor:start">{name}</text>')
+    out += [person(x, G, 10, 4 + n) for n, x in enumerate((38, 48, 96, 684, 694, 734))]
+    return svg(760, 440, out, 28)
+
+
+FLOORS = {"en": ("Homes", "Offices", "Parking", "Shops"), "ka": ("საცხოვრებელი", "ოფისები", "პარკინგი", "მაღაზიები"),
+          "ru": ("Жильё", "Офисы", "Паркинг", "Магазины")}
+
+
 STEPS = 5
 
 
@@ -789,3 +826,6 @@ if __name__ == "__main__":
             print(slug, name)
     with open(os.path.join(HERE, "content", "architect-fees", "fees.svg"), "w") as f:
         f.write(fees())
+    for lang, names in FLOORS.items():
+        with open(os.path.join(HERE, "content", "apartment-building-design", f"floors-{lang}.svg"), "w") as f:
+            f.write(aragveli_floors(names))

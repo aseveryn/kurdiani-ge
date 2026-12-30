@@ -192,6 +192,10 @@ STRINGS = {
         "hotels_page_title": "Hotel and resort architects in Georgia — Kurdiani Architects",
         "hotels_description": "Six hotels and resorts in Kakheti, Kobuleti, Bakuriani and at Kutaisi airport, from 8 to 300 rooms. What shapes a hotel, how long its design takes and what it costs.",
         "hotels_link": "Our hotels and resorts",
+        "flats_title": "Apartment building design",
+        "flats_page_title": "Apartment building architects in Tbilisi — Kurdiani Architects",
+        "flats_description": "For developers: a house with 52 flats, sold before it was finished, and two joined towers 120 metres high. How the floors are divided, how long the design takes and what it costs.",
+        "flats_link": "How we design apartment buildings",
         "fees_title": "What a building design costs",
         "fees_page_title": "Architect fees in Georgia, per square metre — Kurdiani Architects",
         "fees_description": "The full design of a building with supervision until it is finished costs roughly 65 to 105 lari per square metre. What the sketch costs, how you pay and what is free.",
@@ -269,6 +273,10 @@ STRINGS = {
         "hotels_page_title": "სასტუმროს პროექტირება საქართველოში — ქურდიანი არქიტექტორები",
         "hotels_description": "ექვსი სასტუმრო და კურორტი კახეთში, ქობულეთში, ბაკურიანსა და ქუთაისის აეროპორტთან, 8-დან 300 ნომრამდე. რა განსაზღვრავს სასტუმროს ფორმას, რამდენ ხანს გრძელდება პროექტირება და რა ღირს.",
         "hotels_link": "ჩვენი სასტუმროები და კურორტები",
+        "flats_title": "მრავალბინიანი სახლების პროექტირება",
+        "flats_page_title": "მრავალბინიანი საცხოვრებელი სახლის პროექტი თბილისში — ქურდიანი არქიტექტორები",
+        "flats_description": "დეველოპერებისთვის: 52-ბინიანი სახლი, რომელიც დასრულებამდე გაიყიდა, და 120 მეტრის სიმაღლის ორი შეერთებული კოშკი. როგორ ნაწილდება სართულები, რამდენ ხანს გრძელდება პროექტირება და რა ღირს.",
+        "flats_link": "როგორ ვაპროექტებთ მრავალბინიან სახლებს",
         "fees_title": "რა ღირს არქიტექტურული პროექტი",
         "fees_page_title": "არქიტექტურული პროექტის ფასი საქართველოში — ქურდიანი არქიტექტორები",
         "fees_description": "შენობის სრული პროექტი, მშენებლობის ზედამხედველობასთან ერთად, კვადრატულ მეტრზე დაახლოებით 65-დან 105 ლარამდე ღირს. რა ღირს ესკიზი, როგორ იხდით და რა არის უფასო.",
@@ -346,6 +354,10 @@ STRINGS = {
         "hotels_page_title": "Проектирование гостиниц и курортов в Грузии — Kurdiani Architects",
         "hotels_description": "Шесть гостиниц и курортов в Кахетии, Кобулети, Бакуриани и у аэропорта Кутаиси, от 8 до 300 номеров. Что задаёт форму гостиницы, сколько длится проектирование и сколько оно стоит.",
         "hotels_link": "Наши гостиницы и курорты",
+        "flats_title": "Проектирование жилых домов",
+        "flats_page_title": "Проектирование многоквартирных домов в Тбилиси — Kurdiani Architects",
+        "flats_description": "Для девелоперов: дом на 52 квартиры, проданный до окончания стройки, и две соединённые башни высотой 120 метров. Как распределены этажи, сколько длится проектирование и сколько оно стоит.",
+        "flats_link": "Как мы проектируем жилые дома",
         "fees_title": "Сколько стоит проект здания",
         "fees_page_title": "Сколько стоит проект здания в Грузии — Kurdiani Architects",
         "fees_description": "Полный проект здания вместе с надзором на стройке стоит примерно от 65 до 105 лари за квадратный метр. Сколько стоит эскиз, как вы платите и что бесплатно.",
@@ -1174,10 +1186,10 @@ def scene_dir(name):
 
 def guides(lang, tag=""):
     """The pages a client looks for before calling: how the work goes, what a design
-    costs, hotels. They stand at the foot of every page (owner's wish, 2026-12-28),
+    costs, apartment buildings, hotels. They stand at the foot of every page (owner's wish, 2026-12-28),
     because from a project one never came past them. tag: for pages in many languages."""
     return "".join(f'<a{tag} href="{url_for(lang, path)}">{html.escape(t(lang, key))}</a>'
-                   for path, key in ((HOW, "how_title"), (FEES, "fees_title"), (HOTELS, "hotels_title")))
+                   for path, key in ((HOW, "how_title"), (FEES, "fees_title"), (FLATS, "flats_title"), (HOTELS, "hotels_title")))
 
 
 def footer(lang):
@@ -1541,8 +1553,9 @@ def render_project_page(p, lang, nxt):
     body = f'<div class="job-body"><div class="lead">{desc_html}</div></div>' if desc_html else '<div class="job-body"></div>'
     if story:
         body = f'<p class="title story-open">{html.escape(story["open"])}</p>'
-    more = (f'<p class="work-more"><a class="go" href="{url_for(lang, HOTELS)}">{html.escape(t(lang, "hotels_link"))} '
-            '<span aria-hidden="true">&rarr;</span></a></p>') if p["category"] == "hotel" else ""
+    guide = (HOTELS, "hotels_link") if p["category"] == "hotel" else (FLATS, "flats_link") if p["slug"] in FLATS_SHOWN else None
+    more = (f'<p class="work-more"><a class="go" href="{url_for(lang, guide[0])}">{html.escape(t(lang, guide[1]))} '
+            '<span aria-hidden="true">&rarr;</span></a></p>') if guide else ""
     page += f"""
       <article class="wrap page-top">
         <header class="job-head">
@@ -2122,13 +2135,17 @@ def render_how(projects, lang):
 
 HOTELS = "hotel-design/"
 FEES = "architect-fees/"
+FLATS = "apartment-building-design/"
+FLATS_SHOWN = ("condominium-on-aleksidze-str-tbilisi-georgia", "aragveli")     # by hand: "residential" holds private houses too
 
 
 def render_guide(projects, lang, path, key, opens, category=""):
-    """A page for people who look for one thing: hotels, or what a design costs.
+    """A page for people who look for one thing: hotels, apartment buildings, or what
+    a design costs.
     content/<path>/ is written like the story of a project (read_story); a picture
     from a project is [its-slug/03 side]. opens: the picture at the top, the same
-    way. The first chapter stands above the tiles of a category, if there is one.
+    way. The first chapter stands above the tiles of a category (or of the projects
+    named one by one), if there is one.
     The words are in STRINGS: <key>_title, _page_title, _description."""
     slug, title = path.strip("/"), t(lang, key + "_title")
     place = os.path.join(CONTENT, slug)
@@ -2148,8 +2165,8 @@ def render_guide(projects, lang, path, key, opens, category=""):
     house = known[opens.split("/")[0]]
     entries, ar = borrow(opens)
     img = picture(entries, entries[-1][1], "100vw", f'alt="{html.escape(title_of(house, lang))}" fetchpriority="high" decoding="async"')
-    shown = [p for p in projects if category and p["category"] == category]
-    tiles = f'<div class="tile-grid six">{"".join(project_tile(p, lang) for p in shown)}</div>' if shown else ""
+    shown = [known[x] for x in category] if isinstance(category, tuple) else [p for p in projects if category and p["category"] == category]
+    tiles = f'<div class="tile-grid six{" two" if len(shown) == 2 else ""}">{"".join(project_tile(p, lang) for p in shown)}</div>' if shown else ""
     (heading, blocks), *rest = story["chapters"]
     words = "".join(f"<p>{rich(b[1], lang)}</p>" for b in blocks)
 
@@ -2392,7 +2409,7 @@ def main():
 
     # entries with a link: have a tile but no project page of their own
     paged = [p for p in projects if not p["link"] and not p["own"]]
-    paths = ["", "projects/", "about/", HOW, HOTELS, FEES] + [p["slug"] + "/" for p in projects if not p["link"]]
+    paths = ["", "projects/", "about/", HOW, FLATS, HOTELS, FEES] + [p["slug"] + "/" for p in projects if not p["link"]]
     for lang_def in LANGS:
         lang = lang_def["code"]
         render_home(projects, lang)
@@ -2405,6 +2422,7 @@ def main():
         render_about(lang)
         waiting = render_how(projects, lang)
         render_guide(projects, lang, HOTELS, "hotels", "hotel-savaneti-in-ikalto-georgia/02", "hotel")
+        render_guide(projects, lang, FLATS, "flats", "condominium-on-aleksidze-str-tbilisi-georgia/01", FLATS_SHOWN)
         render_guide(projects, lang, FEES, "fees", "allergy-immunology-polyclinic-tbilisi-georgia/01")
     if waiting:
         print(f"{HOW} is not ready to publish: {waiting} answers missing in content/how-we-work/")

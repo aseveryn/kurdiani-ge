@@ -35,8 +35,8 @@ The page "How we work" is content/how-we-work/page.<lang>.txt (format: read_how 
 build.py; its growing house: way in schemes.py). A `[? ...]` in it is an answer still
 missing: the page stays out of search engines until the last one is gone.
 
-The pages about hotels (/hotel-design/) and about the price (/architect-fees/) are
-content/hotel-design/ and content/architect-fees/, story.<lang>.txt written like the story
+The pages about hotels (/hotel-design/), apartment buildings (/apartment-building-design/)
+and the price (/architect-fees/) are the folders of the same names in content/, story.<lang>.txt written like the story
 of a project (render_guide in build.py). They repeat facts of the projects and of "How we
 work" (times, price; the price also in render_guide): change them everywhere.
 
