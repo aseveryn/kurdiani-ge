@@ -296,6 +296,17 @@ build repeatedly. New images are encoded six at a time; a full rebuild
 still takes a few minutes, because AVIF encoding is slow. Drawings become
 `ink-800.avif` / `ink-1600.avif` next to the photos.
 
+## Visitor statistics
+
+`ga_snippet()` in `build.py` is the Google Analytics counter; the sync scripts put the
+same lines on the outside pages, whose copies in `content/` carry them too (change all
+of them together). Its first line keeps us out of the numbers: any host but kurdiani.ge,
+automated browsers, and a browser that once opened a page with `?count=off`
+(`?count=on` brings it back). The gtag lines after it stay exactly as Google gives them:
+there is no other proof of ownership for Search Console in the site or in DNS.
+`assets/js/count.js` sends `contact_phone`, `contact_email`, `contact_whatsapp`,
+`contact_messenger`, `film_start`, `film_end` (films with sound only) and `open_3d`.
+
 ## Hosting / DNS
 
 GitHub Pages serves `docs/` from `main` with `docs/CNAME` = kurdiani.ge.

@@ -62,15 +62,25 @@ GA_MEASUREMENT_ID = "G-PPLBVGZHTR"
 
 
 def ga_snippet():
-    """gtag.js loader for <head>; shared with sync_kutaisi.py."""
+    """The counter for <head>; shared with the sync scripts. The first line keeps us out of
+    our own statistics: drafts on localhost, automated checks, and browsers that once
+    opened any page with ?count=off (?count=on brings them back). The gtag lines after it
+    stay exactly as Google gives them, Search Console may know the owner by them.
+    count.js reports contacts, films and 3D views."""
     if not GA_MEASUREMENT_ID:
         return ""
     return (
+        "<script>(()=>{let no=!/(^|\\.)kurdiani\\.ge$/.test(location.hostname)||navigator.webdriver;"
+        "try{const q=new URLSearchParams(location.search).get('count'),s=localStorage;"
+        "if(q==='off')s.setItem('uncounted','1');if(q==='on')s.removeItem('uncounted');"
+        "no=no||s.getItem('uncounted')}catch{}"
+        f"if(no)window['ga-disable-{GA_MEASUREMENT_ID}']=true}})()</script>"
         "<script async src='https://www.googletagmanager.com/gtag/js"
         f"?id={GA_MEASUREMENT_ID}'></script>"
         "<script>window.dataLayer=window.dataLayer||[];"
         "function gtag(){dataLayer.push(arguments);}"
         f"gtag('js',new Date());gtag('config','{GA_MEASUREMENT_ID}');</script>"
+        "<script async src='/js/count.js'></script>"
     )
 
 # The Kutaisi land page is a self-contained site built in the separate
