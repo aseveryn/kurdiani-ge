@@ -29,7 +29,7 @@
   </url>
   <url>
     <loc>https://kurdiani.ge/projects/</loc>
-    <lastmod>2026-12-28</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <xhtml:link rel="alternate" hreflang="ka" href="https://kurdiani.ge/projects/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://kurdiani.ge/en/projects/"/>
     <xhtml:link rel="alternate" hreflang="ru" href="https://kurdiani.ge/ru/projects/"/>
@@ -38,7 +38,7 @@
   </url>
   <url>
     <loc>https://kurdiani.ge/en/projects/</loc>
-    <lastmod>2026-12-28</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <xhtml:link rel="alternate" hreflang="ka" href="https://kurdiani.ge/projects/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://kurdiani.ge/en/projects/"/>
     <xhtml:link rel="alternate" hreflang="ru" href="https://kurdiani.ge/ru/projects/"/>
@@ -47,7 +47,7 @@
   </url>
   <url>
     <loc>https://kurdiani.ge/ru/projects/</loc>
-    <lastmod>2026-12-28</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <xhtml:link rel="alternate" hreflang="ka" href="https://kurdiani.ge/projects/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://kurdiani.ge/en/projects/"/>
     <xhtml:link rel="alternate" hreflang="ru" href="https://kurdiani.ge/ru/projects/"/>
@@ -349,6 +349,33 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://kurdiani.ge/en/allergy-immunology-polyclinic-tbilisi-georgia/"/>
     <xhtml:link rel="alternate" hreflang="ru" href="https://kurdiani.ge/ru/allergy-immunology-polyclinic-tbilisi-georgia/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kurdiani.ge/en/allergy-immunology-polyclinic-tbilisi-georgia/"/>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://kurdiani.ge/marjan-plaza-hotel-interior-in-tbilisi/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://kurdiani.ge/marjan-plaza-hotel-interior-in-tbilisi/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kurdiani.ge/en/marjan-plaza-hotel-interior-in-tbilisi/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://kurdiani.ge/ru/marjan-plaza-hotel-interior-in-tbilisi/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kurdiani.ge/en/marjan-plaza-hotel-interior-in-tbilisi/"/>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://kurdiani.ge/en/marjan-plaza-hotel-interior-in-tbilisi/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://kurdiani.ge/marjan-plaza-hotel-interior-in-tbilisi/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kurdiani.ge/en/marjan-plaza-hotel-interior-in-tbilisi/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://kurdiani.ge/ru/marjan-plaza-hotel-interior-in-tbilisi/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kurdiani.ge/en/marjan-plaza-hotel-interior-in-tbilisi/"/>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://kurdiani.ge/ru/marjan-plaza-hotel-interior-in-tbilisi/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://kurdiani.ge/marjan-plaza-hotel-interior-in-tbilisi/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kurdiani.ge/en/marjan-plaza-hotel-interior-in-tbilisi/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://kurdiani.ge/ru/marjan-plaza-hotel-interior-in-tbilisi/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kurdiani.ge/en/marjan-plaza-hotel-interior-in-tbilisi/"/>
     <priority>0.8</priority>
   </url>
   <url>

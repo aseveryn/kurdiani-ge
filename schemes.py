@@ -439,6 +439,40 @@ def savaneti_hotel():
     return svg(760, 236, out, 32)
 
 
+def marjan_yard(covered):
+    """Marjan Plaza across the yard: the hotel, the yard, the old house next
+    door. One figure is ten guests: five inside, ten more under the new roof."""
+    G, a, b, c, d, hall, fl, out = 300, 12, 190, 490, 616, 62, 42, [path("M0 300H630", "g")]
+    top, rnd = G - hall - 4 * fl, random.Random(7)
+    out.append(path(f"M{a} {G}V{top}H{b}V{G}M{a} {G - hall}H{b}M46 {G}V{G - hall}M{a - 7} {top}H{b + 7}M{a + 30} {top}V{top - 34}H{b - 30}V{top}"))
+    out.append(path("".join(f"M{a} {G - hall - fl * n}H{b}" for n in (1, 2, 3)) + "".join(
+        f"M{x} {G - hall - fl * n - 32}h16v21h-16z" for n in range(4) for x in range(a + 21, b - 20, 38)) +
+        "".join(f"M{x} {top}v-34" for x in range(a + 51, b - 32, 21)), "t"))
+    out.append(path(f"M{c} {G}V136H{d}V{G}M{c - 8} 136L{(c + d) / 2} 102L{d + 8} 136Z"))
+    out.append(path("".join(f"M{x} {y}h18v24h-18z" for y in (150, 206, 256)[:1 if covered else 3] for x in (508, 544, 580)) +
+                    "".join(f"M{c + 1} {y}h{rnd.choice((5, 8, 11))}" for y in range(144, G, 8)), "t"))
+    table = lambda x, y: f"M{x - 10} {y - 11}h20M{x} {y - 11}v11M{x - 5} {y}h10"
+    tables, people = [(78, G), (118, G), (158, G)], [(60, G), (97, G), (107, G), (138, G), (174, G)]
+    if covered:
+        up = G - 20
+        out.append(path(f"M322 {G}v-5h12v-5h12v-5h12v-5H{c}"))
+        out.append(path(f"M{b} {G - 70}H222V{G - 76}L370 {G - 90}V{G - 84}L{c} {G - 92}V{G - 99}L370 {G - 90}M222 {G - 76}V{G - 70}"))
+        out.append(path("".join(f"M{x} {G - 76 - (x - 222) * 14 / 148:.1f}v5" for x in range(240, 370, 18)) + f"M222 {G - 73}L370 {G - 87}M346 {up}v-15H{c - 16}", "t"))
+        leaf, y = "", G - 88
+        while y < up - 4:
+            for x in (c - 4, c - 9):
+                w = rnd.uniform(4, 7)
+                leaf += f"M{x} {y + rnd.uniform(-1, 1):.1f}q{-w * .7:.1f} -2 {-w:.1f} 3.4q{w * .8:.1f} 1.4 {w:.1f} -3.4z"
+            y += 3.6
+        out.append(wine(leaf, 12, "f"))
+        tables += [(228, G), (268, G), (304, G), (392, up), (440, up)]
+        people += [(210, G), (246, G), (254, G), (284, G), (292, G), (319, G), (374, up), (410, up), (422, up), (458, up)]
+    out.append(path("".join(table(*p) for p in tables), "t"))
+    for i, (x, y) in enumerate(people):
+        out.append(person(x, y, 29, i if i < 5 else i + 10))
+    return svg(630, 286, out, 24)
+
+
 def argo_loges():
     """Argo: twelve open boxes round the hall, each looks at the stage."""
     cx, cy, R, r, out = 380, 155, 146, 104, []
@@ -810,6 +844,7 @@ DRAWINGS = {
     "hotel-wave-project": {"section": wave_section},
     "hotel-project-in-bakuriani": {"section": bakuriani_section},
     "hotel-savaneti-in-ikalto-georgia": {"wall": savaneti_wall, "hotel": savaneti_hotel},
+    "marjan-plaza-hotel-interior-in-tbilisi": {"yard-before": lambda: marjan_yard(False), "yard-after": lambda: marjan_yard(True)},
     "restaurant-argo-in-zugdidi": {"ship": argo_ship, "saucer": argo_saucer, "rooms": argo_rooms, "loges": argo_loges},
     "cafe-project-at-eliava-str-in-tbilisi-georgia": {"market": cafe_market},
     "villa-at-lisi-lake-tbilisi": {"valley": lisi_valley},
